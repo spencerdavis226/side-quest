@@ -2,6 +2,10 @@
 
 Updated 2026-11-25. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-05: Paranoia cards read by the drawer
+
+Owner, on Plausible Deniability: "Why not just have the drawer read alone? Also can we reword and make it simpler". All 30 `secrets.paranoia-*` cards share one rule line, now "Read alone, then say a name. That player can drink 5 to see the question." (was "Left neighbor reads alone and names a player. That player may drink 5 to see the question."). The hand-off to the neighbor added a step and changed nothing: the questions read the same from any seat. Saves keep their snapshot text. Changed `src/content/secrets.ts`, `tests/browser/secrets.spec.ts`, the example in `docs/AUTHORING.md`, regenerated `docs/CARD_REVIEW.md` and `docs/card-review.csv`. **Checked**: `npm test` 842 passed; lint; build (budgets pass); Chromium `secrets.spec.ts` 7 of 7. **Not run locally**: WebKit; CI runs it.
+
 ## Done 2026-11-26: flaky tests fixed, tests and CI faster
 
 Owner: "fix flakey tests. I need to speed tests up if possible too".

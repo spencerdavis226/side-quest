@@ -37,7 +37,7 @@ for (const width of [320, 390])
     await page.setViewportSize({ width, height: 700 });
     await seed(page, "secrets.paranoia-01");
     const rules = page.locator(".game-card .study-rules");
-    await expect(rules).toContainText("Left neighbor reads alone");
+    await expect(rules).toContainText("Read alone, then say a name");
     await expect(rules).not.toContainText("unlocked phone");
     // The plaque sits below the rules, inside the card.
     const plaque = page
@@ -58,7 +58,7 @@ for (const width of [320, 390])
     );
     await page.screenshot({ path: info.outputPath(`secret-${width}.png`) });
     await page.mouse.up();
-    await expect(rules).toContainText("Left neighbor reads alone");
+    await expect(rules).toContainText("Read alone, then say a name");
     await expect(rules).not.toContainText("unlocked phone");
     // A secret card goes aside with an ordinary tap.
     await page.locator(".game-card").click();

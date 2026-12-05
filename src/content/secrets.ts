@@ -311,7 +311,7 @@ const secretCards: CardDefinition[] = [
         id("paranoia", i),
         PARANOIA_TITLES[i]!,
         "group",
-        "Left neighbor reads alone and names a player. That player may drink 5 to see the question.",
+        "Read alone, then say a name. That player can drink 5 to see the question.",
       ),
       question,
     ),
