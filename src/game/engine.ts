@@ -238,34 +238,60 @@ export function deckOf(id: string): string {
   const prefix = id.slice(0, id.indexOf("."));
   return prefix === "outbreak" ? "secrets" : prefix;
 }
+/** Group IDs by a key, keeping their order. */
+function groupIds(ids: string[], key: (id: string) => string): string[][] {
+  const groups = new Map<string, string[]>();
+  for (const id of ids) {
+    const k = key(id);
+    const group = groups.get(k);
+    if (group) group.push(id);
+    else groups.set(k, [id]);
+  }
+  return [...groups.values()];
+}
+/** Deal piles in rounds: one card from each pile still holding any, in a
+ * fresh random order per round. */
+function inRounds(piles: string[][], random: Random): string[] {
+  const next: string[] = [];
+  const at = piles.map(() => 0);
+  let open = piles.map((_, i) => i);
+  while (open.length) {
+    for (const i of shuffle(open.map(String), random).map(Number))
+      next.push(piles[i][at[i]++]);
+    open = open.filter((i) => at[i] < piles[i].length);
+  }
+  return next;
+}
 /**
  * An even deal (2026-12-05, owner: "stack the deck with an even amount of
- * each deck"): every pack in the deck is shuffled on its own, then dealt in
- * rounds, one card from each pack in a fresh random order per round, until
- * a pack runs out; the rest keep going. So a 30-card pack comes up as often
- * as a 300-card one. A deck of one pack is a plain `shuffle`, drawing the
- * same randomness, so single-pack games and crawls deal exactly as before.
+ * each deck"; sub-decks the same day): every pack in the deck is dealt in
+ * rounds, one card from each pack in a fresh random order per round, until a
+ * pack runs out; the rest keep going. So a 30-card pack comes up as often as
+ * a 300-card one. Within a pack the same is done across its sub-decks
+ * (`subDeck`, the card's `deck`), so Paranoia is a fifth of Secrets however
+ * many Paranoia cards there are. A deck of one pack with no sub-decks is a
+ * plain `shuffle`, drawing the same randomness, so crawls deal exactly as
+ * before.
  */
 export function evenShuffle(
   ids: string[],
   random: Random = Math.random,
   previous: string | null = null,
+  subDeck: (id: string) => string | undefined = () => undefined,
 ): string[] {
-  const groups = new Map<string, string[]>();
-  for (const id of ids) {
-    const key = deckOf(id);
-    const group = groups.get(key);
-    if (group) group.push(id);
-    else groups.set(key, [id]);
-  }
-  if (groups.size < 2) return shuffle(ids, random, previous);
-  let piles = [...groups.values()].map((g) => shuffle(g, random));
-  const next: string[] = [];
-  while (piles.length) {
-    for (const pile of shuffle(piles.map((_, i) => String(i)), random))
-      next.push(piles[Number(pile)].pop()!);
-    piles = piles.filter((pile) => pile.length);
-  }
+  const packs = groupIds(ids, deckOf);
+  const split = packs.map((pack) => groupIds(pack, (id) => subDeck(id) ?? ""));
+  if (packs.length < 2 && split[0].length < 2)
+    return shuffle(ids, random, previous);
+  const piles = split.map((subs) =>
+    subs.length < 2
+      ? shuffle(subs[0], random)
+      : inRounds(
+          subs.map((sub) => shuffle(sub, random)),
+          random,
+        ),
+  );
+  const next = piles.length < 2 ? piles[0] : inRounds(piles, random);
   // Never open on the card just seen: swap it with the second, which
   // keeps the deal even.
   if (next.length > 1 && next[0] === previous)
@@ -281,12 +307,15 @@ export function dealOrder(
   previous: string | null = null,
 ): string[] {
   const planted = new Set(cards.filter((c) => c.planted).map((c) => c.id));
-  if (!planted.size) return evenShuffle(ids, random, previous);
+  const decks = new Map(cards.map((c) => [c.id, c.deck]));
+  const subDeck = (id: string) => decks.get(id);
+  if (!planted.size) return evenShuffle(ids, random, previous, subDeck);
   return plantSequels(
     evenShuffle(
       ids.filter((id) => !planted.has(id)),
       random,
       previous,
+      subDeck,
     ),
     cards,
     random,

@@ -380,7 +380,10 @@ const plain: CardDefinition[] = [
   ),
 ];
 
-export const outbreakDeck: CardDefinition[] = [...planters, ...plain];
+// Outbreak is one sub-deck of Secrets & surprises (2026-12-05).
+export const outbreakDeck: CardDefinition[] = [...planters, ...plain].map(
+  (c) => ({ ...c, deck: "outbreak" }),
+);
 export const outbreakCards: CardDefinition[] = [...outbreakDeck, ...planted];
 
 /** The callbacks, for the pack that deals them (Secrets & surprises). */

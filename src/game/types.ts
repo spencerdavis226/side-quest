@@ -264,6 +264,11 @@ export interface CardDefinition {
   sequel?: { cardId: string; after: [number, number] };
   /** Callbacks: a card dealt only as another card's sequel. */
   planted?: true;
+  /** Sub-decks (2026-12-05, owner: "make sub decks in main decks"): the
+   * kind of card this is within its pack (`paranoia`, `house`...). The even
+   * deal gives each sub-deck of a pack the same share of that pack's draws.
+   * Optional: a pack with none is one sub-deck, as old snapshots are. */
+  deck?: string;
   /** Dealer's Choice (2026-11-24): push your luck in the plain modes. The
    * drinks on the line at each pull, rising. A won roll with a pull left
    * offers Cash out (give the pot) or Ride on (roll again for the next

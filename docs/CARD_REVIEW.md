@@ -834,7 +834,7 @@ the Review column is intentionally blank so you can mark it up.
 
 ## Secrets & surprises (`secrets`)
 
-182 cards · 6 sip · 60 group · 18 category · 86 challenge · 12 rule · 0 dice
+230 cards · 6 sip · 108 group · 18 category · 86 challenge · 12 rule · 0 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
@@ -874,6 +874,54 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | The Quiet Part | `secrets.paranoia-28` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here wins a fistfight against everyone else? |
 | ☐ | Plausible Deniability | `secrets.paranoia-29` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is most likely to ghost someone? |
 | ☐ | Just Between Friends | `secrets.paranoia-30` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here owes someone at this table an apology? |
+| ☐ | Hearsay | `secrets.paranoia-31` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the most chaotic dating history? |
+| ☐ | Rumor Mill | `secrets.paranoia-32` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has sent the most unhinged text after midnight? |
+| ☐ | Just Curious | `secrets.paranoia-33` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you never introduce to your parents? |
+| ☐ | Don't Look at Me | `secrets.paranoia-34` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the worst rizz? |
+| ☐ | Asking for a Friend | `secrets.paranoia-35` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has a crush on someone at this table? |
+| ☐ | No Comment | `secrets.paranoia-36` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trust least alone with your partner? |
+| ☐ | Pinky Swear | `secrets.paranoia-37` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you pick for a one-night stand, no strings? |
+| ☐ | Need a Minute | `secrets.paranoia-38` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would be the worst person to date? |
+| ☐ | Quiet Quitter | `secrets.paranoia-39` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here thinks they're funnier than they are? |
+| ☐ | Side Eye | `secrets.paranoia-40` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the most fake nice? |
+| ☐ | Hot Goss | `secrets.paranoia-41` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the worst haircut right now? |
+| ☐ | Spill the Tea | `secrets.paranoia-42` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the biggest one-upper? |
+| ☐ | Leaky Faucet | `secrets.paranoia-43` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you mute on social media? |
+| ☐ | Small Talk | `secrets.paranoia-44` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here dresses like their mom still picks their clothes? |
+| ☐ | Whisper Network | `secrets.paranoia-45` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the worst music taste? |
+| ☐ | The Grapevine | `secrets.paranoia-46` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the cheapest? |
+| ☐ | Sealed Lips | `secrets.paranoia-47` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the worst tipper? |
+| ☐ | Not It | `secrets.paranoia-48` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here complains the most? |
+| ☐ | Nobody Saw | `secrets.paranoia-49` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you least want to work for? |
+| ☐ | Guilty Look | `secrets.paranoia-50` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would rat you out to the cops first? |
+| ☐ | Says You | `secrets.paranoia-51` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trust with your bank PIN? |
+| ☐ | Under Oath | `secrets.paranoia-52` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would ditch you at a party for a hookup? |
+| ☐ | Pleading the Fifth | `secrets.paranoia-53` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has screenshotted your texts and sent them on? |
+| ☐ | Tight Lipped | `secrets.paranoia-54` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here knows your worst secret? |
+| ☐ | Nervous Laugh | `secrets.paranoia-55` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you want as your lawyer? |
+| ☐ | Wandering Eyes | `secrets.paranoia-56` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trust to hold your drink? |
+| ☐ | Inside Voice | `secrets.paranoia-57` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would forget your birthday? |
+| ☐ | The Accused | `secrets.paranoia-58` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you call to bail you out of jail? |
+| ☐ | Name Names | `secrets.paranoia-59` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you bring to a knife fight? |
+| ☐ | Second Guessing | `secrets.paranoia-60` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would survive longest alone in the woods? |
+| ☐ | Under Suspicion | `secrets.paranoia-61` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would win a reality show? |
+| ☐ | Suspect List | `secrets.paranoia-62` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you want as a cellmate? |
+| ☐ | Prime Suspect | `secrets.paranoia-63` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trust to raise your kid? |
+| ☐ | Pointing Fingers | `secrets.paranoia-64` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you let pick your tattoo? |
+| ☐ | Cold Sweat | `secrets.paranoia-65` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would make the best villain? |
+| ☐ | Shifty Eyes | `secrets.paranoia-66` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you want next to you in a bar fight? |
+| ☐ | Mixed Signals | `secrets.paranoia-67` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would be the worst to be stranded with? |
+| ☐ | Keep Guessing | `secrets.paranoia-68` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here peaked in high school? |
+| ☐ | Odd One Out | `secrets.paranoia-69` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the biggest liar? |
+| ☐ | Wait, Me? | `secrets.paranoia-70` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you uninvite from your wedding? |
+| ☐ | Trust Issues | `secrets.paranoia-71` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the drunkest right now? |
+| ☐ | Not a Clue | `secrets.paranoia-72` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here should text their mom back? |
+| ☐ | The Long Pause | `secrets.paranoia-73` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here owes you money? |
+| ☐ | Stone Faced | `secrets.paranoia-74` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trade for a stranger at the next table? |
+| ☐ | Nothing to See | `secrets.paranoia-75` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has changed the most since you met them? |
+| ☐ | Overthinking | `secrets.paranoia-76` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is secretly the smartest? |
+| ☐ | Crickets | `secrets.paranoia-77` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here talks the most and says the least? |
+| ☐ | Hold That Thought | `secrets.paranoia-78` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here did you not like when you first met? |
 | ☐ | Fact or Cap | `secrets.fact-01` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: FACT: Octopuses have three hearts. |
 | ☐ | True or Cap | `secrets.fact-02` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: CAP: Goldfish only have a three-second memory. |
 | ☐ | Says Who? | `secrets.fact-03` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: FACT: Honey found in ancient Egyptian tombs was still edible. |
