@@ -28,8 +28,8 @@ describe("the even deal (2026-12-05)", () => {
         expect(deckOf(id), id).toBe(p.id);
   });
 
-  it("deals one pack exactly as a plain shuffle", () => {
-    const ids = packs.find((p) => p.id === "core")!.cardIds;
+  it("deals one pack with no sub-decks exactly as a plain shuffle", () => {
+    const ids = packs.find((p) => p.id === "likely")!.cardIds;
     for (const seed of [1, 2, 3])
       expect(evenShuffle(ids, seeded(seed), ids[0])).toEqual(
         shuffle(ids, seeded(seed), ids[0]),
@@ -57,6 +57,39 @@ describe("the even deal (2026-12-05)", () => {
     const dealt = count(session.order.slice(0, 49));
     for (const pack of ["core", "dealer", "secrets"])
       expect(dealt[pack], pack).toBeGreaterThanOrEqual(14);
+  });
+
+  it("gives each sub-deck of a pack the same share", () => {
+    const deckOfCard = new Map(cards.map((c) => [c.id, c.deck]));
+    for (let seed = 1; seed <= 20; seed++) {
+      const session = createSession(
+        { version: 1, packIds: ["core", "secrets"], limit: 50 },
+        cards,
+        packs,
+        seeded(seed),
+      );
+      const subs: Record<string, number> = {};
+      for (const id of session.order.slice(0, 40)) {
+        const deck = deckOfCard.get(id);
+        if (deck) subs[deck] = (subs[deck] ?? 0) + 1;
+      }
+      // 20 draws a pack in 40: Core's three sub-decks 6 or 7 each,
+      // Secrets' five 4 each (a sequel may push one card out).
+      for (const deck of ["main", "house", "cabin"])
+        expect(subs[deck], `${seed} ${deck}`).toBeGreaterThanOrEqual(6);
+      for (const deck of ["paranoia", "missions", "guessing", "clock"])
+        expect(subs[deck], `${seed} ${deck}`).toBeGreaterThanOrEqual(3);
+      expect(subs.paranoia, `${seed}`).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("tags every Core and Secrets deck card, and no other pack", () => {
+    const byId = new Map(cards.map((c) => [c.id, c]));
+    for (const p of packs)
+      for (const id of p.cardIds)
+        expect(!!byId.get(id)!.deck, id).toBe(
+          p.id === "core" || p.id === "secrets",
+        );
   });
 
   it("never opens on the card just seen", () => {

@@ -182,6 +182,12 @@ export function validateCatalog(cs: CardDefinition[], ps: PackDefinition[]) {
         c.unlock !== undefined)
     )
       fail(`Invalid Last Call card: ${c.id}`);
+    // Sub-decks (2026-12-05): a short lowercase name.
+    if (
+      c.deck !== undefined &&
+      (typeof c.deck !== "string" || !/^[a-z][a-z-]{0,23}$/.test(c.deck))
+    )
+      fail(`Invalid sub-deck: ${c.id}`);
     // Callbacks (2026-11-24): a sequel is a planted card, never a deck
     // card, a quest's or a Last Call; a planted card plants nothing.
     if (
@@ -830,6 +836,14 @@ export function validateCatalog(cs: CardDefinition[], ps: PackDefinition[]) {
           )))
     )
       fail(`Invalid Last Call pool: ${p.id}`);
+    // Sub-decks: a pack tags every deck card or none, with at least two
+    // sub-decks (one would only be the pack).
+    const decks = p.cardIds.map((id) => cs.find((c) => c.id === id)?.deck);
+    if (
+      decks.some((d) => d !== undefined) &&
+      (decks.some((d) => d === undefined) || new Set(decks).size < 2)
+    )
+      fail(`Invalid sub-decks: ${p.id}`);
     // Callbacks: every sequel a deck card plants is in the pack's planted
     // list, and nothing planted is in a deck.
     const deckSequels = p.cardIds

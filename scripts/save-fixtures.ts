@@ -133,6 +133,13 @@ const situations: [string, GameConfig, Find][] = [
     (s) => s.cycle >= 1 && s.phase === "revealed",
   ],
   ["infinite-choice-waiting", plain, (s) => awaitingChoice(s)],
+  // Sub-decks (2026-12-05): a Standard game whose cards carry `deck`,
+  // part way through.
+  [
+    "standard-sub-decks-mid",
+    config(["core", "secrets"], 50),
+    (s) => s.discarded >= 10 && s.phase === "hidden",
+  ],
   [
     "secrets-timed-card",
     secrets,
