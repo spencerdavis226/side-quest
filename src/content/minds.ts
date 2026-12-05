@@ -104,6 +104,28 @@ const scale: Prompt[] = [
   ["Raw Dough", "how worth it is raw cookie dough"],
   ["Pigeon Intel", "how much do pigeons know"],
   ["Tomorrow", "how bad will tomorrow morning be"],
+  // 2026-12-05: a sub-deck of its own, so more of them.
+  ["Ex Factor", "how likely is texting an ex tonight"],
+  ["Bed Head", "how bad is your hair right now"],
+  ["Hot Dog Debate", "how much is a hot dog a sandwich"],
+  ["Karaoke Odds", "how likely is karaoke tonight"],
+  ["Cat Person", "how much better are cats than dogs"],
+  ["Hangover Forecast", "how bad will your hangover be"],
+  ["Rizz Rating", "how good is the drawer's rizz"],
+  ["Leg Day", "how skippable is leg day"],
+  ["Pants Optional", "how normal is no pants at home"],
+  ["Reply Time", "how fast should a crush text back"],
+  ["Socks and Sandals", "how stylish are socks with sandals"],
+  ["Ketchup Crime", "how wrong is ketchup on a steak"],
+  ["Mustache Check", "how good does a mustache look"],
+  ["Group Chat Chaos", "how chaotic is your group chat"],
+  ["Cheap Beer", "how good is cheap beer, honestly"],
+  ["One and Done", "how okay is ghosting after one date"],
+  ["Tipsy Meter", "how drunk are you right now"],
+  ["Road Rage", "how angry do you get in traffic"],
+  ["Moon Landing", "how real was the moon landing"],
+  ["Weather Chat", "how much do you hate small talk"],
+  ["Skydive", "how likely is skydiving in your future"],
 ];
 
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -172,7 +194,12 @@ const specials: CardDefinition[] = [
   ),
 ];
 
-const mindsDeck = [...herdCards, ...scaleCards, ...specials];
+// Sub-decks (2026-12-05): the even deal gives the herd (with the specials)
+// and the scale the same share of the pack's draws.
+const mindsDeck = [
+  ...[...herdCards, ...specials].map((c) => ({ ...c, deck: "herd" })),
+  ...scaleCards.map((c) => ({ ...c, deck: "scale" })),
+];
 
 export const mindsCards: CardDefinition[] = [...mindsDeck, ...mindsLastCall];
 

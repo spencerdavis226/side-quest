@@ -738,7 +738,7 @@ the Review column is intentionally blank so you can mark it up.
 
 ## Great Minds (`minds`)
 
-89 cards · 0 sip · 88 group · 0 category · 1 challenge · 0 rule · 2 dice
+110 cards · 0 sip · 109 group · 0 category · 1 challenge · 0 rule · 2 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
@@ -807,6 +807,10 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Mascot | `minds.herd-063` | group | On 3, everyone names the worst animal for a team mascot. Lone answers drink 2. |  |
 | ☐ | Swipe Left | `minds.herd-064` | group | On 3, everyone names the worst word in a dating bio. Lone answers drink 2. |  |
 | ☐ | Coal | `minds.herd-065` | group | On 3, everyone names the worst gift to get from your parents. Lone answers drink 2. |  |
+| ☐ | Hive Mind | `minds.hive-mind` | group | On 3, everyone names a body part. Lone answers drink 2. Everyone matches: you drink 5. |  |
+| ☐ | Majority Rules | `minds.majority-rules` | group | On 3, everyone points up or down. The smaller side drinks 2. A tie, everyone drinks 2. |  |
+| ☐ | Finger Count | `minds.finger-count` | group | On 3, everyone shows 1 to 6 fingers. Then roll d6. | 1d6 — Everyone showing {total} drinks {total}. |
+| ☐ | Beer or Liquor | `minds.coin-beer-or-liquor` | group | On 3, everyone says beer or liquor. Then flip the coin. | 1d2 — 1-1: Tails. Everyone who said beer drinks 2. 2-2: Heads. Everyone who said liquor drinks 2. |
 | ☐ | Gross-o-Meter | `minds.scale-001` | group | Show 1 to 5 fingers on 3: how gross is a hot tub? Furthest from you drinks 2. |  |
 | ☐ | Pool Rules | `minds.scale-002` | group | Show 1 to 5 fingers on 3: how normal is peeing in the pool? Furthest from you drinks 2. |  |
 | ☐ | Sushi Trust | `minds.scale-003` | group | Show 1 to 5 fingers on 3: how safe is gas-station sushi? Furthest from you drinks 2. |  |
@@ -826,15 +830,32 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Raw Dough | `minds.scale-017` | group | Show 1 to 5 fingers on 3: how worth it is raw cookie dough? Furthest from you drinks 2. |  |
 | ☐ | Pigeon Intel | `minds.scale-018` | group | Show 1 to 5 fingers on 3: how much do pigeons know? Furthest from you drinks 2. |  |
 | ☐ | Tomorrow | `minds.scale-019` | group | Show 1 to 5 fingers on 3: how bad will tomorrow morning be? Furthest from you drinks 2. |  |
-| ☐ | Hive Mind | `minds.hive-mind` | group | On 3, everyone names a body part. Lone answers drink 2. Everyone matches: you drink 5. |  |
-| ☐ | Majority Rules | `minds.majority-rules` | group | On 3, everyone points up or down. The smaller side drinks 2. A tie, everyone drinks 2. |  |
-| ☐ | Finger Count | `minds.finger-count` | group | On 3, everyone shows 1 to 6 fingers. Then roll d6. | 1d6 — Everyone showing {total} drinks {total}. |
-| ☐ | Beer or Liquor | `minds.coin-beer-or-liquor` | group | On 3, everyone says beer or liquor. Then flip the coin. | 1d2 — 1-1: Tails. Everyone who said beer drinks 2. 2-2: Heads. Everyone who said liquor drinks 2. |
+| ☐ | Ex Factor | `minds.scale-020` | group | Show 1 to 5 fingers on 3: how likely is texting an ex tonight? Furthest from you drinks 2. |  |
+| ☐ | Bed Head | `minds.scale-021` | group | Show 1 to 5 fingers on 3: how bad is your hair right now? Furthest from you drinks 2. |  |
+| ☐ | Hot Dog Debate | `minds.scale-022` | group | Show 1 to 5 fingers on 3: how much is a hot dog a sandwich? Furthest from you drinks 2. |  |
+| ☐ | Karaoke Odds | `minds.scale-023` | group | Show 1 to 5 fingers on 3: how likely is karaoke tonight? Furthest from you drinks 2. |  |
+| ☐ | Cat Person | `minds.scale-024` | group | Show 1 to 5 fingers on 3: how much better are cats than dogs? Furthest from you drinks 2. |  |
+| ☐ | Hangover Forecast | `minds.scale-025` | group | Show 1 to 5 fingers on 3: how bad will your hangover be? Furthest from you drinks 2. |  |
+| ☐ | Rizz Rating | `minds.scale-026` | group | Show 1 to 5 fingers on 3: how good is the drawer's rizz? Furthest from you drinks 2. |  |
+| ☐ | Leg Day | `minds.scale-027` | group | Show 1 to 5 fingers on 3: how skippable is leg day? Furthest from you drinks 2. |  |
+| ☐ | Pants Optional | `minds.scale-028` | group | Show 1 to 5 fingers on 3: how normal is no pants at home? Furthest from you drinks 2. |  |
+| ☐ | Reply Time | `minds.scale-029` | group | Show 1 to 5 fingers on 3: how fast should a crush text back? Furthest from you drinks 2. |  |
+| ☐ | Socks and Sandals | `minds.scale-030` | group | Show 1 to 5 fingers on 3: how stylish are socks with sandals? Furthest from you drinks 2. |  |
+| ☐ | Ketchup Crime | `minds.scale-031` | group | Show 1 to 5 fingers on 3: how wrong is ketchup on a steak? Furthest from you drinks 2. |  |
+| ☐ | Mustache Check | `minds.scale-032` | group | Show 1 to 5 fingers on 3: how good does a mustache look? Furthest from you drinks 2. |  |
+| ☐ | Group Chat Chaos | `minds.scale-033` | group | Show 1 to 5 fingers on 3: how chaotic is your group chat? Furthest from you drinks 2. |  |
+| ☐ | Cheap Beer | `minds.scale-034` | group | Show 1 to 5 fingers on 3: how good is cheap beer, honestly? Furthest from you drinks 2. |  |
+| ☐ | One and Done | `minds.scale-035` | group | Show 1 to 5 fingers on 3: how okay is ghosting after one date? Furthest from you drinks 2. |  |
+| ☐ | Tipsy Meter | `minds.scale-036` | group | Show 1 to 5 fingers on 3: how drunk are you right now? Furthest from you drinks 2. |  |
+| ☐ | Road Rage | `minds.scale-037` | group | Show 1 to 5 fingers on 3: how angry do you get in traffic? Furthest from you drinks 2. |  |
+| ☐ | Moon Landing | `minds.scale-038` | group | Show 1 to 5 fingers on 3: how real was the moon landing? Furthest from you drinks 2. |  |
+| ☐ | Weather Chat | `minds.scale-039` | group | Show 1 to 5 fingers on 3: how much do you hate small talk? Furthest from you drinks 2. |  |
+| ☐ | Skydive | `minds.scale-040` | group | Show 1 to 5 fingers on 3: how likely is skydiving in your future? Furthest from you drinks 2. |  |
 | ☐ | Mind Meld | `minds.mind-meld` | challenge | You and your left neighbor say a word at once until you match. Each miss, both drink 1. |  |
 
 ## Secrets & surprises (`secrets`)
 
-230 cards · 6 sip · 108 group · 18 category · 86 challenge · 12 rule · 0 dice
+266 cards · 6 sip · 108 group · 34 category · 106 challenge · 12 rule · 0 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
@@ -962,12 +983,28 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Exit Strategy | `secrets.quick-08` | category | Start the clock and name three excuses to leave a party. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
 | ☐ | Sing-Along | `secrets.quick-09` | category | Start the clock and name three songs everyone knows. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
 | ☐ | Boss Texts | `secrets.quick-10` | category | Start the clock and name three texts not to send your boss. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Purse Search | `secrets.quick-11` | category | Start the clock and name three things in a purse. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Running Late | `secrets.quick-12` | category | Start the clock and name three excuses for being late. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Smooth Talker | `secrets.quick-13` | category | Start the clock and name three pickup lines. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Pump and Go | `secrets.quick-14` | category | Start the clock and name three things at a gas station. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Tattoo Remorse | `secrets.quick-15` | category | Start the clock and name three bad tattoo ideas. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Bad Idea | `secrets.quick-16` | category | Start the clock and name three reasons to text an ex. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Microwave Crimes | `secrets.quick-17` | category | Start the clock and name three things you shouldn't microwave. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Speak Now | `secrets.quick-18` | category | Start the clock and name three things to yell at a wedding. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Rhyme Crime | `secrets.quick-19` | category | Start the clock and name three words that rhyme with drunk. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
+| ☐ | Mom Can't Know | `secrets.quick-20` | category | Start the clock and name three things you'd hide from your mom. The table calls duds. | Clock 5 s: Time. Didn't get three? Drink 3. Did? Give 3. |
 | ☐ | Hot Potato | `secrets.potato-01` | category | Light the fuse. Name a beer brand, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
 | ☐ | Drive-Thru Potato | `secrets.potato-02` | category | Light the fuse. Name a fast-food chain, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
 | ☐ | Pokémon Potato | `secrets.potato-03` | category | Light the fuse. Name a Pokémon, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 4. |
 | ☐ | Cocktail Potato | `secrets.potato-04` | category | Light the fuse. Name a cocktail, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer takes a shot. |
 | ☐ | Swiftie Potato | `secrets.potato-05` | category | Light the fuse. Name a Taylor Swift song, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 4. |
 | ☐ | Slang Potato | `secrets.potato-06` | category | Light the fuse. Name a word for "drunk", then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer finishes it. |
+| ☐ | Passport Potato | `secrets.potato-07` | category | Light the fuse. Name a country, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
+| ☐ | Disney Potato | `secrets.potato-08` | category | Light the fuse. Name a Disney movie, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
+| ☐ | Car Potato | `secrets.potato-09` | category | Light the fuse. Name a car brand, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
+| ☐ | Pizza Potato | `secrets.potato-10` | category | Light the fuse. Name a pizza topping, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 4. |
+| ☐ | Marvel Potato | `secrets.potato-11` | category | Light the fuse. Name a Marvel hero, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
+| ☐ | Cereal Potato | `secrets.potato-12` | category | Light the fuse. Name a breakfast cereal, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
 | ☐ | Rhyme Bomb | `secrets.fuse-rhyme` | category | Light the fuse. Rhyme with beer, then pass a beer left. No repeats. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
 | ☐ | Last Letter | `secrets.fuse-last-letter` | category | Light the fuse. Say any word, pass a beer left; the next starts on its last letter. | Fuse 15–45 s: Boom. Whoever's holding the beer drinks 3. |
 | ☐ | Secret Mission | `secrets.mission-01` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say the word "literally." |
@@ -990,6 +1027,26 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | The Setup | `secrets.mission-18` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say "I love you." |
 | ☐ | Sneaky Work | `secrets.mission-19` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Make someone drink at the same moment as you, three times. |
 | ☐ | Mission Accepted | `secrets.mission-20` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to compliment your outfit. |
+| ☐ | Inside Man | `secrets.mission-21` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to tell you a secret. |
+| ☐ | Deep Undercover | `secrets.mission-22` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to take a selfie with you. |
+| ☐ | Wiretap | `secrets.mission-23` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say "no way." |
+| ☐ | Safehouse | `secrets.mission-24` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to top up your drink. |
+| ☐ | Dead Drop | `secrets.mission-25` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to hum a song. |
+| ☐ | The Handler | `secrets.mission-26` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to name their first pet. |
+| ☐ | Cover Story | `secrets.mission-27` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say "same." |
+| ☐ | Extraction | `secrets.mission-28` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to tell you their star sign. |
+| ☐ | Codebreaker | `secrets.mission-29` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get two people arguing about something pointless. |
+| ☐ | Surveillance | `secrets.mission-30` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to do an impression. |
+| ☐ | Honeypot | `secrets.mission-31` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say "bro." |
+| ☐ | The Cleaner | `secrets.mission-32` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get the whole table to clap. |
+| ☐ | Burner Phone | `secrets.mission-33` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to say "sorry." |
+| ☐ | Recon | `secrets.mission-34` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to tell you their phone battery percentage. |
+| ☐ | Infiltrator | `secrets.mission-35` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Say "moist" three times without explaining why. |
+| ☐ | Night Shift | `secrets.mission-36` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to whisper something to you. |
+| ☐ | The Briefcase | `secrets.mission-37` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to name their celebrity crush. |
+| ☐ | Exit Plan | `secrets.mission-38` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to show you their lock screen. |
+| ☐ | Wire Transfer | `secrets.mission-39` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to stretch. |
+| ☐ | Under the Radar | `secrets.mission-40` | challenge | Read alone; do it before your next turn. Done: others drink 3. Caught: you drink 3. | Secret: Get someone to text you right now. |
 | ☐ | Worst Date | `secrets.story-01` | challenge | Read alone, then tell your worst date story. Everyone votes truth or lie. Wrong votes drink 2. | Secret: Lie. Make it up and sell it. |
 | ☐ | Police Story | `secrets.story-02` | challenge | Read alone, then tell your best cop story. Everyone votes truth or lie. Wrong votes drink 2. | Secret: Tell the truth. Every word. No story of your own? Tell a true one about someone here. |
 | ☐ | Celebrity Sighting | `secrets.story-03` | challenge | Read alone, then tell your best celebrity story. Everyone votes truth or lie. Wrong votes drink 2. | Secret: Lie. Make it up and sell it. |

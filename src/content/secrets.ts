@@ -147,6 +147,27 @@ const missions = [
   'Get someone to say "I love you."',
   "Make someone drink at the same moment as you, three times.",
   "Get someone to compliment your outfit.",
+  // 2026-12-05: variety for the sub-decks.
+  "Get someone to tell you a secret.",
+  "Get someone to take a selfie with you.",
+  'Get someone to say "no way."',
+  "Get someone to top up your drink.",
+  "Get someone to hum a song.",
+  "Get someone to name their first pet.",
+  'Get someone to say "same."',
+  "Get someone to tell you their star sign.",
+  "Get two people arguing about something pointless.",
+  "Get someone to do an impression.",
+  'Get someone to say "bro."',
+  "Get the whole table to clap.",
+  'Get someone to say "sorry."',
+  "Get someone to tell you their phone battery percentage.",
+  'Say "moist" three times without explaining why.',
+  "Get someone to whisper something to you.",
+  "Get someone to name their celebrity crush.",
+  "Get someone to show you their lock screen.",
+  "Get someone to stretch.",
+  "Get someone to text you right now.",
 ];
 
 // Answers checked against standard references; keep only claims with a
@@ -312,6 +333,27 @@ const MISSION_TITLES = [
   "The Setup",
   "Sneaky Work",
   "Mission Accepted",
+  // 2026-12-05: variety for the sub-decks.
+  "Inside Man",
+  "Deep Undercover",
+  "Wiretap",
+  "Safehouse",
+  "Dead Drop",
+  "The Handler",
+  "Cover Story",
+  "Extraction",
+  "Codebreaker",
+  "Surveillance",
+  "Honeypot",
+  "The Cleaner",
+  "Burner Phone",
+  "Recon",
+  "Infiltrator",
+  "Night Shift",
+  "The Briefcase",
+  "Exit Plan",
+  "Wire Transfer",
+  "Under the Radar",
 ];
 const FACT_TITLES = [
   "Fact or Cap",
@@ -391,6 +433,17 @@ const QUICK_TITLES = [
   "Exit Strategy",
   "Sing-Along",
   "Boss Texts",
+  // 2026-12-05: variety for the sub-decks.
+  "Purse Search",
+  "Running Late",
+  "Smooth Talker",
+  "Pump and Go",
+  "Tattoo Remorse",
+  "Bad Idea",
+  "Microwave Crimes",
+  "Speak Now",
+  "Rhyme Crime",
+  "Mom Can't Know",
 ];
 const POTATO_TITLES = [
   "Hot Potato",
@@ -399,6 +452,13 @@ const POTATO_TITLES = [
   "Cocktail Potato",
   "Swiftie Potato",
   "Slang Potato",
+  // 2026-12-05: variety for the sub-decks.
+  "Passport Potato",
+  "Disney Potato",
+  "Car Potato",
+  "Pizza Potato",
+  "Marvel Potato",
+  "Cereal Potato",
 ];
 
 const secretCards: CardDefinition[] = [
@@ -523,6 +583,17 @@ const quickfire = [
   "excuses to leave a party",
   "songs everyone knows",
   "texts not to send your boss",
+  // 2026-12-05: variety for the sub-decks.
+  "things in a purse",
+  "excuses for being late",
+  "pickup lines",
+  "things at a gas station",
+  "bad tattoo ideas",
+  "reasons to text an ex",
+  "things you shouldn't microwave",
+  "things to yell at a wedding",
+  "words that rhyme with drunk",
+  "things you'd hide from your mom",
 ];
 
 const clockCards: CardDefinition[] = [
@@ -697,6 +768,13 @@ const potato: [topic: string, end: string][] = [
   ["cocktail", "Boom. Whoever's holding the beer takes a shot."],
   ["Taylor Swift song", "Boom. Whoever's holding the beer drinks 4."],
   ['word for "drunk"', "Boom. Whoever's holding the beer finishes it."],
+  // 2026-12-05: variety for the sub-decks.
+  ["country", BEER_3],
+  ["Disney movie", BEER_3],
+  ["car brand", BEER_3],
+  ["pizza topping", "Boom. Whoever's holding the beer drinks 4."],
+  ["Marvel hero", BEER_3],
+  ["breakfast cereal", BEER_3],
 ];
 
 const fuseCards: CardDefinition[] = [

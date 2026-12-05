@@ -83,12 +83,12 @@ describe("the even deal (2026-12-05)", () => {
     }
   });
 
-  it("tags every Core and Secrets deck card, and no other pack", () => {
+  it("tags every Core, Secrets and Great Minds deck card, and no other pack", () => {
     const byId = new Map(cards.map((c) => [c.id, c]));
     for (const p of packs)
       for (const id of p.cardIds)
         expect(!!byId.get(id)!.deck, id).toBe(
-          p.id === "core" || p.id === "secrets",
+          ["core", "secrets", "minds"].includes(p.id),
         );
   });
 

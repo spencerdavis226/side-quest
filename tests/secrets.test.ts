@@ -9,20 +9,20 @@ import type { CardDefinition } from "../src/game/types";
 const pack = packs.find((p) => p.id === "secrets")!;
 
 describe("Secrets & surprises pack", () => {
-  it("ships 204 cards: 129 secrets, 63 on the clock, 12 beer fuses", () => {
+  it("ships 240 cards: 149 secrets, 73 on the clock, 18 beer fuses", () => {
     // Plus Outbreak's 26 deck cards and 20 callbacks since 2026-11-24.
     expect(pack.title).toBe("Secrets & surprises");
-    expect(pack.cardIds).toHaveLength(230);
+    expect(pack.cardIds).toHaveLength(266);
     expect(pack.planted).toHaveLength(20);
     expect(pack.cardIds.filter((id) => id.startsWith("secrets."))).toHaveLength(
-      204,
+      240,
     );
     const fuses = secretsCards.filter((c) => c.timer?.kind === "fuse");
     const clocks = secretsCards.filter((c) => c.timer?.kind === "countdown");
     const secretsOnly = secretsCards.filter((c) => c.secret && !c.timer);
-    expect(secretsOnly).toHaveLength(129);
-    expect(clocks).toHaveLength(63);
-    expect(fuses).toHaveLength(12);
+    expect(secretsOnly).toHaveLength(149);
+    expect(clocks).toHaveLength(73);
+    expect(fuses).toHaveLength(18);
     // Every card in the pack is a secret or a timer; none rolls dice.
     expect(secretsCards.every((c) => (c.secret || c.timer) && !c.dice)).toBe(
       true,
