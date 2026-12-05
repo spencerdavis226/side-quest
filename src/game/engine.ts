@@ -230,8 +230,50 @@ export function plantSequels(
   due.sort((a, b) => a.at - b.at);
   return [...out, ...due.map((d) => d.id)];
 }
-/** A fresh deal of a deck: shuffled, never opening on `previous`, with
- * every sequel planted behind its card. */
+/**
+ * The pack a card was dealt from, read from its ID's prefix. Outbreak
+ * cards joined Secrets & surprises on 2026-11-24 and keep their IDs.
+ */
+export function deckOf(id: string): string {
+  const prefix = id.slice(0, id.indexOf("."));
+  return prefix === "outbreak" ? "secrets" : prefix;
+}
+/**
+ * An even deal (2026-12-05, owner: "stack the deck with an even amount of
+ * each deck"): every pack in the deck is shuffled on its own, then dealt in
+ * rounds, one card from each pack in a fresh random order per round, until
+ * a pack runs out; the rest keep going. So a 30-card pack comes up as often
+ * as a 300-card one. A deck of one pack is a plain `shuffle`, drawing the
+ * same randomness, so single-pack games and crawls deal exactly as before.
+ */
+export function evenShuffle(
+  ids: string[],
+  random: Random = Math.random,
+  previous: string | null = null,
+): string[] {
+  const groups = new Map<string, string[]>();
+  for (const id of ids) {
+    const key = deckOf(id);
+    const group = groups.get(key);
+    if (group) group.push(id);
+    else groups.set(key, [id]);
+  }
+  if (groups.size < 2) return shuffle(ids, random, previous);
+  let piles = [...groups.values()].map((g) => shuffle(g, random));
+  const next: string[] = [];
+  while (piles.length) {
+    for (const pile of shuffle(piles.map((_, i) => String(i)), random))
+      next.push(piles[Number(pile)].pop()!);
+    piles = piles.filter((pile) => pile.length);
+  }
+  // Never open on the card just seen: swap it with the second, which
+  // keeps the deal even.
+  if (next.length > 1 && next[0] === previous)
+    [next[0], next[1]] = [next[1], next[0]];
+  return next;
+}
+/** A fresh deal of a deck: shuffled evenly across its packs, never opening
+ * on `previous`, with every sequel planted behind its card. */
 export function dealOrder(
   ids: string[],
   cards: CardDefinition[],
@@ -239,9 +281,9 @@ export function dealOrder(
   previous: string | null = null,
 ): string[] {
   const planted = new Set(cards.filter((c) => c.planted).map((c) => c.id));
-  if (!planted.size) return shuffle(ids, random, previous);
+  if (!planted.size) return evenShuffle(ids, random, previous);
   return plantSequels(
-    shuffle(
+    evenShuffle(
       ids.filter((id) => !planted.has(id)),
       random,
       previous,

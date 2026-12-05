@@ -1,6 +1,6 @@
 # Card review sheet
 
-Generated 2026-11-26 by `npm run cards:review`. Do not edit by hand — edit the
+Generated 2026-12-05 by `npm run cards:review`. Do not edit by hand — edit the
 source modules under `src/content` and regenerate. Each row is one card;
 the Review column is intentionally blank so you can mark it up.
 
@@ -844,36 +844,36 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | IOU | `outbreak.iou` | sip | Point at someone. They owe you a drink, and it comes due soon. |  |
 | ☐ | Hangover Insurance | `outbreak.hangover-insurance` | sip | Drink 2 now. Your future self gets a refund. |  |
 | ☐ | Super Spreader | `outbreak.super-spreader` | sip | You touched everything. Point at three people. Each drinks 1. |  |
-| ☐ | Paranoia | `secrets.paranoia-01` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you least trust with your unlocked phone? |
-| ☐ | Pure Paranoia | `secrets.paranoia-02` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is most likely to have a secret account? |
-| ☐ | Who Says? | `secrets.paranoia-03` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you call to help hide a body? |
-| ☐ | Hushed Tones | `secrets.paranoia-04` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here has the worst taste in partners? |
-| ☐ | Ear to Ear | `secrets.paranoia-05` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would last longest in a zombie apocalypse? |
-| ☐ | Pass the Whisper | `secrets.paranoia-06` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here talks about you behind your back? |
-| ☐ | Under Your Breath | `secrets.paranoia-07` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you want to be stuck in an elevator with? |
-| ☐ | Psst | `secrets.paranoia-08` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is the worst kisser, judging by vibes alone? |
-| ☐ | Tell No One | `secrets.paranoia-09` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would sell out the whole group for $10,000? |
-| ☐ | Need to Know | `secrets.paranoia-10` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here has the most embarrassing search history? |
-| ☐ | Eyes Only | `secrets.paranoia-11` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is secretly the most competitive? |
-| ☐ | Classified | `secrets.paranoia-12` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you trust to dress you for a wedding? |
-| ☐ | Off the Record | `secrets.paranoia-13` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you eat first after a plane crash? |
-| ☐ | Between Us | `secrets.paranoia-14` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here has the highest body count? |
-| ☐ | Sworn to Secrecy | `secrets.paranoia-15` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you least want to share a bed with? |
-| ☐ | Hush Hush | `secrets.paranoia-16` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is most likely to have a dark side nobody's seen? |
-| ☐ | Strictly Private | `secrets.paranoia-17` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here gives the worst advice? |
-| ☐ | Mum's the Word | `secrets.paranoia-18` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you call at 3 a.m. in a real crisis? |
-| ☐ | Lips Sealed | `secrets.paranoia-19` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here should never be allowed to plan a trip? |
-| ☐ | Not Telling | `secrets.paranoia-20` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is most likely to get arrested this year? |
-| ☐ | Whose Name? | `secrets.paranoia-21` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who is the best-looking person at this table? |
-| ☐ | Name Drop | `secrets.paranoia-22` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you swap lives with for a week? |
-| ☐ | Don't Ask | `secrets.paranoia-23` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is faking having their life together? |
-| ☐ | Read My Lips | `secrets.paranoia-24` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would cry first in an argument? |
-| ☐ | Secret Ballot | `secrets.paranoia-25` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here has the most annoying laugh? |
-| ☐ | Burn After Reading | `secrets.paranoia-26` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here would you pick as your wingman tonight? |
-| ☐ | The Whisper | `secrets.paranoia-27` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is the worst driver? |
-| ☐ | The Quiet Part | `secrets.paranoia-28` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here wins a fistfight against everyone else? |
-| ☐ | Plausible Deniability | `secrets.paranoia-29` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here is most likely to ghost someone? |
-| ☐ | Just Between Friends | `secrets.paranoia-30` | group | Left neighbor reads alone and names a player. That player may drink 5 to see the question. | Secret: Who here owes someone at this table an apology? |
+| ☐ | Paranoia | `secrets.paranoia-01` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you least trust with your unlocked phone? |
+| ☐ | Pure Paranoia | `secrets.paranoia-02` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is most likely to have a secret account? |
+| ☐ | Who Says? | `secrets.paranoia-03` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you call to help hide a body? |
+| ☐ | Hushed Tones | `secrets.paranoia-04` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the worst taste in partners? |
+| ☐ | Ear to Ear | `secrets.paranoia-05` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would last longest in a zombie apocalypse? |
+| ☐ | Pass the Whisper | `secrets.paranoia-06` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here talks about you behind your back? |
+| ☐ | Under Your Breath | `secrets.paranoia-07` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you want to be stuck in an elevator with? |
+| ☐ | Psst | `secrets.paranoia-08` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the worst kisser, judging by vibes alone? |
+| ☐ | Tell No One | `secrets.paranoia-09` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would sell out the whole group for $10,000? |
+| ☐ | Need to Know | `secrets.paranoia-10` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the most embarrassing search history? |
+| ☐ | Eyes Only | `secrets.paranoia-11` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is secretly the most competitive? |
+| ☐ | Classified | `secrets.paranoia-12` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you trust to dress you for a wedding? |
+| ☐ | Off the Record | `secrets.paranoia-13` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you eat first after a plane crash? |
+| ☐ | Between Us | `secrets.paranoia-14` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the highest body count? |
+| ☐ | Sworn to Secrecy | `secrets.paranoia-15` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you least want to share a bed with? |
+| ☐ | Hush Hush | `secrets.paranoia-16` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is most likely to have a dark side nobody's seen? |
+| ☐ | Strictly Private | `secrets.paranoia-17` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here gives the worst advice? |
+| ☐ | Mum's the Word | `secrets.paranoia-18` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you call at 3 a.m. in a real crisis? |
+| ☐ | Lips Sealed | `secrets.paranoia-19` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here should never be allowed to plan a trip? |
+| ☐ | Not Telling | `secrets.paranoia-20` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is most likely to get arrested this year? |
+| ☐ | Whose Name? | `secrets.paranoia-21` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who is the best-looking person at this table? |
+| ☐ | Name Drop | `secrets.paranoia-22` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you swap lives with for a week? |
+| ☐ | Don't Ask | `secrets.paranoia-23` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is faking having their life together? |
+| ☐ | Read My Lips | `secrets.paranoia-24` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would cry first in an argument? |
+| ☐ | Secret Ballot | `secrets.paranoia-25` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here has the most annoying laugh? |
+| ☐ | Burn After Reading | `secrets.paranoia-26` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here would you pick as your wingman tonight? |
+| ☐ | The Whisper | `secrets.paranoia-27` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is the worst driver? |
+| ☐ | The Quiet Part | `secrets.paranoia-28` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here wins a fistfight against everyone else? |
+| ☐ | Plausible Deniability | `secrets.paranoia-29` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here is most likely to ghost someone? |
+| ☐ | Just Between Friends | `secrets.paranoia-30` | group | Read alone, then say a name. That player can drink 5 to see the question. | Secret: Who here owes someone at this table an apology? |
 | ☐ | Fact or Cap | `secrets.fact-01` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: FACT: Octopuses have three hearts. |
 | ☐ | True or Cap | `secrets.fact-02` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: CAP: Goldfish only have a three-second memory. |
 | ☐ | Says Who? | `secrets.fact-03` | group | Read alone and say only the claim. On three, everyone votes fact or cap. Wrong votes drink 2. | Secret: FACT: Honey found in ancient Egyptian tombs was still edible. |
