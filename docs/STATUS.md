@@ -2,6 +2,10 @@
 
 Updated 2026-11-25. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-05: variety for the small sub-decks
+
+Same goal. **Checked**: `npm test` 851 passed; lint; typecheck; build; Chromium `test:e2e` 208 of 208 and `test:sweep` 15 of 15. Each sub-deck now gets an equal share, so the small ones repeat first; they grew. Secrets: 20 missions (`secrets.mission-21` to `-40`), 10 quickfire topics (`secrets.quick-11` to `-20`), 6 hot potato topics (`secrets.potato-07` to `-12`); its sub-decks are paranoia 78, missions 43, guessing 70, clock 49, outbreak 26. Great Minds gets sub-decks, `herd` (65 prompts and the 5 specials) and `scale`, plus 21 scale prompts (`minds.scale-020` to `-040`). No new save field: `deck` shipped in the previous PR and its fixture covers it. Next candidates: Never Have I Ever's 15 dice and coin cards are not a sub-deck on purpose (they would be half the pack); the Guessing sub-deck could split once each kind is bigger.
+
 ## Done 2026-12-05: sub-decks and 48 more Paranoia cards
 
 Owner: "make sub decks in main decks, and then when you start, make sure each game has an equal distribution of sub decks", then "/goal iterate, build on decks to add more variety, deploy and merge automatically". `CardDefinition.deck` (optional) names a card's sub-deck; `evenShuffle` deals each pack's share in rounds across its sub-decks the way it deals packs. Core: `main` (109 + 10 coin), `house` (92), `cabin` (84). Secrets: `paranoia` (78), `missions` (missions and secret rules, 23), `guessing` (Fact or Cap, stories, Forehead, Banned Words, charades, 70), `clock` (countdowns, quickfire, hot potato, fuses, 33), `outbreak` (26). Other packs are one kind of card and have none. 48 new Paranoia questions (`secrets.paranoia-31` to `-78`; prompts that repeat Most Likely To were dropped). Fixture `2026-12-05-standard-sub-decks-mid`. Changed: `src/game/types.ts`, `src/game/engine.ts`, `src/content/{validate,core-deck,secrets,outbreak}.ts`, `scripts/save-fixtures.ts`, tests (`even-deal`, `callbacks`, `secrets`, `workshop` counts).

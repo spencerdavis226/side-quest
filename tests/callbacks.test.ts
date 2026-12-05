@@ -77,10 +77,10 @@ describe("callbacks", () => {
   it("deals each sequel behind the card that plants it", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = createSession(config(["secrets"]), cards, packs, seeded(seed));
-      // Secrets & surprises: 204 secrets and timers, Outbreak's 26 deck
+      // Secrets & surprises: 240 secrets and timers, Outbreak's 26 deck
       // cards and its 20 callbacks (2026-11-24).
-      expect(s.order).toHaveLength(250);
-      expect(s.cards).toHaveLength(250);
+      expect(s.order).toHaveLength(286);
+      expect(s.cards).toHaveLength(286);
       checkPlanted(s.order, `seed ${seed}`);
       // A sequel never opens the deck.
       expect(byId.get(s.order[0])?.planted).toBeUndefined();
@@ -114,7 +114,7 @@ describe("callbacks", () => {
   it("plants again on every reshuffle and replay, and saves load", () => {
     const random = seeded(11);
     let s = createSession(config(["secrets"], null), cards, packs, random);
-    for (let i = 0; i < 250 * 3 + 5; i++) {
+    for (let i = 0; i < 286 * 3 + 5; i++) {
       if (s.position === 0) checkPlanted(s.order, `cycle ${s.cycle}`);
       s = play(s, random);
       expect(() => parseSession(JSON.stringify(s))).not.toThrow();
