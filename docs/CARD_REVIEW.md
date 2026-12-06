@@ -1,6 +1,6 @@
 # Card review sheet
 
-Generated 2026-12-05 by `npm run cards:review`. Do not edit by hand — edit the
+Generated 2026-12-06 by `npm run cards:review`. Do not edit by hand — edit the
 source modules under `src/content` and regenerate. Each row is one card;
 the Review column is intentionally blank so you can mark it up.
 
@@ -738,7 +738,7 @@ the Review column is intentionally blank so you can mark it up.
 
 ## Great Minds (`minds`)
 
-110 cards · 0 sip · 109 group · 0 category · 1 challenge · 0 rule · 2 dice
+130 cards · 0 sip · 129 group · 0 category · 1 challenge · 0 rule · 2 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
@@ -851,6 +851,26 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Moon Landing | `minds.scale-038` | group | Show 1 to 5 fingers on 3: how real was the moon landing? Furthest from you drinks 2. |  |
 | ☐ | Weather Chat | `minds.scale-039` | group | Show 1 to 5 fingers on 3: how much do you hate small talk? Furthest from you drinks 2. |  |
 | ☐ | Skydive | `minds.scale-040` | group | Show 1 to 5 fingers on 3: how likely is skydiving in your future? Furthest from you drinks 2. |  |
+| ☐ | Ick Meter | `minds.scale-041` | group | Show 1 to 5 fingers on 3: how big an ick is bad texting? Furthest from you drinks 2. |  |
+| ☐ | Brunch Worth | `minds.scale-042` | group | Show 1 to 5 fingers on 3: how worth it is bottomless brunch? Furthest from you drinks 2. |  |
+| ☐ | Camping Vibes | `minds.scale-043` | group | Show 1 to 5 fingers on 3: how fun is camping, honestly? Furthest from you drinks 2. |  |
+| ☐ | Office Party | `minds.scale-044` | group | Show 1 to 5 fingers on 3: how wild was your last work party? Furthest from you drinks 2. |  |
+| ☐ | Fame Odds | `minds.scale-045` | group | Show 1 to 5 fingers on 3: how famous will the drawer get? Furthest from you drinks 2. |  |
+| ☐ | Tan Lines | `minds.scale-046` | group | Show 1 to 5 fingers on 3: how bad is your farmer's tan? Furthest from you drinks 2. |  |
+| ☐ | Tattoo Regret | `minds.scale-047` | group | Show 1 to 5 fingers on 3: how much do you regret a tattoo? Furthest from you drinks 2. |  |
+| ☐ | Wedding Crier | `minds.scale-048` | group | Show 1 to 5 fingers on 3: how hard do you cry at weddings? Furthest from you drinks 2. |  |
+| ☐ | Spice Level | `minds.scale-049` | group | Show 1 to 5 fingers on 3: how spicy can you handle? Furthest from you drinks 2. |  |
+| ☐ | Boomer Score | `minds.scale-050` | group | Show 1 to 5 fingers on 3: how boomer is the drawer? Furthest from you drinks 2. |  |
+| ☐ | Nap Rating | `minds.scale-051` | group | Show 1 to 5 fingers on 3: how good is a nap right now? Furthest from you drinks 2. |  |
+| ☐ | Gamer Level | `minds.scale-052` | group | Show 1 to 5 fingers on 3: how much of a gamer are you? Furthest from you drinks 2. |  |
+| ☐ | Lie Ability | `minds.scale-053` | group | Show 1 to 5 fingers on 3: how good a liar is the drawer? Furthest from you drinks 2. |  |
+| ☐ | Gym Rat | `minds.scale-054` | group | Show 1 to 5 fingers on 3: how often do you actually lift? Furthest from you drinks 2. |  |
+| ☐ | Beach or Pool | `minds.scale-055` | group | Show 1 to 5 fingers on 3: how much better is the beach? Furthest from you drinks 2. |  |
+| ☐ | Dance Floor | `minds.scale-056` | group | Show 1 to 5 fingers on 3: how good a dancer are you? Furthest from you drinks 2. |  |
+| ☐ | Alarm Snooze | `minds.scale-057` | group | Show 1 to 5 fingers on 3: how many snoozes is normal? Furthest from you drinks 2. |  |
+| ☐ | Parent Text | `minds.scale-058` | group | Show 1 to 5 fingers on 3: how fast do you text your mom back? Furthest from you drinks 2. |  |
+| ☐ | Ghost Town | `minds.scale-059` | group | Show 1 to 5 fingers on 3: how dead is this party right now? Furthest from you drinks 2. |  |
+| ☐ | Cringe Check | `minds.scale-060` | group | Show 1 to 5 fingers on 3: how cringe was your first profile pic? Furthest from you drinks 2. |  |
 | ☐ | Mind Meld | `minds.mind-meld` | challenge | You and your left neighbor say a word at once until you match. Each miss, both drink 1. |  |
 
 ## Secrets & surprises (`secrets`)
@@ -1128,20 +1148,33 @@ the Review column is intentionally blank so you can mark it up.
 
 ## Dealer's Choice (`dealer`)
 
-30 cards · 4 sip · 6 group · 0 category · 18 challenge · 2 rule · 18 dice
+59 cards · 8 sip · 14 group · 1 category · 31 challenge · 5 rule · 35 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
 | ☐ | Free Bet | `dealer.coin-free-bet` | sip | The house gives you a free bet. Flip the coin. | 1d2 — 1-1: Tails. Give 2. 2-2: Heads. Give 5. |
+| ☐ | Insurance | `dealer.coin-insurance` | sip | Buy insurance: drink 1 now. Then flip the coin. | 1d2 — 1-1: Tails. Claim denied. Drink 2 more. 2-2: Heads. It pays out. Give 4. |
+| ☐ | Tipping Jar | `dealer.tipping-jar` | sip | Tip the dealer. Roll d6. | 1d6 — 1-6: Your left neighbor drinks {total}. |
 | ☐ | Tip Your Dealer | `dealer.tip-your-dealer` | sip | Your left neighbor drinks 2 for the service. |  |
 | ☐ | Comped | `dealer.comped` | sip | The house likes you. Give 4. |  |
 | ☐ | All In | `dealer.all-in` | sip | Push it all in: finish your drink, then give out 6. |  |
+| ☐ | Cold Deck | `dealer.cold-deck` | sip | Your luck has gone cold. Drink 3. |  |
+| ☐ | House Money | `dealer.house-money` | sip | You're playing with house money. Give 3, then drink 1. |  |
 | ☐ | Red or Black | `dealer.coin-red-or-black` | group | Everyone calls red or black. Then flip the coin. | 1d2 — 1-1: Tails is black. Everyone who called red drinks 2. 2-2: Heads is red. Everyone who called black drinks 2. |
 | ☐ | Higher or Lower | `dealer.higher-or-lower` | group | Everyone calls high or low. Then roll d6. | 1d6 — 1-3: Low. Everyone who called high drinks 2. 4-6: High. Everyone who called low drinks 2. |
 | ☐ | Over Under | `dealer.over-under` | group | Everyone calls over or under 7. Then roll 2d6. | 2d6 — 2-6: Under. Everyone who called over drinks 2. 7-7: Dead center. Everyone drinks 3. House wins. 8-12: Over. Everyone who called under drinks 2. |
+| ☐ | Sic Bo | `dealer.sic-bo` | group | Everyone calls big or small. Then roll 3d6. | 3d6 — 3-10: Small. Everyone who called big drinks 2. 11-18: Big. Everyone who called small drinks 2. |
+| ☐ | Call the Toss | `dealer.coin-call-the-toss` | group | Everyone calls heads or tails out loud. Then flip the coin. | 1d2 — 1-1: Tails. Everyone who called heads drinks 2. 2-2: Heads. Everyone who called tails drinks 2. |
+| ☐ | Lucky Number | `dealer.lucky-number` | group | Everyone picks a number from 1 to 6 out loud. Then roll d6. | 1d6 — 1-6: Everyone who picked {total} gives 4. Everyone else drinks 1. |
+| ☐ | Spin the Wheel | `dealer.spin-the-wheel` | group | Spin the big wheel. Roll d20. | 1d20 — 1-1: Natural 1! Everyone drinks 2. 2-5: Everyone drinks 1. 6-10: You drink 3. 11-15: You give 3. 16-19: The youngest at the table drinks 3. 20-20: Natural 20! Everyone but you drinks 3. |
+| ☐ | Exacta | `dealer.exacta` | group | Everyone calls a total from 2 to 12. Then roll 2d6. | 2d6 — 2-12: Anyone who called {total} gives 5. Everyone else drinks 1. |
 | ☐ | Whale | `dealer.whale` | group | Whoever has spent the most money tonight drinks 3. Money talks. |  |
 | ☐ | House Always Wins | `dealer.house-always-wins` | group | Everyone drinks 2. The house always wins. |  |
 | ☐ | Counting Cards | `dealer.counting-cards` | group | The table counts to 20, one number each, no order. Two say a number at once: both drink 2. |  |
+| ☐ | Cheap Seats | `dealer.cheap-seats` | group | Whoever paid least for their drink tonight gives 3. |  |
+| ☐ | Split Pot | `dealer.split-pot` | group | You and your right neighbor split 6 drinks between you however you agree. |  |
+| ☐ | Buy-In | `dealer.buy-in` | group | Everyone drinks 1 to buy in. You give out 4. |  |
+| ☐ | Casino Run | `dealer.casino-run` | category | Name a casino game, then go left. No repeats; the first one stuck drinks 3. |  |
 | ☐ | Night Bus | `dealer.night-bus` | challenge | Roll to stay on the bus. Cash out and give the pot, or ride on. Bust and drink it. | 1d6 — 1-2: Thrown off the bus. 3-6: Still riding. |
 | ☐ | Roulette | `dealer.roulette` | challenge | One chamber is loaded. Pull the trigger: cash out and give the pot, or go again. | 1d6 — 1-1: Bang. 2-6: Click. |
 | ☐ | Let It Ride | `dealer.let-it-ride` | challenge | Double or nothing. Flip: cash out and give the pot, or let it ride. | 1d2 — 1-1: Tails. The house takes it. 2-2: Heads. It rides. |
@@ -1154,18 +1187,34 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Card Counter | `dealer.card-counter` | challenge | Roll 2d6. Doubles and the pit boss spots you. Cash out and give the pot, or keep counting. | 2d6 — 2-12: Clean. |
 | ☐ | Beer Run | `dealer.beer-run` | challenge | Run for the store before last call. Cash out and give the pot, or run on. | 1d6 — 1-1: Cops. Bust. 2-2: Closed. Bust. 3-6: Made it. |
 | ☐ | Hot Streak | `dealer.hot-streak` | challenge | You can't miss tonight. Roll: cash out and give the pot, or stay hot. | 1d20 — 1-1: Natural 1! Frozen solid. Bust. 2-8: Ice cold. 9-19: Still hot. 20-20: Natural 20! On fire. |
+| ☐ | Double Down | `dealer.double-down` | challenge | Double your bet each roll. Cash out and give the pot, or double down. Bust and drink it. | 1d6 — 1-2: Dealer wins. 3-6: Doubled. |
+| ☐ | Twenty-One | `dealer.twenty-one` | challenge | Roll 2d6 and stay under 10. Cash out and give the pot, or hit again. | 2d6 — 2-9: Stay alive. 10-12: Busted. |
+| ☐ | Parlay | `dealer.parlay` | challenge | Stack the bets. Flip: cash out and give the pot, or parlay it. Tails and you drink it. | 1d2 — 1-1: Tails. The parlay dies. 2-2: Heads. It stacks. |
+| ☐ | Hot Hand | `dealer.hot-hand` | challenge | Your hand is warm. Roll: cash out and give the pot, or keep it going. | 1d20 — 1-1: Natural 1! The dice hate you. Bust. 2-7: Cold. Bust. 8-19: Still warm. 20-20: Natural 20! Blazing. |
+| ☐ | Triple Threat | `dealer.triple-threat` | challenge | Roll 3d6 and beat 7. Cash out and give the pot, or roll on. | 3d6 — 3-7: Too low. Bust. 8-18: Clear. |
+| ☐ | Long Shot | `dealer.long-shot` | challenge | Long odds, fat pot. Roll: cash out and give it, or go again. Bust and drink it. | 1d20 — 1-1: Natural 1! Nowhere near. Bust. 2-12: Missed. 13-19: It lands. 20-20: Natural 20! Called it. |
+| ☐ | Scratch Ticket | `dealer.scratch-ticket` | challenge | Scratch a square a roll. Cash out and give the pot, or keep scratching. | 1d6 — 1-2: Blank. Bust. 3-6: Match. |
+| ☐ | Photo Finish | `dealer.photo-finish` | challenge | Your horse is neck and neck. Roll: cash out and give the pot, or ride on. | 1d6 — 1-3: Lost by a nose. 4-6: In front. |
+| ☐ | Loan Shark | `dealer.loan-shark` | challenge | Roll 2d6. Under 4 or over 10, the shark collects. Cash out and give the pot, or borrow more. | 2d6 — 2-3: The shark collects. 4-10: Still afloat. 11-12: The shark collects. |
+| ☐ | Final Hand | `dealer.final-hand` | challenge | One more hand before close. Flip: cash out and give the pot, or play one more. | 1d2 — 1-1: Tails. Lights up. Bust. 2-2: Heads. One more. |
 | ☐ | Slot Machine | `dealer.slot-machine` | challenge | Pull the lever. Roll 3d6. | 3d6 — 3-18: No jackpot. Drink {first}. |
 | ☐ | Boxcars | `dealer.boxcars` | challenge | Roll 2d6. A pair pays out; anything else costs you. | 2d6 — 2-12: No pair. Drink {second}. |
 | ☐ | Screw the Dealer | `dealer.screw-the-dealer` | challenge | Left neighbor picks 1 to 6 in their head. Two guesses. Hit: they drink 3. Miss both: you drink 3. |  |
 | ☐ | Poker Face | `dealer.poker-face` | challenge | Stare down your right neighbor. First to smile drinks 3. |  |
 | ☐ | Bad Beat | `dealer.bad-beat` | challenge | Tell the table your worst luck story. Everyone drinks 1 in sympathy. |  |
 | ☐ | Dealer's Choice | `dealer.dealers-choice` | challenge | You deal: everyone drinks 2, or one person of your choice drinks 5. |  |
+| ☐ | Check Raise | `dealer.check-raise` | challenge | Give someone 2. They may raise instead: then you both drink 4. |  |
+| ☐ | The Bluff | `dealer.the-bluff` | challenge | Brag about yourself, true or not. Anyone may call bluff: wrong, they drink 3; right, you drink 4. |  |
+| ☐ | Poker Tell | `dealer.poker-tell` | challenge | Tell your right neighbor two facts, one a lie. They spot it: you drink 3. They miss: they drink 3. |  |
 | ☐ | Pit Boss | `dealer.pit-boss` | rule | Until your next turn, you're the pit boss: anyone who touches their phone drinks 2. |  |
 | ☐ | Ace Up the Sleeve | `dealer.ace-up-the-sleeve` | rule | Until your next turn, you may pass one drink you're given to someone else. |  |
+| ☐ | Marker | `dealer.marker` | rule | Until your next turn you play on credit: drinks you're given wait, and you drink them all then. |  |
+| ☐ | The Rake | `dealer.the-rake` | rule | Until your next turn you're the rake: anyone who gives drinks also drinks 1. |  |
+| ☐ | On Tilt | `dealer.on-tilt` | rule | Until your next turn, moan about your luck before every drink. Forget: drink 2. |  |
 
 ## VIP night (`vip`)
 
-75 cards · 13 sip · 22 group · 11 category · 21 challenge · 8 rule · 9 dice
+100 cards · 20 sip · 33 group · 11 category · 26 challenge · 10 rule · 11 dice
 
 | Review | Title | ID | Cat | Rules | Dice, secret or timer |
 | --- | --- | --- | --- | --- | --- |
@@ -1180,6 +1229,13 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | VIP Handout | `vip.handout` | sip | Roll two dice. The VIP hands out that many drinks. | 2d6 — The VIP gives {total}. |
 | ☐ | Party Favors | `vip.party-favors` | sip | Roll. The VIP gives that many, and you drink the same. | 1d6 — The VIP gives {total}. You drink {total}. |
 | ☐ | Gift Bag | `vip.gift-bag` | sip | The VIP opens a gift bag. Roll for what's inside. | 1d6 — 1-2: Socks. The VIP drinks 2. 3-4: Cash. The VIP gives 3. 5-5: A shot. The VIP takes it. 6-6: Jackpot. Everyone but the VIP drinks 3. |
+| ☐ | Seat Swap | `vip.vip-swap` | sip | The VIP swaps seats with anyone. The person moved drinks 2. |  |
+| ☐ | On the VIP | `vip.tab` | sip | The VIP pays for this one: everyone else gives the VIP 1. |  |
+| ☐ | Biggest Fear | `vip.biggest-fear` | sip | The VIP admits their biggest fear or drinks 4. |  |
+| ☐ | VIP Confession | `vip.vip-confession` | sip | The VIP confesses something they've never told this table, or drinks 5. |  |
+| ☐ | The Ex Files | `vip.ex-files` | sip | The VIP rates their last ex, 1 to 10. Under 5: VIP drinks 3. 5 and up: VIP gives 3. |  |
+| ☐ | VIP or You | `vip.coin-vip-or-you` | sip | Flip the coin: the VIP or you drinks. | 1d2 — 1-1: Tails. You drink 3. 2-2: Heads. The VIP drinks 3. |
+| ☐ | VIP Roulette | `vip.vip-roulette` | sip | Roll d6. The VIP drinks or gives. | 1d6 — 1-3: The VIP drinks {total}. 4-6: The VIP gives {total}. |
 | ☐ | One Year Older | `vip.sheet-005` | sip | Give out the last digit of the VIP's new age. A zero gives 10. |  |
 | ☐ | It's Gotta Go | `vip.sheet-006` | sip | Congrats, the VIP finishes their drink |  |
 | ☐ | Hottest Quality | `vip.fan-club` | group | The VIP names their own hottest quality, straight-faced. Anyone who laughs drinks 2. |  |
@@ -1203,6 +1259,17 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Royal Pardon | `vip.pardon` | group | The VIP may pardon one player. Flip the coin to see if the crown allows it. | 1d2 — 1-1: Tails. No pardons. Everyone but the VIP drinks 2. 2-2: Heads. The VIP spares one player. Everyone else except the VIP drinks 2. |
 | ☐ | Coin Toast | `vip.coin-toast` | group | Raise a glass to the VIP, then flip the coin for how big a toast. | 1d2 — 1-1: Tails. Everyone drinks 1. 2-2: Heads. Everyone drinks 3. |
 | ☐ | Birthday Candles | `vip.candles` | group | Roll for candles. The VIP blows them out, one drink each. | 1d6 — The VIP drinks {total}. Everyone cheers. |
+| ☐ | Baby Photo | `vip.baby-photo` | group | The VIP shows their worst baby or teen photo. Anyone who won't look drinks 2. |  |
+| ☐ | Wingman Duty | `vip.wingman` | group | The VIP names the best wingman here. That player gives 3; the worst drinks 3. |  |
+| ☐ | Guess the Year | `vip.guess-the-age` | group | Everyone guesses the VIP's most embarrassing year. The VIP names it; wrong guesses drink 2. |  |
+| ☐ | Roast Round | `vip.roast-round` | group | Clockwise, everyone roasts the VIP in one line. The VIP drinks 1 for each that lands. |  |
+| ☐ | Celebrity Twin | `vip.celebrity` | group | Everyone names the VIP's celebrity twin. The VIP picks the worst; that player drinks 3. |  |
+| ☐ | Cheers to the VIP | `vip.cheers-vip` | group | Everyone toasts the VIP and drinks 1. The VIP drinks 2. |  |
+| ☐ | Life Advice | `vip.life-advice` | group | Everyone gives the VIP one piece of life advice. The VIP picks the worst; that player drinks 2. |  |
+| ☐ | Dance Break | `vip.dance-break` | group | The VIP picks a song. Everyone dances for ten seconds; the stiffest dancer drinks 2. |  |
+| ☐ | Compliment Chain | `vip.compliment-chain` | group | Clockwise, everyone compliments the VIP. Repeat one, or blank, and drink 2. |  |
+| ☐ | Photo Op | `vip.photo-op` | group | Group photo with the VIP in the middle. Anyone who blinks or looks away drinks 2. |  |
+| ☐ | Cake Time | `vip.cake-time` | group | The VIP feeds a bite of anything to their left neighbor. Refuse it: drink 3. |  |
 | ☐ | Your Big Night | `vip.sheet-004` | group | Everyone has to say something nice about the VIP. Then everyone drinks. |  |
 | ☐ | Gift Registry | `vip.gift` | category | Clockwise, name sex toys you'd gift the VIP. First repeat or blank drinks 2. |  |
 | ☐ | Cause of Death | `vip.superlatives` | category | Clockwise, name ways the VIP could die tonight. First repeat or blank drinks 2. |  |
@@ -1235,6 +1302,11 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Biggest Fan | `vip.biggest-fan` | challenge | Name three of the VIP's favorite things. Drink 1 for each miss. |  |
 | ☐ | Court Jester | `vip.jester` | challenge | Tell the VIP a joke, then flip the coin to see if it landed. | 1d2 — 1-1: Tails. It bombed. Drink 3. 2-2: Heads. They laughed. Give 3. |
 | ☐ | Double Dare | `vip.double-dare` | challenge | Dare the VIP to do something. Flip the coin to see who does it. | 1d2 — 1-1: Tails. You do your own dare, then drink 2. 2-2: Heads. The VIP does it or drinks 4. |
+| ☐ | Say a Few Words | `vip.speech` | challenge | The VIP gives a 20-second speech about themselves. Any stumble, they drink 1. |  |
+| ☐ | Best Friend Test | `vip.best-friend` | challenge | The VIP's oldest friend here answers three questions about them. Each miss, the friend drinks 1. |  |
+| ☐ | Lap of Honor | `vip.lap-of-honor` | challenge | The VIP takes a lap of the table while everyone chants their name, then drinks 2. |  |
+| ☐ | No Dodging | `vip.hot-seat` | challenge | For one round, anyone may ask the VIP anything. Each dodge, the VIP drinks 2. |  |
+| ☐ | Party Crasher | `vip.party-crasher` | challenge | Whoever arrived last owes the VIP: they drink 3 or sing to them. |  |
 | ☐ | Fast as Fuck Boi | `vip.sheet-003` | challenge | The VIP drinks for one minute while the table counts sips. They give 3 per sip. |  |
 | ☐ | Daddy's Home | `vip.excellency` | rule | For the rest of the game, everyone calls the VIP Daddy or Mommy. Forget: drink 2. |  |
 | ☐ | Never Drink Alone | `vip.never-alone` | rule | For the rest of the game, the VIP picks someone to join every drink they take. |  |
@@ -1244,6 +1316,8 @@ the Review column is intentionally blank so you can mark it up.
 | ☐ | Pet Name | `vip.pet-name` | rule | Pick the VIP a pet name. Until your next turn, everyone uses it. Slip: drink 1. |  |
 | ☐ | Royal Decree | `vip.royal-decree` | rule | The VIP makes a rule that lasts until your next turn. Break it: drink 2. |  |
 | ☐ | At Your Service | `vip.butler` | rule | Until your next turn, you fetch the VIP anything they ask for. Refuse: drink 2. |  |
+| ☐ | Crown the VIP | `vip.crown` | rule | Until your next turn, everyone calls the VIP Your Majesty. Forget: drink 2. |  |
+| ☐ | VIP Rule | `vip.vip-rule` | rule | The VIP makes a rule for the rest of the game. Break it: drink 2. |  |
 
 ## Pokémon night (`pokemon`)
 

@@ -156,6 +156,91 @@ const pots: CardDefinition[] = [
     ]),
     [2, 4, 6, 9, 12],
   ),
+  // 2026-12-05: more pots, so the pack fills a game of its own.
+  potCard(
+    "double-down",
+    "Double Down",
+    "Double your bet each roll. Cash out and give the pot, or double down. Bust and drink it.",
+    rollTable(1, 6, [bust(1, 2, "Dealer wins."), win(3, 6, "Doubled.")]),
+    [2, 4, 8],
+  ),
+  potCard(
+    "twenty-one",
+    "Twenty-One",
+    "Roll 2d6 and stay under 10. Cash out and give the pot, or hit again.",
+    rollTable(2, 6, [win(2, 9, "Stay alive."), bust(10, 12, "Busted.")]),
+    [2, 3, 5, 8],
+  ),
+  potCard(
+    "parlay",
+    "Parlay",
+    "Stack the bets. Flip: cash out and give the pot, or parlay it. Tails and you drink it.",
+    flip("Tails. The parlay dies.", "Heads. It stacks.", true),
+    [1, 2, 4, 8, 16],
+  ),
+  potCard(
+    "hot-hand",
+    "Hot Hand",
+    "Your hand is warm. Roll: cash out and give the pot, or keep it going.",
+    rollTable(1, 20, [
+      bust(1, 1, "Natural 1! The dice hate you. Bust."),
+      bust(2, 7, "Cold. Bust."),
+      win(8, 19, "Still warm."),
+      win(20, 20, "Natural 20! Blazing."),
+    ]),
+    [2, 3, 4, 6, 9],
+  ),
+  potCard(
+    "triple-threat",
+    "Triple Threat",
+    "Roll 3d6 and beat 7. Cash out and give the pot, or roll on.",
+    rollTable(3, 6, [bust(3, 7, "Too low. Bust."), win(8, 18, "Clear.")]),
+    [2, 4, 6, 10],
+  ),
+  potCard(
+    "long-shot",
+    "Long Shot",
+    "Long odds, fat pot. Roll: cash out and give it, or go again. Bust and drink it.",
+    rollTable(1, 20, [
+      bust(1, 1, "Natural 1! Nowhere near. Bust."),
+      bust(2, 12, "Missed."),
+      win(13, 19, "It lands."),
+      win(20, 20, "Natural 20! Called it."),
+    ]),
+    [4, 8, 16],
+  ),
+  potCard(
+    "scratch-ticket",
+    "Scratch Ticket",
+    "Scratch a square a roll. Cash out and give the pot, or keep scratching.",
+    rollTable(1, 6, [bust(1, 2, "Blank. Bust."), win(3, 6, "Match.")]),
+    [1, 2, 3, 5, 8],
+  ),
+  potCard(
+    "photo-finish",
+    "Photo Finish",
+    "Your horse is neck and neck. Roll: cash out and give the pot, or ride on.",
+    rollTable(1, 6, [bust(1, 3, "Lost by a nose."), win(4, 6, "In front.")]),
+    [3, 6, 12],
+  ),
+  potCard(
+    "loan-shark",
+    "Loan Shark",
+    "Roll 2d6. Under 4 or over 10, the shark collects. Cash out and give the pot, or borrow more.",
+    rollTable(2, 6, [
+      bust(2, 3, "The shark collects."),
+      win(4, 10, "Still afloat."),
+      bust(11, 12, "The shark collects."),
+    ]),
+    [2, 3, 5, 7],
+  ),
+  potCard(
+    "final-hand",
+    "Final Hand",
+    "One more hand before close. Flip: cash out and give the pot, or play one more.",
+    flip("Tails. Lights up. Bust.", "Heads. One more.", true),
+    [3, 6],
+  ),
 ];
 
 const calls: CardDefinition[] = [
@@ -241,6 +326,97 @@ const calls: CardDefinition[] = [
     "The house gives you a free bet. Flip the coin.",
     flip("Tails. Give 2.", "Heads. Give 5."),
   ),
+  // 2026-12-05: more calls.
+  card(
+    "sic-bo",
+    "Sic Bo",
+    "group",
+    "Everyone calls big or small. Then roll 3d6.",
+    rollTable(3, 6, [
+      {
+        min: 3,
+        max: 10,
+        instruction: "Small. Everyone who called big drinks 2.",
+      },
+      {
+        min: 11,
+        max: 18,
+        instruction: "Big. Everyone who called small drinks 2.",
+      },
+    ]),
+  ),
+  card(
+    "coin-call-the-toss",
+    "Call the Toss",
+    "group",
+    "Everyone calls heads or tails out loud. Then flip the coin.",
+    flip(
+      "Tails. Everyone who called heads drinks 2.",
+      "Heads. Everyone who called tails drinks 2.",
+    ),
+  ),
+  card(
+    "lucky-number",
+    "Lucky Number",
+    "group",
+    "Everyone picks a number from 1 to 6 out loud. Then roll d6.",
+    rollTable(1, 6, [
+      {
+        min: 1,
+        max: 6,
+        instruction:
+          "Everyone who picked {total} gives 4. Everyone else drinks 1.",
+      },
+    ]),
+  ),
+  card(
+    "spin-the-wheel",
+    "Spin the Wheel",
+    "group",
+    "Spin the big wheel. Roll d20.",
+    rollTable(1, 20, [
+      { min: 1, max: 1, instruction: "Natural 1! Everyone drinks 2." },
+      { min: 2, max: 5, instruction: "Everyone drinks 1." },
+      { min: 6, max: 10, instruction: "You drink 3." },
+      { min: 11, max: 15, instruction: "You give 3." },
+      { min: 16, max: 19, instruction: "The youngest at the table drinks 3." },
+      {
+        min: 20,
+        max: 20,
+        instruction: "Natural 20! Everyone but you drinks 3.",
+      },
+    ]),
+  ),
+  card(
+    "exacta",
+    "Exacta",
+    "group",
+    "Everyone calls a total from 2 to 12. Then roll 2d6.",
+    rollTable(2, 6, [
+      {
+        min: 2,
+        max: 12,
+        instruction:
+          "Anyone who called {total} gives 5. Everyone else drinks 1.",
+      },
+    ]),
+  ),
+  card(
+    "coin-insurance",
+    "Insurance",
+    "sip",
+    "Buy insurance: drink 1 now. Then flip the coin.",
+    flip("Tails. Claim denied. Drink 2 more.", "Heads. It pays out. Give 4."),
+  ),
+  card(
+    "tipping-jar",
+    "Tipping Jar",
+    "sip",
+    "Tip the dealer. Roll d6.",
+    rollTable(1, 6, [
+      { min: 1, max: 6, instruction: "Your left neighbor drinks {total}." },
+    ]),
+  ),
 ];
 
 const table: CardDefinition[] = [
@@ -310,6 +486,74 @@ const table: CardDefinition[] = [
     "Dealer's Choice",
     "challenge",
     "You deal: everyone drinks 2, or one person of your choice drinks 5.",
+  ),
+  // 2026-12-05: more table cards.
+  card(
+    "check-raise",
+    "Check Raise",
+    "challenge",
+    "Give someone 2. They may raise instead: then you both drink 4.",
+  ),
+  card(
+    "the-bluff",
+    "The Bluff",
+    "challenge",
+    "Brag about yourself, true or not. Anyone may call bluff: wrong, they drink 3; right, you drink 4.",
+  ),
+  card(
+    "cheap-seats",
+    "Cheap Seats",
+    "group",
+    "Whoever paid least for their drink tonight gives 3.",
+  ),
+  card(
+    "marker",
+    "Marker",
+    "rule",
+    "Until your next turn you play on credit: drinks you're given wait, and you drink them all then.",
+  ),
+  card(
+    "the-rake",
+    "The Rake",
+    "rule",
+    "Until your next turn you're the rake: anyone who gives drinks also drinks 1.",
+  ),
+  card("cold-deck", "Cold Deck", "sip", "Your luck has gone cold. Drink 3."),
+  card(
+    "split-pot",
+    "Split Pot",
+    "group",
+    "You and your right neighbor split 6 drinks between you however you agree.",
+  ),
+  card(
+    "poker-tell",
+    "Poker Tell",
+    "challenge",
+    "Tell your right neighbor two facts, one a lie. They spot it: you drink 3. They miss: they drink 3.",
+  ),
+  card(
+    "buy-in",
+    "Buy-In",
+    "group",
+    "Everyone drinks 1 to buy in. You give out 4.",
+  ),
+  card(
+    "casino-run",
+    "Casino Run",
+    "category",
+    "Name a casino game, then go left. No repeats; the first one stuck drinks 3.",
+  ),
+  card(
+    "on-tilt",
+    "On Tilt",
+    "rule",
+    "Until your next turn, moan about your luck before every drink. Forget: drink 2.",
+  ),
+  card(
+    "house-money",
+    "House Money",
+    "sip",
+    "You're playing with house money. Give 3, then drink 1.",
   ),
 ];
 

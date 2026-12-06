@@ -2,6 +2,10 @@
 
 Updated 2026-11-25. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-06: every pack fills a Standard game; more variety
+
+**Checked**: `npm test` 851 passed (plus the new fill test); lint; typecheck; build; Chromium `test:e2e` 208 of 208 and `test:sweep` 15 of 15. Owner: "Do any decks or sub decks need expansion so they have more variety and also enough cards to fill out a normal standard game", then "/goal build merge and deploy automatically". Dealer's Choice had 30 cards, so a Standard game of it alone dealt 20 again to reach 50 and never got its Last Call. Now 59: 10 pots (`dealer.double-down` to `final-hand`), 7 calls (`sic-bo` to `tipping-jar`), 12 table cards (`check-raise` to `house-money`). Great Minds scale 40 to 60 (`minds.scale-041` to `-060`), VIP night 75 to 100 (`vip.baby-photo` to `party-crasher`). `tests/even-deal.test.ts` now holds every pack to 49 deck cards or more. Share of a pack seen in one 50-card game played alone: Dealer's Choice 83% (was 100% plus 20 repeats), VIP 49% (was 65%), Great Minds scale 41% (was 61%). Left as is: Outbreak (26), the smallest sub-deck, since its cards each need a callback.
+
 ## Done 2026-12-05: variety for the small sub-decks
 
 Same goal. **Checked**: `npm test` 851 passed; lint; typecheck; build; Chromium `test:e2e` 208 of 208 and `test:sweep` 15 of 15. Each sub-deck now gets an equal share, so the small ones repeat first; they grew. Secrets: 20 missions (`secrets.mission-21` to `-40`), 10 quickfire topics (`secrets.quick-11` to `-20`), 6 hot potato topics (`secrets.potato-07` to `-12`); its sub-decks are paranoia 78, missions 43, guessing 70, clock 49, outbreak 26. Great Minds gets sub-decks, `herd` (65 prompts and the 5 specials) and `scale`, plus 21 scale prompts (`minds.scale-020` to `-040`). No new save field: `deck` shipped in the previous PR and its fixture covers it. Next candidates: Never Have I Ever's 15 dice and coin cards are not a sub-deck on purpose (they would be half the pack); the Guessing sub-deck could split once each kind is bigger.

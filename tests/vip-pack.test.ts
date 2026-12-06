@@ -15,7 +15,7 @@ test("VIP night is a registered pack with its own mark", () => {
 
 test("every VIP card is namespaced and centers the VIP", () => {
   // 16 until the 2026-11-23 expansion.
-  expect(vipCards).toHaveLength(75);
+  expect(vipCards).toHaveLength(100); // 75 until 2026-12-05
   for (const card of vipCards) {
     expect(card.id.startsWith("vip.")).toBe(true);
     // Generated VIP cards name the VIP; the supplied sheet rows stay verbatim.
@@ -32,10 +32,10 @@ test("VIP night keeps a spread of card categories", () => {
     ]),
   );
   expect(byCategory).toEqual({
-    sip: 13,
-    group: 22,
+    sip: 20,
+    group: 33,
     category: 11,
-    challenge: 21,
-    rule: 8,
+    challenge: 26,
+    rule: 10,
   });
 });

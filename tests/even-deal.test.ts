@@ -92,6 +92,13 @@ describe("the even deal (2026-12-05)", () => {
         );
   });
 
+  it("lets every pack fill a Standard game on its own", () => {
+    // 49 deck cards and the Last Call (2026-12-05: Dealer's Choice had 30
+    // and dealt 20 again to reach 50).
+    for (const p of packs)
+      expect(p.cardIds.length, p.id).toBeGreaterThanOrEqual(49);
+  });
+
   it("never opens on the card just seen", () => {
     const ids = ["core.bar-tab", "vip.one", "core.u-up", "vip.two"];
     for (let seed = 1; seed < 50; seed++) {
