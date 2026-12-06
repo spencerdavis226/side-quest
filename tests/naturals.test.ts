@@ -82,8 +82,11 @@ describe("natural 20 and natural 1", () => {
       "core.nat-one",
       "dealer.chicken",
       "dealer.high-roller",
+      "dealer.hot-hand",
       "dealer.hot-streak",
+      "dealer.long-shot",
       "dealer.penny-slots",
+      "dealer.spin-the-wheel",
       "pokemon.missingno",
     ]);
     for (const c of others) {

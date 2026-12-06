@@ -37,7 +37,7 @@ const save = (s: SessionState) => parseSession(JSON.stringify(s));
 describe("pot cards", () => {
   it("every pot card is a plain dice card that can win and bust", () => {
     const pots = cards.filter((c) => c.pot);
-    expect(pots).toHaveLength(12);
+    expect(pots).toHaveLength(22); // 12 until 2026-12-05
     for (const c of pots) {
       expect(c.id.startsWith("dealer."), c.id).toBe(true);
       expect(c.battle, c.id).toBeUndefined();

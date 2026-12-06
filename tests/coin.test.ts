@@ -99,7 +99,8 @@ describe("the coin", () => {
     // since 2026-11-24 one more in Core, one in Great Minds and three in
     // Dealer's Choice; since 2026-11-26 a Last Call closer each in Great
     // Minds and Dealer's Choice.
-    expect(coins).toHaveLength(33);
+    // Since 2026-12-05 four more in Dealer's Choice and one in VIP night.
+    expect(coins).toHaveLength(38);
     for (const c of coins) {
       expect(c.dice!.count, c.id).toBe(1);
       expect(c.dice!.outcomes, c.id).toHaveLength(2);
