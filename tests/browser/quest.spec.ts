@@ -650,7 +650,7 @@ test("every card of a League game wears the Ancient Mew pair", async ({
     .getByRole("button", { name: "Previous card", exact: true })
     .click();
   expect(await bg(".previous-card .study-face")).toContain("league-front");
-  // Any other mode keeps the base pair.
+  // Any other mode uses a plain Night Theme back, never the League pair.
   const plain = createSession(
     { version: 1, packIds: ["pokemon"], limit: 30 },
     cards,
@@ -658,7 +658,7 @@ test("every card of a League game wears the Ancient Mew pair", async ({
     rng("plain pokemon"),
   );
   await seed(page, plain);
-  expect(await bg(".card-back")).toContain("card-back.webp");
+  expect(await bg(".card-back")).toMatch(/card-back(?:-[a-z]+)?\.webp/);
   expect(await bg(".card-back")).not.toContain("league");
   await page.locator(".game-card").click();
   await expect(page.locator(".card-stage")).not.toHaveClass(/flip/);

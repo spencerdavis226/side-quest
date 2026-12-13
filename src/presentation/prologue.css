@@ -28,10 +28,47 @@
 
 /* --- Backdrop ------------------------------------------------------------ */
 .pro-backdrop,
-.pro-backdrop span {
+.pro-backdrop span,
+.pro-scene-art {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.pro-scene-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  transform-origin: center 38%;
+  animation:
+    pro-scene-in 720ms ease-out both,
+    pro-scene-drift 26s ease-in-out infinite alternate;
+}
+@keyframes pro-scene-in {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+  to {
+    opacity: 0.78;
+  }
+}
+@keyframes pro-scene-drift {
+  from {
+    transform: scale(1) translateY(0);
+  }
+  to {
+    transform: scale(1.045) translateY(-1.2%);
+  }
+}
+.suspended .pro-scene-art {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-scene-art {
+    animation: none;
+    transform: none;
+  }
 }
 .pro-backdrop {
   position: fixed;

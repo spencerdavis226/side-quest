@@ -15,6 +15,8 @@ import { QUEST_MAP, LAIR_WORDS } from "../components/crawlTheme";
 import type { Prologue as PrologueAt } from "../components/prologue";
 import { pokemonTypes } from "../presentation/pokemon-types";
 import { questArt, type QuestArt } from "../presentation/quest-art.generated";
+import { asset } from "../presentation/theme";
+import { preloadUrl } from "../presentation/artwork";
 import RivalMedal, { RIVAL_COLOURS } from "../components/RivalMedal";
 import "../presentation/prologue.css";
 
@@ -82,6 +84,18 @@ function kindOf(session: SessionState, at: PrologueAt | null): Kind {
   }
 }
 
+/** Painted scenic backdrop for every Prologue and Rival interlude step (Phase 8). */
+const PROLOGUE_SCENES: Record<Kind, string> = {
+  starter: "art/scenes/league-starter.webp",
+  adventurer: "art/scenes/quest-adventurer.webp",
+  omen: "art/scenes/quest-omen.webp",
+  summons: "art/scenes/quest-summons.webp",
+  road: "art/scenes/quest-road.webp",
+  rival: "art/scenes/quest-rival.webp",
+  "handoff-league": "art/scenes/league-handoff.webp",
+  "handoff-quest": "art/scenes/quest-handoff.webp",
+};
+
 /** The words over each step, and what its button says. */
 const HEAD: Record<Kind, { kicker: string; go: string }> = {
   starter: { kicker: "Your partner", go: "Set out" },
@@ -148,6 +162,12 @@ export default function Prologue({
       : undefined;
   const offers = card && awaitingOffer(session) ? card.offers! : null;
   const steps = at ? Array.from({ length: at.length + 1 }, (_, i) => i) : [];
+  useEffect(() => {
+    const keys: Kind[] = league
+      ? ["starter", "handoff-league"]
+      : ["adventurer", "omen", "summons", "road", "rival", "handoff-quest"];
+    for (const k of keys) void preloadUrl(PROLOGUE_SCENES[k]);
+  }, [league]);
   return (
     <section
       className={`prologue ${league ? "prologue-league" : "prologue-quest"} pro-is-${kind}`}
@@ -155,6 +175,12 @@ export default function Prologue({
       aria-labelledby="prologue-title"
     >
       <div className="pro-backdrop" aria-hidden="true">
+        <img
+          className="pro-scene-art"
+          key={kind}
+          src={asset(PROLOGUE_SCENES[kind])}
+          alt=""
+        />
         <span className="pro-glow" />
         <span className="pro-rays" />
         <span className="pro-vignette" />

@@ -2,6 +2,16 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Visual World 2.0 Phase 8 — Painted Prologue & Interlude Scenes (The Quest + Pokémon League)
+
+- **8 dark-centered painted scenic backdrops (`scripts/phase8-art.ts`, `public/art/scenes/*.webp` — 81.7 KiB total, validated in `scripts/validate-content.ts`):**
+  - **The Quest (6 scenes):** `quest-adventurer.webp` (candlelit gothic guild hall), `quest-omen.webp` (indigo astrolabe observatory), `quest-summons.webp` (royal study & scarlet seal light), `quest-road.webp` (dusk archway & distant dragon-peak horizon), `quest-rival.webp` (storm-lit electric-violet hall & rain), `quest-handoff.webp` (torchlit stone dungeon threshold).
+  - **Pokémon League (2 scenes):** `league-starter.webp` (dawn-lit arena hall), `league-handoff.webp` (grand championship stadium tunnel).
+- **Cinematic Prologue backdrop (`src/screens/Prologue.tsx`, `src/presentation/prologue.css`):**
+  - Renders each step's painted scene inside `.pro-backdrop` with smooth 720 ms entrance crossfade, subtle slow Ken Burns drift (auto-paused when `.suspended` and disabled under Reduced Motion), and preloads every scene for the active crawl on mount.
+- **Test update:** updated `tests/browser/quest.spec.ts` line 661 to accept any plain Night Theme card back (`card-back(?:-[a-z]+)?\.webp`) while verifying it never wears the League back.
+- **Checked:** `npm run typecheck`, `npm run lint`, `BASE_PATH=/side-quest/ npm run build` (**7,122 KiB runtime**; 190.1 KiB gzip initial; 0 warnings), `quest.spec.ts` Chromium (20/20), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Visual World 2.0 Phase 7 — Pack-Distinct Title Enamels, 5 Bespoke Painted Card Fronts & Special Finishes
 
 - **5 bespoke painted card fronts (`scripts/phase7-art.ts`, `src/presentation/art/*.webp`, exact 2:3 safe zones & untouched parchment field):**
