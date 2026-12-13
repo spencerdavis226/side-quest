@@ -204,6 +204,16 @@ function dungeonScene(label: string) {
   return SCENES.find(([test]) => test.test(label))?.[1];
 }
 
+/** Pokémon League progression backdrop (Phase 9): mossy routes, crimson hideouts,
+ * and burnished gold championship floors; Gyms keep the classic slate arena. */
+function leagueScene(label: string) {
+  if (/^Route\b/i.test(label)) return "league-route";
+  if (/Hideout|Team /i.test(label)) return "league-hideout";
+  if (/Victory Road|Legendary|Elite Four|Champion/i.test(label))
+    return "league-champion";
+  return undefined;
+}
+
 const dungeon: CrawlTheme = {
   loot: {
     // Realms (2026-11-03): the fantasy crawl's kit, same powers.
@@ -499,6 +509,7 @@ const league: CrawlTheme = {
   lengthOf: (stages) => stages.filter((st) => /^Gym \d/.test(st.label)).length,
   flourish: {
     felled: "Defeated",
+    scene: leagueScene,
   },
   badgeLock: {
     cards: ["pokemon.route-veteran-victory"],

@@ -851,6 +851,60 @@ dialog.closing {
   --mote: #eef5ff;
   --mote-glow: #b8d4ff77;
 }
+/* Pokémon League progression & Biome crossfade surface (Phase 9). */
+.biome-surface {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  animation: biome-in 900ms ease-out both;
+}
+@keyframes biome-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .biome-surface {
+    animation: none;
+  }
+}
+.atmosphere[data-scene="league-route"] {
+  --glow-a: #44a85c38;
+  --glow-b: #a8dc7a24;
+  --glow-top: #d8f29e1e;
+  --candle: #94d8782e;
+  --ember: #e8ffba;
+  --ember-glow: #78cc58;
+  --ember-time: 14s;
+  --mote: #f2ffe0;
+  --mote-glow: #98e07055;
+}
+.atmosphere[data-scene="league-hideout"] {
+  --glow-a: #a8203448;
+  --glow-b: #681c5a32;
+  --glow-top: #c8304424;
+  --candle: #c830443c;
+  --ember: #ff9eb0;
+  --ember-glow: #e0304c;
+  --ember-time: 10s;
+  --mote: #ffd0da;
+  --mote-glow: #ff486655;
+}
+.atmosphere[data-scene="league-champion"] {
+  --glow-a: #e8b83844;
+  --glow-b: #f5d87830;
+  --glow-top: #ffecaa28;
+  --candle: #f2c44c44;
+  --ember: #fff5c8;
+  --ember-glow: #f2c44c;
+  --ember-time: 11s;
+  --mote: #fff8dc;
+  --mote-glow: #f5d06066;
+}
 /* Setup: Table & deck theme trigger and gallery modal (Phase 6). */
 .theme-link {
   display: inline-flex;

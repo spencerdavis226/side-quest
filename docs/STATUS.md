@@ -2,6 +2,16 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Visual World 2.0 Phase 9 — Living Biome Tabletops for The Quest & Pokémon League Progression
+
+- **9 quiet-center painted biome & League tabletops (`scripts/phase9-art.ts`, `public/art/tables/*.webp` — 185.3 KiB total, validated in `scripts/validate-content.ts`):**
+  - **The Quest:** `biome-forest.webp` (Old Forest & Marsh), `biome-mines.webp` (Goblin Mines), `biome-crypt.webp` (Haunted Crypt), `biome-tower.webp` (Wizard's Tower & Hidden Room with inlaid arcane rings), `biome-frost.webp` (Frozen Pass), `biome-fire.webp` (Fire Caverns & Lair), `biome-coast.webp` (Sunken Coast shipwreck planks), plus warm walnut planks (`art/table.webp`) for The Inn.
+  - **Pokémon League:** `league-route.webp` (mossy cobblestone Routes 1–8), `league-champion.webp` (burnished gold championship arena floor for Victory Road, Legendary, Elite Four & Champion), plus crimson-aura `league-hideout` atmosphere for Villain Hideouts; Gyms keep classic `table-league.webp`.
+- **Crossfading tabletop layer (`src/components/Atmosphere.tsx`, `src/components/crawlTheme.ts`, `src/presentation/theme.css`):**
+  - Added `leagueScene()` to Pokémon League's `flourish.scene` (without affecting `cardAccent` type colors).
+  - `<Atmosphere>` renders a smooth 900 ms dissolving `.biome-surface` layer (instant under Reduced Motion) whenever a crawl enters a new region, inn, route, or championship tier.
+- **Checked:** `npm run typecheck`, `npm run lint`, `vitest run tests/card-accent.test.ts` (4/4), `BASE_PATH=/side-quest/ npm run build` (**7,309 KiB runtime**; 190.3 KiB gzip initial; 0 warnings), `crawl.spec.ts` Chromium (42/42), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Visual World 2.0 Phase 8 — Painted Prologue & Interlude Scenes (The Quest + Pokémon League)
 
 - **8 dark-centered painted scenic backdrops (`scripts/phase8-art.ts`, `public/art/scenes/*.webp` — 81.7 KiB total, validated in `scripts/validate-content.ts`):**

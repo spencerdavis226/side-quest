@@ -1,6 +1,25 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { dragonColors } from "../presentation/dragon-colors";
+import { asset } from "../presentation/theme";
 import type { lairScene } from "./crawlTheme";
+
+/** Painted biome & League-stage tabletop surfaces (Phase 9): dissolved over the
+ * base mode table whenever a crawl travels into a new region or arena stage. */
+const BIOME_TABLES: Readonly<Record<string, string>> = {
+  forest: "art/tables/biome-forest.webp",
+  marsh: "art/tables/biome-forest.webp",
+  mines: "art/tables/biome-mines.webp",
+  crypt: "art/tables/biome-crypt.webp",
+  tower: "art/tables/biome-tower.webp",
+  hidden: "art/tables/biome-tower.webp",
+  frost: "art/tables/biome-frost.webp",
+  fire: "art/tables/biome-fire.webp",
+  lair: "art/tables/biome-fire.webp",
+  coast: "art/tables/biome-coast.webp",
+  inn: "art/table.webp",
+  "league-route": "art/tables/league-route.webp",
+  "league-champion": "art/tables/league-champion.webp",
+};
 
 /** The backdrop couldn't load (offline before it was cached). */
 const NoBackdrop = () => <></>;
@@ -27,12 +46,20 @@ export function Atmosphere({
 }) {
   const idle = useIdle(IDLE_MS);
   const [bright, deep] = dragonColors(lair?.id);
+  const biomeArt = scene ? BIOME_TABLES[scene] : undefined;
   return (
     <div
       className={`atmosphere${hidden ? " suspended" : ""}${idle ? " idle" : ""}`}
       data-scene={scene}
       aria-hidden="true"
     >
+      {biomeArt && (
+        <div
+          className="biome-surface"
+          key={biomeArt}
+          style={{ backgroundImage: `url("${asset(biomeArt)}")` }}
+        />
+      )}
       <div className="scene-light" key={scene ?? "table"}>
         <div className="firelight" />
         <div className="candle" />
