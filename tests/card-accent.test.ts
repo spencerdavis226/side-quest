@@ -9,9 +9,12 @@ import { cards, packs } from "../src/content/catalog";
 import type { SessionState } from "../src/game/types";
 import {
   cardAccent,
+  cardFrontKind,
   ownAccent,
+  PACK_ACCENTS,
   SCENE_ACCENTS,
 } from "../src/components/cardAccent";
+import { cardFinish } from "../src/components/moments/detect";
 import { crawlScene } from "../src/components/crawlTheme";
 import { RIVAL_COLOURS } from "../src/presentation/rival-colors";
 import { pokemonTypes } from "../src/presentation/pokemon-types";
@@ -50,7 +53,7 @@ describe("card accents", () => {
     expect(ownAccent(card("dungeon.dragon-emberfang"))?.source).toBe("dragon");
   });
 
-  it("leaves a plain game's cards on the frame's teal", () => {
+  it("leaves a plain Core game's cards on the frame's teal, and gives other packs bespoke fronts or enamels", () => {
     const s = createSession(
       { version: 1, packIds: ["core"], limit: 50 },
       cards,
@@ -58,6 +61,41 @@ describe("card accents", () => {
       seeded(3),
     );
     expect(cardAccent(s, currentCard(s))).toBeNull();
+    expect(cardFrontKind(currentCard(s))).toBeNull();
+
+    // Bespoke painted fronts (no enamel overlay needed)
+    const dealer = cards.find((c) => c.id.startsWith("dealer.") && c.pot)!;
+    const vip = cards.find((c) => c.id.startsWith("vip."))!;
+    const secret = cards.find((c) => c.id.startsWith("secrets."))!;
+    const closer = cards.find((c) => c.lastCall)!;
+    const callback = cards.find((c) => c.planted)!;
+    expect(cardFrontKind(dealer)).toBe("dealer");
+    expect(cardFrontKind(vip)).toBe("vip");
+    expect(cardFrontKind(secret)).toBe("secrets");
+    expect(cardFrontKind(closer)).toBe("last-call");
+    expect(
+      cardFrontKind({ ...dealer, id: "house-custom.card-1", pot: undefined }),
+    ).toBe("house");
+    expect(cardAccent(s, dealer)).toBeNull();
+
+    // Per-pack enamels for packs sharing the walnut frame
+    for (const prefix of Object.keys(PACK_ACCENTS)) {
+      const sample = cards.find(
+        (c) =>
+          c.id.startsWith(`${prefix}.`) &&
+          !c.lastCall &&
+          !c.type &&
+          !c.lairFight,
+      );
+      if (!sample) continue;
+      expect(cardAccent(s, sample)?.source).toBe(`pack-${prefix}`);
+    }
+
+    // Plain-mode special finishes
+    expect(cardFinish(s, closer)).toBe("gold");
+    expect(cardFinish(s, dealer)).toBe("silver");
+    expect(cardFinish({ ...s, press: 2 }, dealer)).toBe("gold");
+    expect(cardFinish(s, callback)).toBe("prism");
   });
 
   it("gives every Quest stage past the King's Road its place's colour", () => {

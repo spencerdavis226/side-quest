@@ -2,6 +2,20 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Visual World 2.0 Phase 7 — Pack-Distinct Title Enamels, 5 Bespoke Painted Card Fronts & Special Finishes
+
+- **5 bespoke painted card fronts (`scripts/phase7-art.ts`, `src/presentation/art/*.webp`, exact 2:3 safe zones & untouched parchment field):**
+  - `dealer-front.webp` (121 KiB) — Crimson leather & bright brass frame for **Dealer's Choice** & live **Pot** cards.
+  - `vip-front.webp` (120 KiB) — Royal amethyst-plum leather & champagne-gold filigree for **VIP Night**.
+  - `secrets-front.webp` (100 KiB) — Deep midnight-indigo leather & cool moonlit pewter-silver hardware for **Secrets & Surprises** & **Outbreak**.
+  - `last-call-front.webp` (126 KiB) — Burnished antique gold-leaf frame & imperial ruby header for every **Last Call** closing card.
+  - `house-front.webp` (123 KiB) — Evergreen forest-pine leather & hammered copper-cedar frame for custom **House Rules** decks.
+- **Per-pack jewel title enamels & finishes (`src/components/cardAccent.ts`, `src/components/Cards.tsx`, `src/presentation/card-front.css`, `src/components/moments/detect.ts`):**
+  - Added `cardFrontKind(card)` (`data-front` on `.study-face`; crawl `.quest-deck` and `.league-deck` keep their dedicated mode frames).
+  - Added `PACK_ACCENTS` for plain packs sharing the classic walnut frame: Never Have I Ever (sapphire), Most Likely To (copper-amber), Great Minds (emerald sage), Pokémon plain (cerulean), Realms plain (woodland bronze); Core stays classic tavern teal.
+  - Upgraded `cardFinish()` in plain modes: **Last Call** wears burnished `"gold"` foil, **Pot** cards gleam `"silver"` and upgrade to `"gold"` while riding, and **Outbreak Callbacks** gleam `"prism"`.
+- **Checked:** `npm run typecheck`, `npm run lint`, `vitest run tests/card-accent.test.ts tests/moments.test.ts tests/rare.test.ts` (36/36), `BASE_PATH=/side-quest/ npm run build` (**7,038 KiB runtime**; 190.1 KiB gzip initial; 0 warnings), `test:sweep` Chromium (15/15 across all 2,562 cards), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Visual World 2.0 Phase 6 — Dynamic Night Themes, Card Back Gallery, Matched 3D Dice & Heroic Quest Back
 
 - **Precache budget (`scripts/check-budget.ts`):** raised `RUNTIME_LIMIT` from `6 MiB` → `12 MiB` (owner authorized for modern iOS 26 / fast internet so all multi-theme artwork precaches offline with zero pop-in).

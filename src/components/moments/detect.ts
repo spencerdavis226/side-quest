@@ -1089,7 +1089,14 @@ function milestone(
  * adventurer and omen, every Pub Crawl boss, the rival and the queue.) */
 export function cardFinish(
   s: SessionState,
-  card: { id: string; encounter?: string; hits?: number },
+  card: {
+    id: string;
+    encounter?: string;
+    hits?: number;
+    lastCall?: boolean;
+    pot?: readonly number[];
+    planted?: boolean;
+  },
 ): "gold" | "silver" | "prism" | null {
   const q = s.quest;
   // A rare (The Quest 2.0 Phase 6, M6): a prismatic foil.
@@ -1113,6 +1120,12 @@ export function cardFinish(
         : stage === q.stages.length - 1;
     return top ? "gold" : "silver";
   }
+  // Plain modes (Phase 7): Last Call wears gold foil, riding Pots upgrade
+  // from silver to gold, and Outbreak Callbacks gleam prismatic.
   const limit = s.config.limit;
-  return !q && limit && s.discarded === limit - 1 ? "silver" : null;
+  if (!q && (card.lastCall || (limit && s.discarded === limit - 1)))
+    return "gold";
+  if (!q && card.pot) return (s.press ?? 0) > 0 ? "gold" : "silver";
+  if (!q && card.planted) return "prism";
+  return null;
 }

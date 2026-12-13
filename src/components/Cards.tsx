@@ -15,7 +15,12 @@ import { badgeArt } from "../presentation/league-art";
 import type { Matchup } from "../game/matchup";
 import { TypeMark } from "./LeagueMarks";
 import { pokemonTypes } from "../presentation/pokemon-types";
-import { type Accent, accentStyle, ownAccent } from "./cardAccent";
+import {
+  type Accent,
+  accentStyle,
+  cardFrontKind,
+  ownAccent,
+} from "./cardAccent";
 /** Whether the rules fit or scroll. Measured on resize only: the fades at
  * the scroller's ends follow the scroll in CSS (a scroll-driven animation,
  * Safari 26), so scrolling re-renders nothing. */
@@ -239,11 +244,13 @@ export function CardFace({
     document.fonts?.ready.then(refit).catch(() => undefined);
     return () => observer.disconnect();
   }, [resolved, card.id, shown, thrown]);
+  const frontKind = cardFrontKind(card);
   return (
     <div
       className={`study-face${card.ribbon ? ` has-ribbon tone-${card.ribbonTone ?? "gold"}` : ""}${lost ? " battle-lost" : ""}${finish ? ` foiled foil-${finish}` : ""}${accent ? " accented" : ""}`}
       style={accentStyle(accent)}
       data-accent={accent?.source}
+      data-front={frontKind ?? undefined}
       // A drag anywhere on the face (rules or an enlarged title) must scroll or
       // scrub, never activate the card action. A stationary tap still passes.
       onPointerDown={(event) => {

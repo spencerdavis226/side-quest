@@ -838,6 +838,34 @@
   }
 }
 
+/* Pack-distinct & special-card painted fronts for Standard / Infinite (Phase 7).
+   Placed before .quest-deck / .league-deck so crawl modes keep their own fronts. */
+.study-face[data-front="dealer"] {
+  background-image:
+    url("./art/dealer-front.webp"),
+    linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+}
+.study-face[data-front="vip"] {
+  background-image:
+    url("./art/vip-front.webp"),
+    linear-gradient(to bottom, #30123d 28%, #f4dfb4 28%);
+}
+.study-face[data-front="secrets"] {
+  background-image:
+    url("./art/secrets-front.webp"),
+    linear-gradient(to bottom, #111c42 28%, #f4dfb4 28%);
+}
+.study-face[data-front="last-call"] {
+  background-image:
+    url("./art/last-call-front.webp"),
+    linear-gradient(to bottom, #4b1020 28%, #f4dfb4 28%);
+}
+.study-face[data-front="house"] {
+  background-image:
+    url("./art/house-front.webp"),
+    linear-gradient(to bottom, #143624 28%, #f4dfb4 28%);
+}
+
 /* The Quest: matched carved-oak & bronze dragon-quest front. */
 .quest-deck .study-face {
   background-image:
