@@ -73,6 +73,15 @@ import { MomentDirector } from "./components/moments/Director";
 import { Announcer } from "./components/Announcer";
 import { interlude, prologue, runKey } from "./components/prologue";
 import { AppErrorBoundary } from "./components/ErrorBoundary";
+import {
+  customCardsFor,
+  isCustomPackId,
+  loadCustomPacks,
+  saveCustomPacks,
+  toPackDefinition,
+  type CustomPack,
+} from "./app/custom-packs";
+import { extractImportPayload } from "./app/pack-share";
 import "./style.css";
 import "./presentation/theme.css";
 import "./presentation/card-front.css";
@@ -84,6 +93,13 @@ import "./presentation/moments-eager.css";
 // The opening of a crawl, shown apart from the table (2026-11-15). Lazy: it
 // brings the Quest's art.
 const Prologue = lazy(() => import("./screens/Prologue"));
+// Shared House Rules pack import preview (Phase 5): lazy so QR/builder code
+// stays out of the initial load.
+const ImportPackModal = lazy(() =>
+  import("./components/HousePackModal").then((m) => ({
+    default: m.ImportPackModal,
+  })),
+);
 
 // The app started: every module above loaded and ran. `index.html` shows
 // "Side Quest needs iOS 26 or newer" on load when this never runs.
@@ -101,7 +117,11 @@ function App() {
   const [loaded] = useState(loadSession),
     [corrupt, setCorrupt] = useState(loaded.corrupt),
     [notice, setNotice] = useState(loaded.unavailable),
-    [prefs, setPrefs] = useState(loadPreferences),
+    [customPacks, setCustomPacks] = useState<CustomPack[]>(loadCustomPacks),
+    [pendingImport, setPendingImport] = useState<CustomPack | null>(null),
+    [prefs, setPrefs] = useState(() =>
+      loadPreferences(customPacks.map((p) => p.id)),
+    ),
     [modal, setModal] = useState<DialogName>(null),
     [installHelpDismissed, setInstallHelpDismissed] = useState(
       loadInstallHelpDismissed,
@@ -234,10 +254,49 @@ function App() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
-  // Warm the selected packs' card chunks while setup is open, so Play starts
-  // from memory. Card text never blocks the first screen.
+  const allPacks = [...packs, ...customPacks.map(toPackDefinition)];
+  const updateCustomPacks = (next: CustomPack[]) => {
+    setCustomPacks(next);
+    if (!saveCustomPacks(next)) setNotice(true);
+    const validIds = new Set([...packs.map((p) => p.id), ...next.map((p) => p.id)]);
+    setPrefs((prev) => {
+      const kept = prev.config.packIds.filter((id) => validIds.has(id));
+      const packIds = kept.length ? kept : [packs[0].id];
+      return packIds.length === prev.config.packIds.length
+        ? prev
+        : { ...prev, config: { ...prev.config, packIds } };
+    });
+  };
+  // Detect `#import=<payload>` House Rules deck links on boot or hash change.
   useEffect(() => {
-    if (!display) void loadPackCards(prefs.config.packIds).catch(() => {});
+    const readHash = () => {
+      const payload = extractImportPayload(window.location.hash);
+      if (!payload) return;
+      void import("./app/pack-share")
+        .then((m) => m.decodeSharedPack(payload))
+        .then((decoded) => {
+          if (decoded) setPendingImport(decoded);
+          try {
+            history.replaceState(
+              null,
+              "",
+              window.location.pathname + window.location.search,
+            );
+          } catch {
+            /* ignore */
+          }
+        });
+    };
+    readHash();
+    window.addEventListener("hashchange", readHash);
+    return () => window.removeEventListener("hashchange", readHash);
+  }, []);
+  // Warm the selected official packs' card chunks while setup is open, so Play
+  // starts from memory. Card text never blocks the first screen.
+  useEffect(() => {
+    const officialIds = prefs.config.packIds.filter((id) => !isCustomPackId(id));
+    if (!display && officialIds.length)
+      void loadPackCards(officialIds).catch(() => {});
   }, [display, prefs.config.packIds]);
   // A game opens through a View Transition, and so does the way back.
   const begin = (next: SessionState) =>
@@ -245,7 +304,7 @@ function App() {
   const toSetup = () => screenChange(() => controller.clear());
   const start = () => {
     const packIds = prefs.config.packIds.filter((id) =>
-      packs.some((pack) => pack.id === id),
+      allPacks.some((pack) => pack.id === id),
     );
     if (!packIds.length || starting) return;
     const { quest, heroic, ...rest } = prefs.config;
@@ -272,12 +331,14 @@ function App() {
       packs.find((p) => p.id === config.quest)?.quest?.party &&
       config.quest;
     const game = crawl ? { ...config, packIds: [crawl] } : config;
-    const ready = loadedPackCards(game.packIds);
+    const officialIds = game.packIds.filter((id) => !isCustomPackId(id));
+    const houseCards = customCardsFor(customPacks, game.packIds);
+    const ready = officialIds.length ? loadedPackCards(officialIds) : [];
     const fresh = (cards: Parameters<typeof createSession>[1]) =>
       createSession(
         game,
-        cards,
-        packs,
+        [...cards, ...houseCards],
+        allPacks,
         Math.random,
         open,
         rivalMemory(chronicleRef.current),
@@ -285,7 +346,7 @@ function App() {
     if (ready) return begin(fresh(ready));
     setStarting(true);
     setLoadFailed(false);
-    loadPackCards(game.packIds)
+    loadPackCards(officialIds)
       .then((cards) => begin(fresh(cards)))
       .catch(() => setLoadFailed(true))
       .finally(() => setStarting(false));
@@ -408,7 +469,7 @@ function App() {
         ) : !display ? (
           <Setup
             prefs={prefs}
-            packs={packs}
+            packs={allPacks}
             starting={starting}
             onChange={setPrefs}
             onStart={start}
@@ -416,6 +477,8 @@ function App() {
             onUnlockAll={() =>
               keepChronicle({ ...chronicleRef.current, unlockedAll: true })
             }
+            customPacks={customPacks}
+            onSaveCustomPacks={updateCustomPacks}
           />
         ) : display.phase === "complete" ? (
           <Completion
@@ -440,7 +503,7 @@ function App() {
             league={display.quest?.packId === "pokemon"}
             packId={display.quest?.packId}
             packTitles={display.config.packIds
-              .map((id) => packs.find((p) => p.id === id)?.title)
+              .map((id) => allPacks.find((p) => p.id === id)?.title)
               .filter((t): t is string => !!t)}
             mode={
               packs.find((p) => p.id === display.quest?.packId)?.quest?.mode
@@ -547,6 +610,38 @@ function App() {
             });
           }}
         />
+        {pendingImport && (
+          <Suspense fallback={null}>
+            <ImportPackModal
+              pack={pendingImport}
+              exists={customPacks.some((p) => p.id === pendingImport.id)}
+              onImport={() => {
+                const exists = customPacks.some(
+                  (p) => p.id === pendingImport.id,
+                );
+                const next = exists
+                  ? customPacks.map((p) =>
+                      p.id === pendingImport.id ? pendingImport : p,
+                    )
+                  : [...customPacks, pendingImport];
+                updateCustomPacks(next);
+                setPrefs((prev) =>
+                  prev.config.packIds.includes(pendingImport.id)
+                    ? prev
+                    : {
+                        ...prev,
+                        config: {
+                          ...prev.config,
+                          packIds: [...prev.config.packIds, pendingImport.id],
+                        },
+                      },
+                );
+                setPendingImport(null);
+              }}
+              onClose={() => setPendingImport(null)}
+            />
+          </Suspense>
+        )}
       </main>
     </MomentDirector>
   );

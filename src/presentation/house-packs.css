@@ -1,0 +1,255 @@
+/* Lazy-loaded styles for the House Rules pack builder, QR share sheet, and
+   #import preview modal. Matches the dark-walnut & antique-gold modal grammar
+   with large 48 px touch targets for table / passed-phone use. */
+
+.house-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.house-empty {
+  margin: 4px 0 8px;
+  color: var(--muted, #d4c5a8);
+  font: 600 17px / 1.4 var(--font-tavern);
+  text-align: center;
+}
+
+.house-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.house-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgb(201 168 106 / 0.35);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.house-row-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.house-row-info strong {
+  color: #f6e7c2;
+  font: 700 18px / 1.2 var(--font-card-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-row-info small {
+  color: #c9b58e;
+  font: 600 14px / 1.2 var(--font-tavern);
+}
+
+.house-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.house-mini {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgb(201 168 106 / 0.45);
+  border-radius: 10px;
+  background: rgb(255 244 210 / 0.08);
+  color: #f6e7c2;
+  font: 700 14px / 1 var(--font-tavern);
+  cursor: pointer;
+}
+
+.house-mini:active {
+  filter: brightness(1.25);
+}
+
+.house-mini.danger {
+  border-color: rgb(210 92 78 / 0.55);
+  color: #f2a49a;
+}
+
+.house-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.house-field label {
+  color: #e4cfa3;
+  font: 700 14px / 1 var(--font-tavern);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.house-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid rgb(201 168 106 / 0.45);
+  border-radius: 10px;
+  background: rgb(14 10 7 / 0.72);
+  color: #fff4dc;
+  font: 600 17px / 1.3 var(--font-tavern), system-ui, sans-serif;
+}
+
+.house-input:focus {
+  outline: 2px solid #f2c94c;
+  outline-offset: 1px;
+}
+
+textarea.house-input {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.house-kinds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.house-kind {
+  min-height: 42px;
+  padding: 0 4px;
+  border: 1.5px solid rgb(201 168 106 / 0.35);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
+  color: #d8c6a2;
+  font: 700 14px / 1 var(--font-tavern);
+  cursor: pointer;
+}
+
+.house-kind[aria-pressed="true"] {
+  border-color: #f2c94c;
+  background: rgb(242 201 76 / 0.2);
+  color: #fff4dc;
+}
+
+.house-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgb(201 168 106 / 0.32);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.22);
+}
+
+.house-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.house-card-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(255 244 210 / 0.06);
+  border: 1px solid rgb(201 168 106 / 0.2);
+}
+
+.house-card-item strong {
+  display: block;
+  color: #f6e7c2;
+  font: 700 16px / 1.2 var(--font-card-title);
+}
+
+.house-card-item small {
+  display: block;
+  color: #c9b58e;
+  font: 600 13px / 1.3 var(--font-tavern);
+}
+
+.house-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(242 201 76 / 0.16);
+  color: #f2c94c;
+  font: 700 11px / 1.2 var(--font-tavern);
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.house-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.house-qr {
+  width: min(260px, 72vw);
+  height: auto;
+  border-radius: 14px;
+  border: 3px solid #c9a86a;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.5);
+}
+
+.house-qr-fallback {
+  margin: 8px 0;
+  color: #e4cfa3;
+  font: 600 15px / 1.4 var(--font-tavern);
+  text-align: center;
+}
+
+.house-qr-note {
+  margin: 0;
+  color: #d4c5a8;
+  font: 600 15px / 1.35 var(--font-tavern);
+  text-align: center;
+}
+
+.house-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.house-error {
+  margin: 0;
+  color: #f2a49a;
+  font: 700 14px / 1.3 var(--font-tavern);
+}
+
+.house-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.house-preview-head {
+  text-align: center;
+}
+
+.house-preview-head strong {
+  display: block;
+  color: #fff4dc;
+  font: 800 24px / 1.2 var(--font-card-title);
+}
+
+.house-preview-head small {
+  color: #e4cfa3;
+  font: 600 15px / 1.3 var(--font-tavern);
+}

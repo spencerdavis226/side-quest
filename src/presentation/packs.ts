@@ -1,12 +1,15 @@
 import type { PackDefinition } from "../game/types";
 import { packs } from "../content/manifest.generated";
-/** Cosmetic identity comes from the installed catalog, never changes the saved draw order. */
+import { getCustomPackDefinitions } from "../app/custom-packs";
+/** Cosmetic identity comes from the installed catalog (plus any House Rules
+ * custom packs), never changes the saved draw order. */
 export function cardPacks(
   cardId: string,
   selected?: readonly string[],
-  catalog: readonly PackDefinition[] = packs,
+  catalog?: readonly PackDefinition[],
 ) {
-  return catalog.filter(
+  const all = catalog ?? [...packs, ...getCustomPackDefinitions()];
+  return all.filter(
     (pack) =>
       (!selected || selected.includes(pack.id)) &&
       (pack.cardIds.includes(cardId) ||
@@ -15,5 +18,7 @@ export function cardPacks(
   );
 }
 export function selectedPacks(ids: readonly string[]) {
-  return packs.filter((pack) => ids.includes(pack.id));
+  return [...packs, ...getCustomPackDefinitions()].filter((pack) =>
+    ids.includes(pack.id),
+  );
 }

@@ -14,6 +14,11 @@ import { asset } from "../presentation/theme";
 import { CrawlIcon } from "../components/Crawl";
 import { crawlTheme } from "../components/crawlTheme";
 import { Guide } from "../components/Guide";
+import type { CustomPack } from "../app/custom-packs";
+
+// House Rules pack builder & QR share (Phase 5): lazy chunk, opened from the
+// Card packs sheet so zero builder/QR code touches the initial load.
+const HousePackModal = lazy(() => import("../components/HousePackModal"));
 
 // The Chronicle (The Quest 2.0 Phase 7): a lazy chunk, opened from here.
 type ChronicleProps = {
@@ -42,6 +47,8 @@ export function Setup({
   onStart,
   chronicle,
   onUnlockAll = () => {},
+  customPacks = [],
+  onSaveCustomPacks,
 }: {
   prefs: Preferences;
   packs: PackDefinition[];
@@ -52,8 +59,12 @@ export function Setup({
   /** The Quest's record across runs (absent: none yet). */
   chronicle?: Chronicle;
   onUnlockAll?: () => void;
+  /** User-authored House Rules decks (Phase 5). */
+  customPacks?: CustomPack[];
+  onSaveCustomPacks?: (next: CustomPack[], selectId?: string) => void;
 }) {
   const [packsOpen, setPacksOpen] = useState(false);
+  const [houseOpen, setHouseOpen] = useState(false);
   const [chronicleOpen, setChronicleOpen] = useState(false);
   const earned = chronicle ? unlocks(chronicle) : new Set<string>();
   const [guideOpen, setGuideOpen] = useState(false);
@@ -313,8 +324,39 @@ export function Setup({
               />
             ))}
           </div>
+          {onSaveCustomPacks && (
+            <Button
+              variant="text-button"
+              onClick={() => {
+                setPacksOpen(false);
+                setHouseOpen(true);
+              }}
+            >
+              House Rules decks ›
+            </Button>
+          )}
           <Button onClick={() => setPacksOpen(false)}>Done</Button>
         </Modal>
+      )}
+      {houseOpen && onSaveCustomPacks && (
+        <Suspense fallback={null}>
+          <HousePackModal
+            packs={customPacks}
+            onSave={(next) => onSaveCustomPacks(next)}
+            onSelectPack={(packId) => {
+              if (!prefs.config.packIds.includes(packId)) {
+                onChange({
+                  ...prefs,
+                  config: {
+                    ...prefs.config,
+                    packIds: [...prefs.config.packIds, packId],
+                  },
+                });
+              }
+            }}
+            onClose={() => setHouseOpen(false)}
+          />
+        </Suspense>
       )}
     </section>
   );

@@ -125,12 +125,15 @@ const RETIRED_PACKS: Record<string, string> = {
 const currentPackIds = (ids: readonly string[]) => [
   ...new Set(ids.map((id) => RETIRED_PACKS[id] ?? id)),
 ];
-/** Keep only installed packs; never let a stale selection empty the deck. */
-const knownPackIds = (ids: readonly string[]) => {
+/** Keep only installed packs (plus any user-created House Rules packs); never
+ * let a stale selection empty the deck. */
+const knownPackIds = (
+  ids: readonly string[],
+  extraIds: readonly string[] = [],
+) => {
   const current = currentPackIds(ids);
-  const known = packs
-    .map((pack) => pack.id)
-    .filter((id) => current.includes(id));
+  const available = [...packs.map((pack) => pack.id), ...extraIds];
+  const known = available.filter((id) => current.includes(id));
   return known.length ? known : [packs[0].id];
 };
 function validateQuest(s: SessionState) {
@@ -732,7 +735,9 @@ export function loadSession(): {
     return { session: null, corrupt: true, unavailable: false };
   }
 }
-export function loadPreferences(): Preferences {
+export function loadPreferences(
+  extraPackIds: readonly string[] = [],
+): Preferences {
   try {
     const p = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
     // Legacy saves may still carry sound/ambience/atmosphere; they are ignored.
@@ -743,7 +748,7 @@ export function loadPreferences(): Preferences {
         p.choice === "quest" &&
         packs.some((pack) => pack.id === quest && pack.quest)
       ) {
-        const packIds = knownPackIds(config.packIds);
+        const packIds = knownPackIds(config.packIds, extraPackIds);
         return {
           config: { ...config, packIds, quest },
           choice: "quest",
@@ -767,7 +772,7 @@ export function loadPreferences(): Preferences {
       return {
         config: {
           ...config,
-          packIds: knownPackIds(config.packIds),
+          packIds: knownPackIds(config.packIds, extraPackIds),
           limit: MODE_LIMITS[choice],
         },
         choice,

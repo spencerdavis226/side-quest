@@ -2,6 +2,20 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Master Upgrade Phase 5 — In-App "House Rules" Custom Pack Builder & Zero-Backend QR/Link Share
+
+- **Custom pack store & engine integration (`src/app/custom-packs.ts`, `src/app/persistence.ts`, `src/presentation/packs.ts`, `src/main.tsx`, `public/art/packs/house.svg`):**
+  - Stored separately under `side-quest.custom-packs.v1` (never alters `SAVE_KEY` or official save fixtures).
+  - Supports 5 card mechanics: **Plain**, **Coin** (3D coin flip), **d6**, **d20**, and **Secret** (hold-to-read), materialized into valid `CardDefinition`s (`house-<slug>.<card-slug>` IDs) that pass `validateCatalog`, play alongside official packs via `evenShuffle`, show a custom House Rules debossed watermark, and survive reloads via the game's saved card snapshot.
+- **Zero-backend offline sharing & QR codes (`src/app/pack-share.ts`, `src/app/qr.ts`, `src/components/QrCode.tsx`):**
+  - Native `CompressionStream("deflate-raw")` piped via `Blob.stream().pipeThrough(...)` + compact wire format + base64url into `#import=<payload>` links.
+  - Zero-dependency ISO/IEC 18004 QR Code matrix encoder (Byte mode, Versions 1–20, ECL-L, 8-mask penalty selection) rendered as crisp offline SVG (`<QrCode>`).
+  - Boot/hashchange detector in `src/main.tsx` decodes `#import=...`, opens the lazy **"House Deck Shared"** preview modal (`ImportPackModal`), and strips the hash cleanly.
+- **Lazy House Rules UI (`src/components/HousePackModal.tsx`, `src/presentation/house-packs.css`, `src/screens/Setup.tsx`):**
+  - Accessible from Setup → **Choose packs** → **House Rules decks ›** (lazy chunk `4.85 kB gzip`, zero initial-load impact): create/edit/delete decks, rapid-fire add cards with big 48 px touch targets, and share via scannable QR code or native Share Sheet / Copy link.
+- **Tests:** added `tests/qr.test.ts` (ISO/IEC 18004 finder/timing/dark/version/capacity checks), `tests/custom-packs.test.ts` (validation, all 5 card kinds, `createSession`/`parseSession` + `evenShuffle`, deflate round-trip & tamper rejection), and `tests/browser/custom-packs.spec.ts` (Chromium + WebKit E2E creating a deck, rendering QR, playing & reloading offline, and importing via `#import=`).
+- **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (63/63 files), `BASE_PATH=/side-quest/ npm run build` (**5,415 KiB runtime** — still 120 KiB below pre-Phase-0 baseline; `HousePackModal` 4.85 kB gzip; `run-poster` 3.64 kB gzip; all budgets passed), `custom-packs.spec.ts` Chromium + WebKit (4/4), `test:release` Chromium + WebKit (28/28), `npm run test:update` (passed).
+
 ## Done 2026-12-13: Master Upgrade Phase 4 — Shareable End-of-Night Run Posters for All Modes
 
 - **Pure poster data builder (`src/presentation/run-poster-data.ts`):** builds structured poster payloads for all three modes (The Quest, Pokémon League, and Plain Party games) with evolution/rank paths, earned gym badge artwork URLs, team rosters, rival status, mixed pack names, and stat tiles.
