@@ -5,7 +5,7 @@ Read `docs/STATUS.md` before planning or editing. It is the single current hando
 ## Constraints
 
 - Work on `main` (every push to it deploys). Preserve HEAD and all untracked work; never discard work in progress.
-- Preview site removed (owner, 2026-10-31: "delete preview entirely"): no `preview` branch or `/next/` deploy; `pages.yml` builds and deploys `main` alone. The dormant `VITE_CHANNEL=preview` code (`src/app/channel.ts`, `vite.config.ts`, the worker's `next/` denylist) stays unused and harmless.
+- Preview site removed (owner, 2026-10-31: "delete preview entirely"; dormant channel plumbing removed 2026-12-13): no `preview` branch or `/next/` deploy; `pages.yml` builds and deploys `main` alone.
 - Work on one assigned task at a time; do not repeat completed milestones or replace the stack on your own.
 - Keep the pure engine (`src/game`) and saved outcomes independent of rendering. Preserve session schema v2 + v1 migration and the `side-quest.session.v1` storage key (pre-rename `drink-at-ron.*` keys are moved by `migrateStorageKeys`; keep that path); rendering changes must not force a migration.
 - Preserve the approved painted frame and constant 2:3 outer ratio (front/back/Previous Card agree). Stationary taps must keep working while long rules stay scrollable.

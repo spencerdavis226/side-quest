@@ -30,17 +30,12 @@ export const artworkRegistry: Record<string, ArtworkSpec> = {
     publicPath: "art/tankard.webp",
     fit: "contain",
   },
-  "art/cheers.webp": {
-    src: "art/cheers.webp",
-    scene: "painted",
-    publicPath: "art/cheers.webp",
-    fit: "cover",
-  },
 };
 
 /** Historical artwork strings that may still appear in saved snapshots. */
 const legacyArtwork: Record<string, string> = {
   "art/tankard.svg": "art/tankard.webp",
+  "art/cheers.webp": "art/tankard.webp",
 };
 
 /** Map a stored artwork string onto its current registry key. */

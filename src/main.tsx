@@ -70,7 +70,7 @@ import { PartyPulse } from "./components/Crawl";
 import { MomentDirector } from "./components/moments/Director";
 import { Announcer } from "./components/Announcer";
 import { interlude, prologue, runKey } from "./components/prologue";
-import { IS_PREVIEW } from "./app/channel";
+import { AppErrorBoundary } from "./components/ErrorBoundary";
 import "./style.css";
 import "./presentation/theme.css";
 import "./presentation/card-front.css";
@@ -200,8 +200,10 @@ function App() {
   }, [league]);
   useEffect(() => {
     // Shared surfaces only: hero illustrations are retired from card fronts.
+    // Tankard is only used on plain-game endings / image fallbacks.
     for (const src of coreFrameSurfaces) void preloadUrl(src);
-    for (const path of Object.values(theme.assets)) void preloadUrl(path);
+    for (const path of Object.values(theme.assets))
+      if (path !== theme.assets.tankard) void preloadUrl(path);
     const onVisibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -521,13 +523,14 @@ function App() {
 }
 document.documentElement.dataset.release =
   import.meta.env.VITE_RELEASE_ID || "development";
-if (IS_PREVIEW) document.documentElement.dataset.channel = "preview";
 const root = createRoot(document.getElementById("root")!);
 const params = new URLSearchParams(location.search);
 const renderApp = () =>
   root.render(
     <React.StrictMode>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </React.StrictMode>,
   );
 if (import.meta.env.DEV && params.get("preview") === "1") {
@@ -579,7 +582,9 @@ if (import.meta.env.DEV && params.get("preview") === "1") {
   }
   const firstScreen: string[] = resuming
     ? [
-        ...Object.values(theme.assets),
+        ...Object.values(theme.assets).filter(
+          (path) => path !== theme.assets.tankard,
+        ),
         ...coreFrameSurfaces,
         ...(league ? leagueSurfaces : []),
       ]

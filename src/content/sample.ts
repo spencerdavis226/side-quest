@@ -72,8 +72,6 @@ export const sampleCards: CardDefinition[] = [
     "Cheers, Idiots",
     "group",
     "Everyone clinks with everyone and drinks 2. Break eye contact: seven years of bad sex.",
-    undefined,
-    "art/cheers.webp",
   ),
   card(
     "dice-tax",

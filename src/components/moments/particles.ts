@@ -61,6 +61,11 @@ let particles: Particle[] = [];
 let frame = 0;
 let last = 0;
 let dpr = 1;
+let listenersBound = false;
+
+function onVisibilityChange() {
+  if (document.hidden) clearParticles();
+}
 
 function ensure() {
   if (canvas && canvas.isConnected) return true;
@@ -70,10 +75,11 @@ function ensure() {
   document.body.append(canvas);
   ctx = canvas.getContext("2d");
   resize();
-  window.addEventListener("resize", resize);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearParticles();
-  });
+  if (!listenersBound) {
+    listenersBound = true;
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+  }
   return !!ctx;
 }
 

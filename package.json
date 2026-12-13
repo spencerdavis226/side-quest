@@ -15,7 +15,6 @@
     "test:sweep": "playwright test --grep @sweep",
     "test:release": "playwright test --grep @release",
     "format": "prettier --write src scripts tests *.ts *.json index.html",
-    "imprint": "tsx scripts/imprint.ts",
     "fonts": "tsx scripts/fonts.ts",
     "cards:review": "tsx scripts/cards-review.ts",
     "fixtures:saves": "tsx scripts/save-fixtures.ts",

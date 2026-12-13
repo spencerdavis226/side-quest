@@ -31,7 +31,6 @@ Rules enforced by `npm run build` (`scripts/validate-content.ts`) and unit tests
 - Titles: at most 22 characters and 15 per word, and unique across the whole catalog (owner, 2026-11-25; `tests/titles.test.ts`). Rules: aim for 90 characters / 18 words; over 100 characters or 20 words fails.
 - Every card says who acts. A lasting rule lasts the rest of the game or until the drawing player's next turn, never "until the next card" (`tests/card-logic.test.ts`; documented exceptions: `core.buffalo`, `core.house-015`).
 - Every dice card resolves to one exact instruction. No odds/evens, "otherwise", or dice notation left for the table to interpret.
-- Every new card needs an entry in `imprint.ts` (category motif); `tests/imprint.test.ts` fails without it.
 - Each pack needs a distinct `logo` under `public/art/packs`: one single-colour SVG silhouette (any fill; only its shape is used). No per-pack prose is shown in setup.
 - House and Pokémon copy started source-faithful; since 2026-10-17 the owner says nothing is gospel, so improve it when it fails the table-rule test or reads badly, and record each change in `reference/README.md`. Cards the user denied in review stay removed.
 

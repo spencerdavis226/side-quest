@@ -14,6 +14,7 @@ import {
 import type { SessionState } from "../../game/types";
 import { SECRET_COUNT, secretKind } from "../../game/engine";
 import { announce } from "../Announcer";
+import { MomentErrorBoundary } from "../ErrorBoundary";
 import {
   CUT_ON_MOTION,
   OVER_MOTION,
@@ -186,15 +187,17 @@ export function MomentDirector({
     <DirectorContext.Provider value={value}>
       {children}
       {active && (
-        <Suspense fallback={null}>
-          <MomentView
-            key={active.key}
-            moment={active}
-            scale={1}
-            onDone={done}
-            waiting={queue.length}
-          />
-        </Suspense>
+        <MomentErrorBoundary resetKey={active.key} onError={done}>
+          <Suspense fallback={null}>
+            <MomentView
+              key={active.key}
+              moment={active}
+              scale={1}
+              onDone={done}
+              waiting={queue.length}
+            />
+          </Suspense>
+        </MomentErrorBoundary>
       )}
     </DirectorContext.Provider>
   );

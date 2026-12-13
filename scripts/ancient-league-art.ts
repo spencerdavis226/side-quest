@@ -23,7 +23,7 @@ for (const [side, art] of Object.entries(manifest.assets)) {
     );
   await sharp(source)
     .resize(768, 1152)
-    .webp({ quality: 82, effort: 6 })
+    .webp({ quality: 78, effort: 6 })
     .toFile(art.output);
   const bytes = (await stat(art.output)).size;
   if (bytes > 500 * 1024)
