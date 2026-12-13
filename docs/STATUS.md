@@ -2,6 +2,12 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Master Upgrade Phase 1 — Lazy-load moments CSS (−43% initial CSS)
+
+- Split `src/presentation/moments.css` (6,831 lines) into eager `src/presentation/moments-eager.css` (506 lines: particles canvas, flier clone, BallThrow, Most Likely To countdown, and RivalMedal shared with HUD/Chronicle) imported in `src/main.tsx`, and lazy `src/presentation/moments.css` (6,328 lines) imported by lazy `src/components/moments/views.tsx` and `src/components/moments/Ending.tsx` (warmed automatically by `warmMoments()` when a game starts).
+- Critical-path CSS (`dist/assets/index-*.css`) dropped **209.1 kB → 118.6 kB** (**45.8 kB → 27.9 kB gzip**, −43%).
+- **Checked:** `npm run typecheck`, `npm run lint`, `BASE_PATH=/side-quest/ npm run build` (5,124 KiB runtime, 0 warnings), `test:release` Chromium + WebKit (28/28), `moments.spec.ts` Chromium + WebKit (32/32), `npm run test:update` (passed).
+
 ## Done 2026-12-13: Master Upgrade Phase 0 — Foundation cleanup, ErrorBoundary, branch prune & 411 KiB reclaim
 
 Owner authorized full multi-phase autonomous upgrade (`/goal`, auto-commit & push each phase on `main`, prune all stale branches, audio stays permanently off, modern iPhone/iPad + fast internet target, big & legible from 5 ft on a table).

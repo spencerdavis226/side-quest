@@ -77,7 +77,7 @@ import "./presentation/card-front.css";
 import "./presentation/crawl.css";
 import "./presentation/hud-league.css";
 import "./presentation/hud-quest.css";
-import "./presentation/moments.css";
+import "./presentation/moments-eager.css";
 
 // The opening of a crawl, shown apart from the table (2026-11-15). Lazy: it
 // brings the Quest's art.

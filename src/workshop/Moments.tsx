@@ -10,6 +10,7 @@ import roadTaken from "../../tests/fixtures/saves/2026-11-14-realms-road-chosen.
 import "../presentation/theme.css";
 import "../style.css";
 import "../presentation/crawl.css";
+import "../presentation/moments-eager.css";
 import "../presentation/moments.css";
 import "../presentation/card-front.css";
 
