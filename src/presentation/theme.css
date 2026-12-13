@@ -851,6 +851,24 @@ dialog.closing {
   --mote: #eef5ff;
   --mote-glow: #b8d4ff77;
 }
+/* Living Canvas2D ambient particle layer (Phase 10). */
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 450ms ease;
+}
+.atmosphere.idle .ambient-canvas,
+.atmosphere.suspended .ambient-canvas {
+  opacity: 0.2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-canvas {
+    display: none;
+  }
+}
 /* Pokémon League progression & Biome crossfade surface (Phase 9). */
 .biome-surface {
   position: absolute;

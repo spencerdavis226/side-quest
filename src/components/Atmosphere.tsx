@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { dragonColors } from "../presentation/dragon-colors";
 import { asset } from "../presentation/theme";
+import { AmbientCanvas } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
 
 /** Painted biome & League-stage tabletop surfaces (Phase 9): dissolved over the
@@ -75,6 +76,7 @@ export function Atmosphere({
           />
         </Suspense>
       )}
+      <AmbientCanvas scene={scene} paused={hidden || idle} />
       <div className="embers">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <i className={`ember ember-${i}`} key={i} />

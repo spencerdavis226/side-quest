@@ -76,7 +76,6 @@ export interface Preferences {
 export const defaults: Preferences = {
   config: { version: 1, packIds: ["core"], limit: 50 },
   choice: "standard",
-  theme: "auto",
 };
 /** Leave a quest mode's pack the way the player had it: a pack the mode
  * switched on goes off again, unless that would empty the selection. */
@@ -753,7 +752,10 @@ export function loadPreferences(
     if (p && validConfig(p.config)) {
       let choice: DeckChoice;
       const { quest, ...config } = p.config;
-      const savedTheme = isNightThemeChoice(p.theme) ? p.theme : "auto";
+      const savedTheme =
+        p.theme !== undefined && isNightThemeChoice(p.theme)
+          ? p.theme
+          : undefined;
       if (
         p.choice === "quest" &&
         packs.some((pack) => pack.id === quest && pack.quest)
@@ -765,7 +767,7 @@ export function loadPreferences(
           ...(p.added === quest && packIds.includes(quest)
             ? { added: quest }
             : {}),
-          theme: savedTheme,
+          ...(savedTheme ? { theme: savedTheme } : {}),
         };
       } else if (p.choice === "infinite" || p.choice === "endless") {
         choice = "infinite";
@@ -787,7 +789,7 @@ export function loadPreferences(
           limit: MODE_LIMITS[choice],
         },
         choice,
-        theme: savedTheme,
+        ...(savedTheme ? { theme: savedTheme } : {}),
       };
     }
   } catch {

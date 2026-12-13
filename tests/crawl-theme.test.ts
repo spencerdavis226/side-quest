@@ -146,10 +146,13 @@ describe("the Quest's lit scenes (2026-10-31; regions since Realms)", () => {
     expect(scene("The Signpost")).toBe("road");
     expect(scene("An Echo")).toBe("lair");
   });
-  it("the League stamps its bosses but lights no scenes (2026-11-01)", () => {
+  it("lights Pokémon League routes, hideouts, and championship stages while keeping gyms on the slate arena", () => {
     const league = crawlTheme("pokemon").flourish!;
     expect(league.felled).toBe("Defeated");
-    expect(league.scene).toBeUndefined();
+    expect(league.scene?.("Route 1")).toBe("league-route");
+    expect(league.scene?.("Team Rocket Hideout")).toBe("league-hideout");
+    expect(league.scene?.("Champion")).toBe("league-champion");
+    expect(league.scene?.("Gym 1")).toBeUndefined();
   });
 });
 

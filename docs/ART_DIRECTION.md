@@ -1,20 +1,21 @@
 # Side Quest — current visual design standards
 
-Updated 2026-12-13 for the Multi-Mode Visual World (Phase 2). **The current-state sections here are normative; older studies and generation prompts below are archival when they conflict.** Implementation tasks and priorities live only in [STATUS.md](STATUS.md).
+Updated 2026-12-13 for **Visual World 2.0 (Phases 2 & 6–10)**. **The current-state sections here are normative; older studies and generation prompts below are archival when they conflict.** Implementation tasks and priorities live only in [STATUS.md](STATUS.md).
 
-## Multi-Mode Visual World (2026-12-13)
+## Multi-Mode Visual World 2.0 (2026-12-13)
 
-Every major mode now has its own cohesive, geometry-locked physical kit painted under one shared studio grammar (warm upper-left candlelight, weathered material depth, quiet dark table centers, exact 2:3 silhouette, and identical safe regions: title `x21–79% / y9.75–21.5%`, rules `x12–88% / y32–87.5%`):
+Every mode, pack tier, prologue beat, and biome now has its own cohesive, geometry-locked physical kit painted under one shared studio grammar (warm upper-left candlelight, weathered material depth, quiet dark table centers, exact 2:3 silhouette, and identical safe regions: title `x21–79% / y9.75–21.5%`, rules `x12–88% / y32–87.5%`):
 
-| Mode / Tier | Card Back | Card Front | Table Surface | Victory Backdrop |
+| Mode / Tier | Card Back | Card Front | Table Surface | Victory / Prologue |
 | --- | --- | --- | --- | --- |
-| **Tavern / Plain Modes** | `public/art/card-back.webp` | `ornate-teal-frame.webp` | `public/art/table.webp` (walnut planks) | Emblem toast |
-| **The Quest (Realms)** | `public/art/card-back-quest.webp` (coiled dragon & broadsword) | `quest-front.webp` (oak & crossed-sword bronze) | `public/art/table-quest.webp` (castle flagstones) | `public/art/quest-hall.webp` (candlelit trophy hall) |
-| **The Quest — Dragon Lairs** | `card-back-quest.webp` | `lair-fire.webp` (dragon-scale obsidian-iron), `lair-frost.webp` (ice-crystal ironwood), `lair-tide.webp` (verdigris sea-serpent bronze) | `table-quest.webp` + WebGL2 `LairBackdrop` | `quest-hall.webp` |
-| **Pokémon League** | `public/art/card-back-league.webp` (Ancient Mew) | `league-front.webp` | `public/art/table-league.webp` (carved slate & bronze arena ring) | `public/art/hall-of-fame.webp` |
-| **League — Legendary & Champion** | `card-back-league.webp` | `league-relic-frame.webp` (hammered gold & iridescent opal) | `table-league.webp` | `hall-of-fame.webp` |
+| **Tavern Classic (Plain)** | `public/art/card-back.webp` | `ornate-teal-frame.webp` + per-pack jewel enamels | `public/art/table.webp` (walnut planks) | Emblem toast |
+| **Night Themes (Auto / Picker)** | `card-back-{speakeasy,vip,cabin,observatory}.webp` | Pack fronts (`{dealer,vip,secrets,last-call,house}-front.webp`) | `table-{speakeasy,vip,cabin,observatory}.webp` + matched 3D dice | Living `AmbientCanvas` |
+| **The Quest (Realms)** | `card-back-quest.webp` / `card-back-quest-heroic.webp` | `quest-front.webp` | `table-quest.webp` + 7 crossfading `tables/biome-*.webp` | `quest-hall.webp` + 6 `scenes/quest-*.webp` |
+| **The Quest — Dragon Lairs** | `card-back-quest.webp` | `lair-{fire,frost,tide}.webp` | `tables/biome-fire.webp` + WebGL2 `LairBackdrop` | `quest-hall.webp` |
+| **Pokémon League** | `card-back-league.webp` (Ancient Mew) | `league-front.webp` | `table-league.webp` + `tables/league-{route,champion}.webp` | `hall-of-fame.webp` + 2 `scenes/league-*.webp` |
+| **League — Legendary & Champion** | `card-back-league.webp` | `league-relic-frame.webp` (gold & opal) | `tables/league-champion.webp` | `hall-of-fame.webp` |
 
-Source masters live in `assets/source/phase2/`, exported at 768×1152 WebP q78 via `npx tsx scripts/phase2-art.ts`. Every new frame candidate is checked with `npx tsx scripts/verify-frame.ts <input> <preview.png>` before integration.
+Source masters live in `assets/source/phase2/` and `assets/source/phase6/`, exported reproducibly via `scripts/phase{2,6,7,8,9}-art.ts`. Every new frame candidate is checked with `npx tsx scripts/verify-frame.ts <input> <preview.png>` before integration.
 
 ## Creative direction and quality bar
 

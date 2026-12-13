@@ -121,6 +121,24 @@ function NoDice({ roll, rolling, onReveal, onFinish }: DiceProps) {
  * (crawl.css, 120 ms delay + 520 ms) and a beat to read it. */
 const STAMP_MS = 1100;
 
+/** Lazy-loaded tactile particle micro-burst (Phase 10); zero initial cost and
+ * automatically quiet under Reduced Motion or in hidden tabs. */
+function emitBurst(
+  preset: "sparks" | "coins" | "confetti" | "motes",
+  options?: {
+    x?: number;
+    y?: number;
+    count?: number;
+    colors?: string[];
+    power?: number;
+  },
+) {
+  if (reducedMotion()) return;
+  void import("../components/moments/particles")
+    .then(({ burst }) => burst(preset, options))
+    .catch(() => undefined);
+}
+
 /** How thick the physical deck stack beneath the active card looks. */
 function deckDepth(session: SessionState): "full" | "mid" | "low" | "last" {
   const remaining = session.quest?.party
@@ -243,6 +261,71 @@ export function Play({
   // The title band's colour: the type faced, the dragon, the rival, the
   // region (`cardAccent`).
   const accent = cardAccent(session, card);
+  // Tactile reveal & coin-settle micro-bursts for special cards (Phase 10).
+  const prevPhaseRef = useRef(session.phase);
+  const prevReturnedRef = useRef(!!session.roll?.returned);
+  useEffect(() => {
+    const wasHidden = prevPhaseRef.current === "hidden";
+    prevPhaseRef.current = session.phase;
+    if (!wasHidden || session.phase !== "revealed") return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    const cx = rect ? rect.left + rect.width / 2 : undefined;
+    const cy = rect ? rect.top + rect.height * 0.36 : undefined;
+    if (card.lastCall) {
+      emitBurst("confetti", {
+        x: cx,
+        y: cy,
+        count: 34,
+        colors: ["#fff4c4", "#f5c84c", "#e09a24", "#d94a54"],
+        power: 0.78,
+      });
+      emitBurst("sparks", {
+        x: cx,
+        y: cy,
+        count: 24,
+        colors: ["#fff6d4", "#f5c84c", "#e6a832"],
+        power: 0.7,
+      });
+    } else if (card.pot) {
+      emitBurst("sparks", {
+        x: cx,
+        y: cy,
+        count: 20,
+        colors: ["#ffe090", "#ff6878", "#f2b84b"],
+        power: 0.62,
+      });
+    } else if (card.planted) {
+      emitBurst("sparks", {
+        x: cx,
+        y: cy,
+        count: 22,
+        colors: ["#d8b4ff", "#98c8ff", "#fff0ff"],
+        power: 0.65,
+      });
+    } else if (card.secret) {
+      emitBurst("motes", {
+        x: cx,
+        y: cy,
+        count: 16,
+        colors: ["#a8c8ff", "#d4e4ff", "#8aa4e8"],
+        power: 0.55,
+      });
+    }
+  }, [session.phase, card.id, card.lastCall, card.pot, card.planted, card.secret]);
+  useEffect(() => {
+    const returned = !!session.roll?.returned;
+    const justSettled = !prevReturnedRef.current && returned;
+    prevReturnedRef.current = returned;
+    if (!justSettled || card.dice?.sides !== 2) return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    emitBurst("sparks", {
+      x: rect ? rect.left + rect.width / 2 : undefined,
+      y: rect ? rect.top + rect.height * 0.45 : undefined,
+      count: 18,
+      colors: ["#fff4c4", "#f5c84c", "#e8b042"],
+      power: 0.56,
+    });
+  }, [session.roll?.returned, card.dice?.sides]);
   useEffect(() => {
     if (!felled) return;
     const id = setTimeout(
@@ -977,8 +1060,27 @@ export function Play({
             >
               <PressPlaques
                 session={session}
-                onCashOut={onCashOut}
-                onPress={onPress}
+                onCashOut={() => {
+                  const rect = stageRef.current?.getBoundingClientRect();
+                  emitBurst("coins", {
+                    x: rect ? rect.left + rect.width / 2 : undefined,
+                    y: rect ? rect.top + rect.height * 0.55 : undefined,
+                    count: 28,
+                    power: 0.78,
+                  });
+                  onCashOut();
+                }}
+                onPress={() => {
+                  const rect = stageRef.current?.getBoundingClientRect();
+                  emitBurst("sparks", {
+                    x: rect ? rect.left + rect.width / 2 : undefined,
+                    y: rect ? rect.top + rect.height * 0.5 : undefined,
+                    count: 18,
+                    colors: ["#ffe498", "#ff7078", "#f2b84b"],
+                    power: 0.62,
+                  });
+                  onPress();
+                }}
                 theme={crawl}
               />
             </div>

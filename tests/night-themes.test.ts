@@ -50,7 +50,7 @@ describe("Night Themes (Phase 6)", () => {
         SETTINGS_KEY,
         JSON.stringify({ ...defaults, theme: "unknown" }),
       );
-      expect(loadPreferences().theme).toBe("auto");
+      expect(loadPreferences().theme).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

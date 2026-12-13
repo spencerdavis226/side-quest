@@ -2,6 +2,16 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Visual World 2.0 Phase 10 — Living Canvas Ambient Particle Engine & Standard-Mode Celebrations
+
+- **Living Canvas2D ambient engine (`src/components/AmbientCanvas.tsx`, `src/components/Atmosphere.tsx`, `src/presentation/theme.css`):**
+  - Mounted a GPU-friendly, `dpr <= 2` ambient particle canvas inside `<Atmosphere>` supporting **20 scene/theme mappings across 12 distinct physical behaviors**: hearth embers (Tavern/Inn/Mines), brass lounge dust & diamond glints (Speakeasy), hollow specular champagne bubbles (VIP), organic pulsing fireflies (Cabin), twinkling four-point starlight (Observatory/Tower/Hidden), emerald spores (Old Forest/League Routes), rising translucent bubbles (Marsh/Coast), ghostly mist wisps (Crypt), depth-parallax diagonal snowflakes (Frozen Pass), molten volcanic embers (Fire Caverns/Lair), crackling sparks (Rival/Hideout), and golden stadium bokeh (League Champion).
+  - Smoothly damps particles inside the central card zone so 5-foot reading contrast stays spotless, and pauses automatically when hidden, idle (60 s), or under Reduced Motion.
+- **Standard-mode tactile celebrations & micro-bursts (`src/screens/Play.tsx`):**
+  - Lazy-triggers `particles.ts` bursts (zero initial-bundle cost, quiet under Reduced Motion) on live card transitions: golden confetti + sparks when revealing **Last Call**, crimson-gold sparks on **Dealer's Choice Pot** cards, prismatic violet-silver sparks on **Outbreak Callbacks**, midnight-blue motes on **Secrets**, golden glints on **3D Coin** settlement, and cascading gold coins (`burst("coins")`) on **Pot Cash Out / Ride On**.
+- **Compatibility fixes:** omitted `theme` on `Preferences` when unset so legacy `loadPreferences()` keeps the exact `{ config, choice }` shape; updated `tests/crawl-theme.test.ts` to assert Phase 9 League progression scenes.
+- **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (**64/64 test files, 855/855 tests**), `BASE_PATH=/side-quest/ npm run build` (**7,317 KiB runtime**; 192.7 KiB gzip initial; 561.8 KiB gzip lazy; 0 warnings), `game.spec.ts` + `moments.spec.ts` + `night-themes.spec.ts` Chromium (35/35), `test:release` Chromium + WebKit (28/28), `npm run test:update` (passed).
+
 ## Done 2026-12-13: Visual World 2.0 Phase 9 — Living Biome Tabletops for The Quest & Pokémon League Progression
 
 - **9 quiet-center painted biome & League tabletops (`scripts/phase9-art.ts`, `public/art/tables/*.webp` — 185.3 KiB total, validated in `scripts/validate-content.ts`):**
