@@ -7,6 +7,7 @@ import type { QuestState } from "../game/types";
 import { crawlTheme } from "../components/crawlTheme";
 import type { ChronicleNews, questRecord } from "../game/engine";
 import { reducedMotion } from "../presentation/motion";
+import { buildRunPoster } from "../presentation/run-poster-data";
 import {
   lazy,
   Suspense,
@@ -44,6 +45,7 @@ export function Completion({
   mode,
   league = false,
   packId,
+  packTitles = [],
   celebrate,
   starting = false,
   onReplay,
@@ -71,6 +73,8 @@ export function Completion({
   league?: boolean;
   /** The quest's pack: a crawl's words and marks. */
   packId?: string;
+  /** Display titles of the packs played (for the shareable Run Poster). */
+  packTitles?: string[];
   celebrate: boolean;
   /** The next run's cards are on their way; Play again waits for them. */
   starting?: boolean;
@@ -112,6 +116,36 @@ export function Completion({
         ...unlocked.map((u) => u.name),
       ]
     : [];
+  const [sharing, setSharing] = useState(false);
+  const sharePoster = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const posterTitle: [string, string] = crawl
+        ? end.title
+        : record?.won
+          ? ["Hall of", "Fame."]
+          : ["To good", "company."];
+      const data = buildRunPoster({
+        count,
+        record,
+        quest,
+        ballad,
+        singleBlow,
+        dragon,
+        mode,
+        league,
+        packId,
+        packTitles,
+        title: posterTitle,
+        verdict: crawl ? end.verdict : undefined,
+      });
+      const mod = await import("../presentation/run-poster");
+      await mod.shareRunPoster(data);
+    } finally {
+      setSharing(false);
+    }
+  };
   const kind: EndingKind = crawl
     ? league
       ? wiped
@@ -188,20 +222,6 @@ export function Completion({
                 ))}
               </p>
             )}
-            {ballad.length > 0 && packId === "dungeon" && (
-              // The Quest 2.1: the verse as a picture for the group chat.
-              <button
-                type="button"
-                className="ballad-share"
-                onClick={() =>
-                  void import("../presentation/ballad-image").then((m) =>
-                    m.shareBallad(end.title, ballad, dragon?.id),
-                  )
-                }
-              >
-                Share the ballad
-              </button>
-            )}
             {newsLine.length > 0 && (
               <p className="chronicle-news">
                 New in the Chronicle: {newsLine.join(" · ")}
@@ -235,6 +255,14 @@ export function Completion({
         <p className="cards-played">
           {count} {count === 1 ? "card" : "cards"} played
         </p>
+        <button
+          type="button"
+          className="ballad-share poster-share"
+          disabled={celebrate || sharing}
+          onClick={() => void sharePoster()}
+        >
+          {sharing ? "Making poster…" : "Share poster"}
+        </button>
         <Button disabled={celebrate || starting} onClick={onReplay}>
           {starting ? "Dealing…" : "Play again"}
         </Button>

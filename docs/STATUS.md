@@ -2,6 +2,18 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Master Upgrade Phase 4 — Shareable End-of-Night Run Posters for All Modes
+
+- **Pure poster data builder (`src/presentation/run-poster-data.ts`):** builds structured poster payloads for all three modes (The Quest, Pokémon League, and Plain Party games) with evolution/rank paths, earned gym badge artwork URLs, team rosters, rival status, mixed pack names, and stat tiles.
+- **Lazy 1080×1440 painted canvas renderer (`src/presentation/run-poster.ts`, replacing `ballad-image.ts`):**
+  - **The Quest:** illuminated parchment with deterministic grain, dragon-colored medallion (lazy-importing `quest-art.generated` only on Quest posters), adventurer rank path, rival status, centered ballad verse, and Heart/Trophy/Card medallions.
+  - **Pokémon League:** midnight-slate & hammered-gold (or crimson on white-out) arena poster with blended `hall-of-fame.webp` backdrop on wins, starter evolution path, 8-slot velvet Gym Badge Case painting real `public/art/badges/*.webp` medals, caught team pills, and Badge/HP/Card stats.
+  - **Plain Party Game:** dark-walnut framed parchment plaque with `side-quest-emblem.webp`, "To good company." title, mixed pack pills, and Card/Deck stats.
+  - Shares via native iOS/OS Share Sheet (`navigator.share({ files })`) with automatic PNG download fallback.
+- **Completion screen (`src/screens/Completion.tsx`, `src/main.tsx`, `src/presentation/crawl.css`):** added a 48 px gold-trimmed **"Share poster"** button across every completion state.
+- **Tests:** added `tests/run-poster.test.ts` (unit coverage for all 3 modes) and `tests/browser/poster.spec.ts` (Chromium + WebKit E2E against real frozen completed saves verifying PNG generation > 20 KB).
+- **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (61/61 files), `BASE_PATH=/side-quest/ npm run build` (all budgets passed), `poster.spec.ts` Chromium + WebKit (6/6), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Master Upgrade Phase 3 — Physical Card & Deck Tactility + Table Readability
 
 - **Dynamic physical deck stack thinning (`src/screens/Play.tsx`, `src/style.css`):** `deckDepth(session)` computes remaining card stack thickness (`data-deck="full" | "mid" | "low" | "last"`) on `.card-stage`, progressively slimming `.deck-under` shadows and hiding the stack completely on the final card of a finite run.

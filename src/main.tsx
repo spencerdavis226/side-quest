@@ -439,6 +439,9 @@ function App() {
             }
             league={display.quest?.packId === "pokemon"}
             packId={display.quest?.packId}
+            packTitles={display.config.packIds
+              .map((id) => packs.find((p) => p.id === id)?.title)
+              .filter((t): t is string => !!t)}
             mode={
               packs.find((p) => p.id === display.quest?.packId)?.quest?.mode
             }
