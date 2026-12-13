@@ -2,6 +2,16 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Master Upgrade Phase 3 — Physical Card & Deck Tactility + Table Readability
+
+- **Dynamic physical deck stack thinning (`src/screens/Play.tsx`, `src/style.css`):** `deckDepth(session)` computes remaining card stack thickness (`data-deck="full" | "mid" | "low" | "last"`) on `.card-stage`, progressively slimming `.deck-under` shadows and hiding the stack completely on the final card of a finite run.
+- **3D tilt-to-inspect & horizontal flick-to-discard (`src/screens/Play.tsx`, `src/style.css`):**
+  - Pointer-tracked subtle 3D perspective tilt (`--tilt-x`, `--tilt-y` ±5.5°) on revealed cards.
+  - Horizontal flick gesture (`|dx| >= 88px` or brisk `>= 52px` in `< 240ms`, horizontal-dominance guard `|dx| > |dy| * 1.65`) discards plain/resolved face-up cards in the flick direction (`--discard-dir`) with tactile haptics while preserving vertical scroll for long rules, never discarding cards blocked by unrolled dice/plaques/timers, and suppressing stray click activation after cancelled or blocked drags.
+- **5-foot table readability (`src/style.css`, `src/presentation/card-front.css`):** widened iPad `.card-stage` cap `760px → 820px` and deepened card parchment ink (`#2f1d0d`) for crisp contrast from across a table.
+- **Tests:** added `tests/browser/tactility.spec.ts` (deck thinning to `"last"`, flick discard, unrolled-dice drag protection).
+- **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (60/60 files), `BASE_PATH=/side-quest/ npm run build` (5,380 KiB runtime; all budgets passed), `tactility.spec.ts` + `layout.spec.ts` Chromium + WebKit (32/32), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Master Upgrade Phase 2 — Cohesive Multi-Mode Painted Visual World
 
 Every major mode now has its own bespoke, geometry-locked painted physical kit generated from one shared Hearthstone-grade studio grammar (walnut, hammered bronze, iron, opal, warm upper-left candlelight, exact 2:3 safe regions verified with `scripts/verify-frame.ts`):

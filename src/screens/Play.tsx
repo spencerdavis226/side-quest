@@ -115,6 +115,19 @@ function NoDice({ roll, rolling, onReveal, onFinish }: DiceProps) {
  * (crawl.css, 120 ms delay + 520 ms) and a beat to read it. */
 const STAMP_MS = 1100;
 
+/** How thick the physical deck stack beneath the active card looks. */
+function deckDepth(session: SessionState): "full" | "mid" | "low" | "last" {
+  const remaining = session.quest?.party
+    ? session.quest.finale.length - session.quest.step
+    : session.config.limit !== null
+      ? session.config.limit - session.discarded
+      : Infinity;
+  if (remaining <= 1) return "last";
+  if (remaining <= 5) return "low";
+  if (remaining <= 18) return "mid";
+  return "full";
+}
+
 export function Play({
   session,
   motion,
@@ -167,8 +180,18 @@ export function Play({
   overlay?: boolean;
 }) {
   const card = currentCard(session),
+    stageRef = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLButtonElement>(null),
-    choiceRef = useRef<HTMLDivElement>(null);
+    choiceRef = useRef<HTMLDivElement>(null),
+    drag = useRef<{
+      id: number;
+      x: number;
+      y: number;
+      t: number;
+      moved: boolean;
+      swiping: boolean;
+    } | null>(null),
+    suppressClickUntil = useRef(0);
   // A felling Won on a plaque beat (2026-11-01): the stamp lands first,
   // then the win is settled (or its trinket asked for).
   const [stamping, setStamping] = useState<{
@@ -492,6 +515,45 @@ export function Play({
       el.removeEventListener("animationcancel", finish);
     };
   }, [transition, motion, onFinish]);
+  const awaitingReveal =
+    !!card.dice &&
+    !!session.roll &&
+    !session.roll.returned &&
+    motion !== "roll";
+  const plaqueBlocked =
+    !!choice ||
+    verdict ||
+    !!offers ||
+    !!spoils ||
+    press ||
+    rivalHold ||
+    catching ||
+    blocked;
+  const canSwipeDiscard =
+    session.phase === "revealed" &&
+    !motion &&
+    !plaqueBlocked &&
+    !awaitingReveal &&
+    !(card.dice && !session.roll?.returned);
+
+  const resetTilt = () => {
+    const stage = stageRef.current;
+    if (stage) {
+      stage.style.removeProperty("--tilt-x");
+      stage.style.removeProperty("--tilt-y");
+      stage.classList.remove("dragging");
+    }
+    const el = ref.current;
+    if (el) {
+      el.style.removeProperty("--drag-x");
+      el.style.removeProperty("--drag-rot");
+    }
+  };
+  useEffect(() => {
+    resetTilt();
+    drag.current = null;
+  }, [session.discarded, session.phase, motion]);
+
   return (
     <>
       <section className="table">
@@ -507,28 +569,126 @@ export function Play({
             : ""}
         </span>
         <div
+          ref={stageRef}
+          data-deck={deckDepth(session)}
           className={`card-stage ${motion ?? ""} ${returning ? "boss-return" : ""} ${choice || verdict || offers || spoils || press || rivalHold || catching || acting || likelyFace || extraList.length > 0 ? "choosing" : ""}`}
         >
           <div className="deck-under" aria-hidden="true" />
           <button
             ref={ref}
             className={`game-card ${session.phase === "revealed" ? "face" : "back"}`}
-            onClick={() => {
-              const awaitingReveal =
-                !!card.dice &&
-                !!session.roll &&
-                !session.roll.returned &&
-                motion !== "roll";
+            onPointerDown={(event) => {
+              if (motion || reducedMotion()) return;
+              if (event.button && event.button !== 0) return;
+              drag.current = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                t: performance.now(),
+                moved: false,
+                swiping: false,
+              };
+            }}
+            onPointerMove={(event) => {
+              if (motion || reducedMotion()) return;
+              const stage = stageRef.current;
+              const el = ref.current;
+              if (!stage || !el) return;
+              // Gentle 3D tilt-to-inspect on revealed cards (mouse hover or touch hold).
+              const active = drag.current;
               if (
-                choice ||
-                verdict ||
-                offers ||
-                spoils ||
-                press ||
-                rivalHold ||
-                catching ||
-                blocked
+                session.phase === "revealed" &&
+                (event.pointerType === "mouse" ||
+                  (active?.id === event.pointerId && !active.swiping))
               ) {
+                const r = el.getBoundingClientRect();
+                const nx = Math.max(
+                  -1,
+                  Math.min(1, ((event.clientX - r.left) / r.width - 0.5) * 2),
+                );
+                const ny = Math.max(
+                  -1,
+                  Math.min(1, ((event.clientY - r.top) / r.height - 0.5) * 2),
+                );
+                stage.style.setProperty(
+                  "--tilt-y",
+                  `${(nx * 5.5).toFixed(2)}deg`,
+                );
+                stage.style.setProperty(
+                  "--tilt-x",
+                  `${(-ny * 5.5).toFixed(2)}deg`,
+                );
+              }
+              if (!active || active.id !== event.pointerId) return;
+              const dx = event.clientX - active.x;
+              const dy = event.clientY - active.y;
+              if (!active.moved && Math.hypot(dx, dy) > 14) active.moved = true;
+              if (!canSwipeDiscard) return;
+              if (
+                !active.swiping &&
+                Math.abs(dx) > 24 &&
+                Math.abs(dx) > Math.abs(dy) * 1.65
+              ) {
+                active.swiping = true;
+                stage.classList.add("dragging");
+                try {
+                  el.setPointerCapture(event.pointerId);
+                } catch {
+                  /* synthetic pointer */
+                }
+              }
+              if (active.swiping) {
+                el.style.setProperty("--drag-x", `${dx.toFixed(1)}px`);
+                el.style.setProperty(
+                  "--drag-rot",
+                  `${Math.max(-12, Math.min(12, dx * 0.055)).toFixed(2)}deg`,
+                );
+              }
+            }}
+            onPointerUp={(event) => {
+              const active = drag.current;
+              if (!active || active.id !== event.pointerId) return;
+              const dx = event.clientX - active.x;
+              const dt = performance.now() - active.t;
+              const committed =
+                active.swiping &&
+                canSwipeDiscard &&
+                (Math.abs(dx) >= 88 || (Math.abs(dx) >= 52 && dt < 240));
+              drag.current = null;
+              if (committed) {
+                suppressClickUntil.current = performance.now() + 250;
+                stageRef.current?.style.setProperty(
+                  "--discard-dir",
+                  dx > 0 ? "1" : "-1",
+                );
+                resetTilt();
+                haptic();
+                onTap();
+              } else {
+                if (active.swiping || active.moved)
+                  suppressClickUntil.current = performance.now() + 250;
+                resetTilt();
+              }
+            }}
+            onPointerCancel={() => {
+              drag.current = null;
+              resetTilt();
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse" && !drag.current?.swiping)
+                resetTilt();
+            }}
+            onClick={(event) => {
+              if (
+                event.detail !== 0 &&
+                performance.now() < suppressClickUntil.current
+              ) {
+                suppressClickUntil.current = 0;
+                return;
+              }
+              suppressClickUntil.current = 0;
+              stageRef.current?.style.removeProperty("--discard-dir");
+              if (plaqueBlocked) {
                 // Point at the plaques instead of acting on a stray tap.
                 if (!reducedMotion())
                   choiceRef.current?.animate(

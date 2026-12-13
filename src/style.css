@@ -469,7 +469,7 @@ p {
     min(
       calc(100% - 8px),
       calc((var(--app-height) - var(--play-chrome)) * 2 / 3),
-      760px
+      820px
     )
   );
   min-height: 0;
@@ -508,6 +508,23 @@ p {
   transform: translateY(3px);
   filter: brightness(0.85);
 }
+/* Dynamic deck stack thickness: physically thins as the deck runs down,
+   leaving the final card (Last Call, Champion, Dragon) alone on the table. */
+.card-stage[data-deck="mid"]:before {
+  opacity: 0;
+}
+.card-stage[data-deck="low"]:before {
+  opacity: 0;
+}
+.card-stage[data-deck="low"]:after {
+  transform: translate(-1.5px, 3px) rotate(-0.5deg);
+}
+.card-stage[data-deck="last"]:before,
+.card-stage[data-deck="last"]:after,
+.card-stage[data-deck="last"] .deck-under {
+  opacity: 0;
+  transform: none;
+}
 .game-card {
   position: relative;
   width: 100%;
@@ -524,6 +541,11 @@ p {
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
+  transform: translateX(var(--drag-x, 0px)) rotate(var(--drag-rot, 0deg));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-stage.dragging .game-card {
+  transition: none;
 }
 .card-rotator {
   display: grid;
@@ -545,7 +567,12 @@ p {
     cubic-bezier(0.45, 0.05, 0.3, 1);
 }
 .face .card-rotator {
-  transform: rotateY(180deg);
+  transform: rotateX(var(--tilt-x, 0deg))
+    rotateY(calc(180deg + var(--tilt-y, 0deg)));
+}
+/* Crisp pointer tilt once the card has settled face up; flip keeps --motion-flip. */
+.card-stage:not(.flip):not(.deal):not(.discard) .face .card-rotator {
+  transition: transform 140ms ease-out;
 }
 .card-surface {
   grid-area: 1/1;
@@ -616,11 +643,13 @@ p {
     opacity: 1;
   }
   40% {
-    transform: translate(-12%, -7%) rotate(-6deg);
+    transform: translate(calc(var(--discard-dir, -1) * 12%), -7%)
+      rotate(calc(var(--discard-dir, -1) * 6deg));
     opacity: 1;
   }
   100% {
-    transform: translate(-72%, -8%) rotate(-16deg);
+    transform: translate(calc(var(--discard-dir, -1) * 72%), -8%)
+      rotate(calc(var(--discard-dir, -1) * 16deg));
     opacity: 0;
   }
 }
