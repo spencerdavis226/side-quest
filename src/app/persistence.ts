@@ -22,6 +22,10 @@ import {
 } from "../game/engine";
 import type { GameConfig, Loot, PartyState, SessionState } from "../game/types";
 import { LOOT, type RivalVerb } from "../game/types";
+import {
+  isNightThemeChoice,
+  type NightThemeChoice,
+} from "../presentation/night-themes";
 import { renameIds } from "./renamed-ids";
 export const SAVE_KEY = "side-quest.session.v1";
 export const SETTINGS_KEY = "side-quest.settings.v1";
@@ -66,10 +70,13 @@ export interface Preferences {
   /** The pack a quest mode switched on when it was chosen; leaving the mode
    * switches it off again. Absent when the pack was already selected. */
   added?: string;
+  /** Standard / Infinite visual table & card-back theme (`"auto"` rotates per game). */
+  theme?: NightThemeChoice;
 }
 export const defaults: Preferences = {
   config: { version: 1, packIds: ["core"], limit: 50 },
   choice: "standard",
+  theme: "auto",
 };
 /** Leave a quest mode's pack the way the player had it: a pack the mode
  * switched on goes off again, unless that would empty the selection. */
@@ -87,6 +94,7 @@ export function chooseLength(
   return {
     choice,
     config: { ...dropAdded(prefs), limit: MODE_LIMITS[choice] },
+    ...(prefs.theme ? { theme: prefs.theme } : {}),
   };
 }
 /** Choose pack `id`'s quest mode: it plays its own pack, plus whatever else
@@ -110,6 +118,7 @@ export function chooseQuest(
         .map((p) => p.id),
     },
     ...(added ? { added: id } : {}),
+    ...(prefs.theme ? { theme: prefs.theme } : {}),
   };
 }
 /** Packs folded into another since they shipped (2026-10-24: the House sheet
@@ -744,6 +753,7 @@ export function loadPreferences(
     if (p && validConfig(p.config)) {
       let choice: DeckChoice;
       const { quest, ...config } = p.config;
+      const savedTheme = isNightThemeChoice(p.theme) ? p.theme : "auto";
       if (
         p.choice === "quest" &&
         packs.some((pack) => pack.id === quest && pack.quest)
@@ -755,6 +765,7 @@ export function loadPreferences(
           ...(p.added === quest && packIds.includes(quest)
             ? { added: quest }
             : {}),
+          theme: savedTheme,
         };
       } else if (p.choice === "infinite" || p.choice === "endless") {
         choice = "infinite";
@@ -776,6 +787,7 @@ export function loadPreferences(
           limit: MODE_LIMITS[choice],
         },
         choice,
+        theme: savedTheme,
       };
     }
   } catch {

@@ -42,6 +42,7 @@ import { screenChange } from "./presentation/screenChange";
 import { haptic } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
+import { resolveNightTheme } from "./presentation/night-themes";
 import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
@@ -227,13 +228,25 @@ function App() {
     if (realms) for (const src of questSurfaces) void preloadUrl(src);
   }, [realms]);
   // Mode-specific painted tabletop surface: stone flagstones in The Quest,
-  // carved slate arena in Pokémon League, warm walnut wood elsewhere.
+  // carved slate arena in Pokémon League, or the active Night Theme elsewhere.
+  const nightTheme = resolveNightTheme(prefs.theme, display);
   const tableMode =
     display?.config.quest === REALMS_QUEST
       ? "quest"
       : display?.config.quest === LEAGUE_QUEST
         ? "league"
-        : null;
+        : nightTheme.id === "tavern"
+          ? null
+          : nightTheme.id;
+  useEffect(() => {
+    if (nightTheme.id !== "tavern") {
+      void preloadUrl(nightTheme.tableArt);
+      void preloadUrl(nightTheme.cardBack);
+    }
+  }, [nightTheme.id, nightTheme.tableArt, nightTheme.cardBack]);
+  useEffect(() => {
+    if (display?.config.heroic) void preloadUrl("art/card-back-quest-heroic.webp");
+  }, [display?.config.heroic]);
   useEffect(() => {
     const root = document.documentElement;
     if (tableMode) root.dataset.table = tableMode;
@@ -388,7 +401,10 @@ function App() {
           the lair shader stop redrawing behind the scrim (2026-11-16). */}
       <Atmosphere
         hidden={hidden || !!modal}
-        scene={crawlScene(display)}
+        scene={
+          crawlScene(display) ??
+          (display?.config.quest ? undefined : nightTheme.scene)
+        }
         lair={lair}
       />
       <Announcer />
@@ -398,9 +414,12 @@ function App() {
           // A Pokémon League game deals every card in the Ancient Mew / Relic pair.
           display?.config.quest === LEAGUE_QUEST ? "league-deck" : ""
         } ${
-          // The Quest deals every card in the matched Oak & Dragon pair.
+          // The Quest deals every card in the matched Oak & Dragon pair
+          // (and Obsidian-Ember on Heroic runs).
           display?.config.quest === REALMS_QUEST ? "quest-deck" : ""
-        } ${display?.quest?.party ? "crawl-deck" : ""} ${
+        } ${display?.config.heroic ? "heroic-deck" : ""} ${
+          display?.quest?.party ? "crawl-deck" : ""
+        } ${
           // The Quest 2.1: the dragon's lair, in its colours.
           lair ? `lair-fight lair-${lair.scene}` : ""
         }`}
@@ -567,6 +586,7 @@ function App() {
               onRival={(answer) => controller.rival(answer)}
               onRevealRoll={() => controller.revealRoll()}
               onFinish={finish}
+              nightDice={display.config.quest ? undefined : nightTheme.dice}
             />
             <StageBanner session={display} />
           </>

@@ -15,6 +15,11 @@ import { CrawlIcon } from "../components/Crawl";
 import { crawlTheme } from "../components/crawlTheme";
 import { Guide } from "../components/Guide";
 import type { CustomPack } from "../app/custom-packs";
+import {
+  getNightTheme,
+  NIGHT_THEMES,
+  type NightThemeChoice,
+} from "../presentation/night-themes";
 
 // House Rules pack builder & QR share (Phase 5): lazy chunk, opened from the
 // Card packs sheet so zero builder/QR code touches the initial load.
@@ -65,7 +70,11 @@ export function Setup({
 }) {
   const [packsOpen, setPacksOpen] = useState(false);
   const [houseOpen, setHouseOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [chronicleOpen, setChronicleOpen] = useState(false);
+  const themeChoice: NightThemeChoice = prefs.theme ?? "auto";
+  const activeThemeSpec =
+    themeChoice === "auto" ? null : getNightTheme(themeChoice);
   const earned = chronicle ? unlocks(chronicle) : new Set<string>();
   const [guideOpen, setGuideOpen] = useState(false);
   const [crestFailed, setCrestFailed] = useState(false);
@@ -198,6 +207,24 @@ export function Setup({
         <div className="setup-section setup-packs">
           <div className="section-label">
             <h2>Card packs</h2>
+            <button
+              type="button"
+              className="theme-link"
+              onClick={() => setThemeOpen(true)}
+            >
+              <span
+                className="theme-dot"
+                aria-hidden="true"
+                style={{
+                  background: activeThemeSpec
+                    ? `linear-gradient(135deg, ${activeThemeSpec.swatch[0]}, ${activeThemeSpec.swatch[1]})`
+                    : "conic-gradient(#1b4744, #6e1622, #3d184d, #17402c, #13224a, #1b4744)",
+                }}
+              />
+              <span>
+                {activeThemeSpec ? activeThemeSpec.label : "Auto deck"} ›
+              </span>
+            </button>
           </div>
           <Button
             variant="menu-row"
@@ -336,6 +363,46 @@ export function Setup({
             </Button>
           )}
           <Button onClick={() => setPacksOpen(false)}>Done</Button>
+        </Modal>
+      )}
+      {themeOpen && (
+        <Modal title="Table and deck" onClose={() => setThemeOpen(false)}>
+          <div className="theme-gallery" role="group" aria-label="Table and deck">
+            <button
+              type="button"
+              className="theme-card"
+              aria-pressed={themeChoice === "auto"}
+              onClick={() => onChange({ ...prefs, theme: "auto" })}
+            >
+              <span className="theme-thumb-auto" aria-hidden="true">
+                <span style={{ background: "#1b4744" }} />
+                <span style={{ background: "#6e1622" }} />
+                <span style={{ background: "#3d184d" }} />
+                <span style={{ background: "#13224a" }} />
+              </span>
+              <strong>Auto</strong>
+              <small>Fresh each game</small>
+            </button>
+            {NIGHT_THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className="theme-card"
+                aria-pressed={themeChoice === t.id}
+                onClick={() => onChange({ ...prefs, theme: t.id })}
+              >
+                <img
+                  className="theme-thumb"
+                  src={asset(t.cardBack)}
+                  alt=""
+                  width={66}
+                  height={99}
+                />
+                <strong>{t.label}</strong>
+              </button>
+            ))}
+          </div>
+          <Button onClick={() => setThemeOpen(false)}>Done</Button>
         </Modal>
       )}
       {houseOpen && onSaveCustomPacks && (

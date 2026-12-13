@@ -10,7 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import { haptic } from "../app/haptics";
-import type { SessionState, CardDefinition, Loot, Offer } from "../game/types";
+import type {
+  SessionState,
+  CardDefinition,
+  DicePalette,
+  Loot,
+  Offer,
+} from "../game/types";
 import { diceResultText } from "../presentation/dice/result-text";
 import { diceNotation, rollTarget } from "../game/dice";
 import {
@@ -152,6 +158,7 @@ export function Play({
   onFinish,
   renderFace,
   overlay = true,
+  nightDice,
 }: {
   session: SessionState;
   motion: Motion | null;
@@ -178,6 +185,8 @@ export function Play({
   onFinish: (id: number) => void;
   renderFace?: (card: CardDefinition) => ReactNode;
   overlay?: boolean;
+  /** Matched 3D dice palette for Standard / Infinite Night Themes (Phase 6). */
+  nightDice?: DicePalette;
 }) {
   const card = currentCard(session),
     stageRef = useRef<HTMLDivElement>(null),
@@ -1057,7 +1066,7 @@ export function Play({
               onTap={onTap}
               onReveal={onRevealRoll}
               onFinish={() => onFinish(transition)}
-              palette={form?.palette}
+              palette={form?.palette ?? nightDice}
             />
           </Suspense>
         )}

@@ -22,7 +22,10 @@ async function walk(dir: string): Promise<string[]> {
 // 4 MiB since 2026-10-15 (owner decision): Secrets & fuses passed 3 MiB.
 // 6 MiB since 2026-11-14 (The Quest 2.1; owner: "budget increase makes no
 // difference to me"): the coin's renderer and the Quest's art passed 4 MiB.
-const RUNTIME_LIMIT = 6 * 1024 * 1024;
+// 12 MiB since 2026-12-13 (Visual World 2.0; owner authorized for modern
+// iOS 26 devices on fast connections): multi-theme tables, card backs,
+// pack fronts, and biome tabletops precached cleanly offline.
+const RUNTIME_LIMIT = 12 * 1024 * 1024;
 const IMAGE_LIMIT = 500 * 1024;
 const LAZY_JS_LIMIT = 200 * 1024;
 

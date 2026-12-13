@@ -2,6 +2,22 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Visual World 2.0 Phase 6 — Dynamic Night Themes, Card Back Gallery, Matched 3D Dice & Heroic Quest Back
+
+- **Precache budget (`scripts/check-budget.ts`):** raised `RUNTIME_LIMIT` from `6 MiB` → `12 MiB` (owner authorized for modern iOS 26 / fast internet so all multi-theme artwork precaches offline with zero pop-in).
+- **9 new painted tabletop & card-back assets (`scripts/phase6-art.ts`, archived master `assets/source/phase6/table-speakeasy.jpg`, validated in `scripts/validate-content.ts`):**
+  - **Speakeasy (`speakeasy`):** `public/art/table-speakeasy.webp` (newly generated emerald casino baize with carved mahogany rail & warm amber edge light) + `public/art/card-back-speakeasy.webp` (crimson leather & hammered gold).
+  - **Midnight VIP (`vip`):** `public/art/table-vip.webp` (obsidian-plum velvet & champagne-gold rail) + `public/art/card-back-vip.webp` (royal plum leather & champagne gold).
+  - **Campfire Cabin (`cabin`):** `public/art/table-cabin.webp` (amber-lit cedar planks) + `public/art/card-back-cabin.webp` (evergreen pine leather & hammered copper).
+  - **Arcane Observatory / Starlight (`observatory`):** `public/art/table-observatory.webp` (midnight-indigo velvet with inlaid brass constellation arcs) + `public/art/card-back-observatory.webp` (sapphire leather & moonlit pewter-silver).
+  - **Heroic Quest (`heroic-deck`):** `public/art/card-back-quest-heroic.webp` (charred obsidian-iron & glowing crimson-gold coiled dragon crest automatically equipped on Heroic Quest runs).
+- **Night Themes engine & live Setup gallery (`src/presentation/night-themes.ts`, `src/app/persistence.ts`, `src/screens/Setup.tsx`, `src/screens/Play.tsx`, `src/main.tsx`, `src/style.css`, `src/presentation/theme.css`):**
+  - Default `"auto"` mode deterministically hashes each new Standard/Infinite session's dealt order so every new game rotates themes automatically while reloads preserve the exact same table, back, atmosphere, and matched 3D dice.
+  - Compact **"Auto deck ›"** trigger in Setup opens a visual 2-column **Table and deck** miniature card-back gallery that live-previews each tabletop and persists the choice in `SETTINGS_KEY` (zero save-schema change).
+  - Three.js dice (`<FullScreenDice>`) receive `nightTheme.dice` in plain modes (WCAG `>= 4.5:1` numeral contrast verified).
+- **Tests:** added `tests/night-themes.test.ts` and `tests/browser/night-themes.spec.ts`.
+- **Checked:** `npm run typecheck`, `npm run lint`, `vitest run tests/night-themes.test.ts`, `BASE_PATH=/side-quest/ npm run build` (**6,446 KiB runtime**; 189.7 KiB gzip initial; 0 warnings), `night-themes.spec.ts` + `layout.spec.ts` Chromium + WebKit (28/28), `test:release` Chromium + WebKit (28/28).
+
 ## Done 2026-12-13: Master Upgrade Phase 5 — In-App "House Rules" Custom Pack Builder & Zero-Backend QR/Link Share
 
 - **Custom pack store & engine integration (`src/app/custom-packs.ts`, `src/app/persistence.ts`, `src/presentation/packs.ts`, `src/main.tsx`, `public/art/packs/house.svg`):**

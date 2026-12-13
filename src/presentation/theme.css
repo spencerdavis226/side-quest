@@ -806,6 +806,126 @@ dialog.closing {
   --candle: #e8a44922;
   --ember-time: 18s;
 }
+/* Standard / Infinite Night Themes (Phase 6). */
+.atmosphere[data-scene="speakeasy"] {
+  --glow-a: #c88a2e38;
+  --glow-b: #8f222e2b;
+  --glow-top: #d9a44c20;
+  --candle: #e6b45836;
+  --ember: #ffe4a6;
+  --ember-glow: #d89b3c;
+  --ember-time: 15s;
+  --mote: #f7deb0;
+  --mote-glow: #e0b05055;
+}
+.atmosphere[data-scene="vip"] {
+  --glow-a: #9a44b838;
+  --glow-b: #e8c9872b;
+  --glow-top: #e8c98722;
+  --candle: #d9b66c36;
+  --ember: #fff2cf;
+  --ember-glow: #e8c987;
+  --ember-time: 13s;
+  --mote: #fff0c8;
+  --mote-glow: #e8c98766;
+}
+.atmosphere[data-scene="cabin"] {
+  --glow-a: #e06a2244;
+  --glow-b: #f2a23a30;
+  --glow-top: #e8963422;
+  --candle: #f0823042;
+  --ember: #ffcf7a;
+  --ember-glow: #f06e1e;
+  --ember-time: 10s;
+  --mote: #e8f59a;
+  --mote-glow: #c0e45066;
+}
+.atmosphere[data-scene="observatory"] {
+  --glow-a: #2e4ea844;
+  --glow-b: #8ca8e82c;
+  --glow-top: #a0b8f024;
+  --candle: #98b4f030;
+  --ember: #e6f0ff;
+  --ember-glow: #88b0ff;
+  --ember-time: 16s;
+  --mote: #eef5ff;
+  --mote-glow: #b8d4ff77;
+}
+/* Setup: Table & deck theme trigger and gallery modal (Phase 6). */
+.theme-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  min-height: 44px;
+  font: 600 1.2rem/1 var(--font-tavern);
+  color: #f0d29b;
+  cursor: pointer;
+}
+.theme-link:active {
+  opacity: 0.8;
+}
+.theme-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #f0d29b;
+  box-shadow: 0 1px 4px #0008;
+  flex: none;
+}
+.theme-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #254039, #152522);
+  border: 1.5px solid #8c6b41;
+  color: #f4dfb4;
+  font: 600 1.2rem/1.1 var(--font-tavern);
+  cursor: pointer;
+  box-shadow: 0 4px 10px #0006;
+}
+.theme-card[aria-pressed="true"] {
+  background: linear-gradient(155deg, #ad8248, #704e26);
+  border-color: #f5d896;
+  color: #fff5dd;
+  box-shadow:
+    inset 0 0 0 2px #24160c99,
+    0 5px 12px #0008;
+}
+.theme-card small {
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.88;
+}
+.theme-thumb {
+  width: 66px;
+  aspect-ratio: 2/3;
+  border-radius: 7px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px #0009;
+  border: 1px solid #d4aa6266;
+}
+.theme-thumb-auto {
+  width: 66px;
+  aspect-ratio: 2/3;
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  box-shadow: 0 4px 10px #0009;
+  border: 1.5px solid #d4aa62aa;
+}
 /* Bubbles, not dust, in the marsh and the drowned coast. */
 .atmosphere:is([data-scene="marsh"], [data-scene="coast"]) .dust i {
   width: 6px;

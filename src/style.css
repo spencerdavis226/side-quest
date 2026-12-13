@@ -43,14 +43,31 @@
   --z-particles: 56;
   --z-flier: 58;
   --z-blast: 60;
-  /* Mode-aware painted table surface (default: warm walnut wood). */
+  /* Mode-aware painted table surface and card back (default: Tavern). */
   --table-art: url("/art/table.webp");
+  --card-back-art: url("/art/card-back.webp");
 }
 html[data-table="quest"] {
   --table-art: url("/art/table-quest.webp");
 }
 html[data-table="league"] {
   --table-art: url("/art/table-league.webp");
+}
+html[data-table="speakeasy"] {
+  --table-art: url("/art/table-speakeasy.webp");
+  --card-back-art: url("/art/card-back-speakeasy.webp");
+}
+html[data-table="vip"] {
+  --table-art: url("/art/table-vip.webp");
+  --card-back-art: url("/art/card-back-vip.webp");
+}
+html[data-table="cabin"] {
+  --table-art: url("/art/table-cabin.webp");
+  --card-back-art: url("/art/card-back-cabin.webp");
+}
+html[data-table="observatory"] {
+  --table-art: url("/art/table-observatory.webp");
+  --card-back-art: url("/art/card-back-observatory.webp");
 }
 @media (min-width: 700px) {
   :root {
@@ -486,7 +503,7 @@ p {
   position: absolute;
   inset: 0;
   border-radius: var(--card-radius);
-  background: url("/art/card-back.webp") center/100% 100%;
+  background: var(--card-back-art, url("/art/card-back.webp")) center/100% 100%;
   box-shadow:
     0 3px 0 #6a4c2f,
     0 5px 0 #271a11,
@@ -589,7 +606,7 @@ p {
   min-width: 0;
 }
 .card-back {
-  background-image: url("/art/card-back.webp");
+  background-image: var(--card-back-art, url("/art/card-back.webp"));
   transform: rotateY(0deg);
 }
 .card-front {
@@ -802,10 +819,17 @@ dialog p {
 .league-deck .card-back {
   background-image: url("/art/card-back-league.webp");
 }
-/* The Quest: every card in the game wears the carved Oak & Dragon back. */
+/* The Quest: every card in the game wears the carved Oak & Dragon back,
+   upgrading to charred obsidian & crimson-gold on Heroic runs. */
 .quest-deck .card-stage:before,
 .quest-deck .card-stage:after,
 .quest-deck .deck-under,
 .quest-deck .card-back {
   background-image: url("/art/card-back-quest.webp");
+}
+.quest-deck.heroic-deck .card-stage:before,
+.quest-deck.heroic-deck .card-stage:after,
+.quest-deck.heroic-deck .deck-under,
+.quest-deck.heroic-deck .card-back {
+  background-image: url("/art/card-back-quest-heroic.webp");
 }
