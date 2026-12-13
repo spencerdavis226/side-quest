@@ -838,11 +838,24 @@
   }
 }
 
+/* The Quest: matched carved-oak & bronze dragon-quest front. */
+.quest-deck .study-face {
+  background-image:
+    url("./art/quest-front.webp"),
+    linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
+}
 /* Pokémon League: the matching Ancient Mew front, same title and body boxes. */
 .league-deck .study-face {
   background-image:
     url("./art/league-front.webp"),
     linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
+}
+/* Pokémon League Legendaries & Champions: hammered gold & iridescent opal
+   Relic frame so big encounters feel like pulling a secret-rare trophy card. */
+.league-deck .study-face.foil-gold {
+  background-image:
+    url("./art/league-relic-frame.webp"),
+    linear-gradient(to bottom, #201a38 28%, #f6e4bc 28%);
 }
 
 /* A lost battle: the ribbon's badge and banner lose their colour. */

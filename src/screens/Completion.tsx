@@ -151,7 +151,7 @@ export function Completion({
         </button>
       )}
       <section
-        className={`complete${record?.won ? ` hall-of-fame${league ? " painted-hall" : ""}` : ""}${crawl ? " crawl-end" : ""}${wiped ? " wiped" : ""}${celebrate ? " celebrate" : ""}`}
+        className={`complete${record?.won ? ` hall-of-fame${league ? " painted-hall" : packId === "dungeon" ? " painted-hall quest-hall" : ""}` : ""}${crawl ? " crawl-end" : ""}${wiped ? " wiped" : ""}${celebrate ? " celebrate" : ""}`}
         onAnimationEnd={(e) => {
           if (e.target === e.currentTarget) onFinish();
         }}

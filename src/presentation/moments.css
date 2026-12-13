@@ -1992,7 +1992,7 @@
   border-radius: 10px;
   background:
     linear-gradient(180deg, #ffffff1a, transparent 40%),
-    url("/art/card-back.webp") center / cover,
+    url("/art/card-back-quest.webp") center / cover,
     #2a1d12;
   box-shadow:
     0 0 0 2px #bd9457,

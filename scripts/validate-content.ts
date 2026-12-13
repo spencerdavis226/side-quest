@@ -40,6 +40,10 @@ for (const p of packs)
 
 for (const path of [
   ...Object.values(theme.assets),
+  "art/card-back-quest.webp",
+  "art/table-quest.webp",
+  "art/table-league.webp",
+  "art/quest-hall.webp",
   "fonts/grenze.woff2",
   "fonts/grenze-italic.woff2",
   "fonts/source-serif-4-bold.woff2",

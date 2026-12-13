@@ -2,6 +2,22 @@
 
 Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-13: Master Upgrade Phase 2 — Cohesive Multi-Mode Painted Visual World
+
+Every major mode now has its own bespoke, geometry-locked painted physical kit generated from one shared Hearthstone-grade studio grammar (walnut, hammered bronze, iron, opal, warm upper-left candlelight, exact 2:3 safe regions verified with `scripts/verify-frame.ts`):
+
+- **The Quest (Realms) physical kit:**
+  - `public/art/card-back-quest.webp` (184 KiB): carved walnut, hammered bronze oak-leaf scrollwork, and a sculpted coiled-dragon & broadsword medallion (also used on the tarot draw in `moments.css`).
+  - `src/presentation/art/quest-front.webp` (112 KiB): matched oak & crossed-sword card front on `.quest-deck`.
+  - `src/presentation/art/lair-{fire,frost,tide}.webp` (97 / 95 / 109 KiB — 306 KiB smaller than the old hue-shifted tavern frames): true custom painted Fire Dragon obsidian-iron & dragon-scale, Frost alpine ironwood & ice-crystal, and Sunken Coast shipwreck bronze & sea-serpent frames.
+  - `public/art/table-quest.webp` (35 KiB): weathered castle flagstones with dark center and warm edge torchlight (`html[data-table="quest"]`).
+  - `public/art/quest-hall.webp` (66 KiB): candlelit dragon-slayer trophy hall backdrop on `.painted-hall.quest-hall` (`Completion.tsx`).
+- **Pokémon League upgrades:**
+  - `src/presentation/art/league-relic-frame.webp` (112 KiB): hammered antique gold & iridescent opal Relic frame for Legendaries and Champions (`.league-deck .study-face.foil-gold`).
+  - `public/art/table-league.webp` (35 KiB): carved midnight-slate & recessed antique-bronze arena ring tabletop (`html[data-table="league"]`).
+- **Tooling & docs:** added `scripts/verify-frame.ts` (safe-zone overlay verification), `scripts/phase2-art.ts` (reproducible WebP export from `assets/source/phase2/`), `validate-content.ts` checks for the 4 new `public/art/` files, and documented the Multi-Mode Visual World in `docs/ART_DIRECTION.md`.
+- **Checked:** `npm run typecheck`, `npm run lint`, `BASE_PATH=/side-quest/ npm run build` (**5,377 KiB runtime** — still 158 KiB below pre-Phase-0 baseline; 0 warnings), `test:release` Chromium + WebKit (28/28), `layout` + `crawl` + `quest` Chromium (75/75), `test:sweep` Chromium (15/15 every-card fit across all 2,562 cards).
+
 ## Done 2026-12-13: Master Upgrade Phase 1 — Lazy-load moments CSS (−43% initial CSS)
 
 - Split `src/presentation/moments.css` (6,831 lines) into eager `src/presentation/moments-eager.css` (506 lines: particles canvas, flier clone, BallThrow, Most Likely To countdown, and RivalMedal shared with HUD/Chronicle) imported in `src/main.tsx`, and lazy `src/presentation/moments.css` (6,328 lines) imported by lazy `src/components/moments/views.tsx` and `src/components/moments/Ending.tsx` (warmed automatically by `warmMoments()` when a game starts).

@@ -46,6 +46,8 @@ import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
   leagueSurfaces,
+  questSurfaces,
+  REALMS_QUEST,
 } from "./presentation/frame-surfaces";
 import { Button, IconButton, Notice } from "./components/UI";
 import { TopBar } from "./components/TopBar";
@@ -190,14 +192,36 @@ function App() {
   useEffect(() => {
     if (!save(SETTINGS_KEY, prefs)) setNotice(true);
   }, [prefs]);
-  // The League's Ancient Mew pair is decoded only once the League is chosen
-  // or in play: it is about 7 MB of image memory no other game uses.
+  // Mode-specific painted sets (League Ancient Mew/Relic, Quest Dragon/Oak)
+  // are decoded once chosen or in play.
   const league =
     (prefs.choice === "quest" && prefs.config.quest === LEAGUE_QUEST) ||
     display?.config.quest === LEAGUE_QUEST;
+  const realms =
+    (prefs.choice === "quest" && prefs.config.quest === REALMS_QUEST) ||
+    display?.config.quest === REALMS_QUEST;
   useEffect(() => {
     if (league) for (const src of leagueSurfaces) void preloadUrl(src);
   }, [league]);
+  useEffect(() => {
+    if (realms) for (const src of questSurfaces) void preloadUrl(src);
+  }, [realms]);
+  // Mode-specific painted tabletop surface: stone flagstones in The Quest,
+  // carved slate arena in Pokémon League, warm walnut wood elsewhere.
+  const tableMode =
+    display?.config.quest === REALMS_QUEST
+      ? "quest"
+      : display?.config.quest === LEAGUE_QUEST
+        ? "league"
+        : null;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (tableMode) root.dataset.table = tableMode;
+    else delete root.dataset.table;
+    return () => {
+      delete root.dataset.table;
+    };
+  }, [tableMode]);
   useEffect(() => {
     // Shared surfaces only: hero illustrations are retired from card fronts.
     // Tankard is only used on plain-game endings / image fallbacks.
@@ -310,8 +334,11 @@ function App() {
       <PortraitGate />
       <main
         className={`${active ? "app playing" : "app"} ${hidden ? "suspended" : ""} ${
-          // A Pokémon League game deals every card in the Ancient Mew pair.
+          // A Pokémon League game deals every card in the Ancient Mew / Relic pair.
           display?.config.quest === LEAGUE_QUEST ? "league-deck" : ""
+        } ${
+          // The Quest deals every card in the matched Oak & Dragon pair.
+          display?.config.quest === REALMS_QUEST ? "quest-deck" : ""
         } ${display?.quest?.party ? "crawl-deck" : ""} ${
           // The Quest 2.1: the dragon's lair, in its colours.
           lair ? `lair-fight lair-${lair.scene}` : ""
@@ -572,11 +599,14 @@ if (import.meta.env.DEV && params.get("preview") === "1") {
   // render until what that screen needs is decoded; a resumed game opens on
   // the table, so it waits for the card surfaces as well.
   let resuming = false,
-    league = false;
+    league = false,
+    realms = false;
   try {
     const saved = localStorage.getItem(SAVE_KEY);
     resuming = saved !== null;
-    league = !!saved && JSON.parse(saved)?.config?.quest === LEAGUE_QUEST;
+    const savedQuest = saved ? JSON.parse(saved)?.config?.quest : undefined;
+    league = savedQuest === LEAGUE_QUEST;
+    realms = savedQuest === REALMS_QUEST;
   } catch {
     // Storage unavailable or unreadable: the app opens on setup.
   }
@@ -587,6 +617,7 @@ if (import.meta.env.DEV && params.get("preview") === "1") {
         ),
         ...coreFrameSurfaces,
         ...(league ? leagueSurfaces : []),
+        ...(realms ? questSurfaces : []),
       ]
     : [theme.assets.table, theme.assets.button, theme.assets.titleCrest];
   const fonts = ["700 1em Grenze", "italic 600 1em Grenze"].map((font) =>

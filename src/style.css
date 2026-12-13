@@ -43,6 +43,14 @@
   --z-particles: 56;
   --z-flier: 58;
   --z-blast: 60;
+  /* Mode-aware painted table surface (default: warm walnut wood). */
+  --table-art: url("/art/table.webp");
+}
+html[data-table="quest"] {
+  --table-art: url("/art/table-quest.webp");
+}
+html[data-table="league"] {
+  --table-art: url("/art/table-league.webp");
 }
 @media (min-width: 700px) {
   :root {
@@ -105,7 +113,7 @@ html.standalone .status-edge {
     var(--edge-fade),
     radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9) 0 0 / 100%
       var(--backdrop-height) no-repeat,
-    url("/art/table.webp") center
+    var(--table-art) center
       calc((var(--backdrop-height) - max(150vw, var(--backdrop-height))) / 2) /
       max(100vw, calc(var(--backdrop-height) * 2 / 3))
       max(150vw, var(--backdrop-height)) no-repeat;
@@ -143,7 +151,7 @@ body:before {
   z-index: -1;
   background:
     radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9),
-    url("/art/table.webp") center/cover no-repeat;
+    var(--table-art) center/cover no-repeat;
   background-color: #211811;
   pointer-events: none;
 }
@@ -163,7 +171,7 @@ html.standalone body:before {
   background:
     var(--edge-fade),
     radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9),
-    url("/art/table.webp") center/cover no-repeat;
+    var(--table-art) center/cover no-repeat;
   background-color: #211811;
 }
 button,
@@ -764,4 +772,11 @@ dialog p {
 .league-deck .deck-under,
 .league-deck .card-back {
   background-image: url("/art/card-back-league.webp");
+}
+/* The Quest: every card in the game wears the carved Oak & Dragon back. */
+.quest-deck .card-stage:before,
+.quest-deck .card-stage:after,
+.quest-deck .deck-under,
+.quest-deck .card-back {
+  background-image: url("/art/card-back-quest.webp");
 }
