@@ -67,7 +67,6 @@ import { Play } from "./screens/Play";
 import { Completion } from "./screens/Completion";
 import { GameDialogs, warmTray, type DialogName } from "./screens/GameDialogs";
 import { useWakeLock } from "./app/wakeLock";
-import { PortraitGate } from "./components/PortraitGate";
 import { PartyNewsBanner, StageBanner } from "./components/StageBanner";
 import { PartyPulse } from "./components/Crawl";
 import { MomentDirector } from "./components/moments/Director";
@@ -90,6 +89,7 @@ import "./presentation/crawl.css";
 import "./presentation/hud-league.css";
 import "./presentation/hud-quest.css";
 import "./presentation/moments-eager.css";
+import "./presentation/landscape.css";
 
 // The opening of a crawl, shown apart from the table (2026-11-15). Lazy: it
 // brings the Quest's art.
@@ -408,7 +408,6 @@ function App() {
         lair={lair}
       />
       <Announcer />
-      <PortraitGate />
       <main
         className={`${active ? "app playing" : "app"} ${hidden ? "suspended" : ""} ${
           // A Pokémon League game deals every card in the Ancient Mew / Relic pair.

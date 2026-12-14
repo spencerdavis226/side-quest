@@ -226,9 +226,13 @@ function spawnMote(w: number, h: number, spec: AmbientSpec, randomY: boolean): M
 /** Smoothly damp particle alpha inside the central card-reading zone so the
  * tabletop edges sparkle while cards remain razor-clean from 5 feet away. */
 function edgeWeight(x: number, y: number, w: number, h: number): number {
-  const dx = (x / w - 0.5) * 2;
+  const landscape = w > h * 1.2;
+  const cx = landscape ? 0.56 : 0.5;
+  const dx = (x / w - cx) * 2;
   const dy = (y / h - 0.5) * 2;
-  const r = Math.hypot(dx * 1.15, dy * 0.95);
+  const r = landscape
+    ? Math.hypot(dx * 0.96, dy * 1.12)
+    : Math.hypot(dx * 1.15, dy * 0.95);
   if (r <= 0.42) return 0.24;
   if (r >= 0.85) return 1;
   const t = (r - 0.42) / 0.43;

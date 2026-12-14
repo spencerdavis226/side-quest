@@ -1,0 +1,636 @@
+/* ==========================================================================
+   Side Quest — Landscape & AirPlay Tabletop Mode (Phases 12–13)
+   Activates across iPhone landscape (SE / 15 / 16 / Pro Max), Safari toolbar
+   landscape, AirPlay mirrored to Apple TV (16:9), iPad landscape, and wide
+   desktop displays. Portrait (< 6/5 aspect) stays 100% untouched.
+   ========================================================================== */
+
+@media (orientation: landscape) and (min-aspect-ratio: 6 / 5) {
+  /* --- 1. Widescreen 16:9 Tabletops & 3:2 Landscape Card Backs ------------ */
+  :root {
+    --table-art: url("/art/landscape/table.webp");
+    --card-back-art: url("/art/landscape/card-back.webp");
+    --stud-size: 50px;
+  }
+  html[data-table="quest"] {
+    --table-art: url("/art/landscape/table-quest.webp");
+  }
+  html[data-table="league"] {
+    --table-art: url("/art/landscape/table-league.webp");
+  }
+  html[data-table="speakeasy"] {
+    --table-art: url("/art/landscape/table-speakeasy.webp");
+    --card-back-art: url("/art/landscape/card-back-speakeasy.webp");
+  }
+  html[data-table="vip"] {
+    --table-art: url("/art/landscape/table-vip.webp");
+    --card-back-art: url("/art/landscape/card-back-vip.webp");
+  }
+  html[data-table="cabin"] {
+    --table-art: url("/art/landscape/table-cabin.webp");
+    --card-back-art: url("/art/landscape/card-back-cabin.webp");
+  }
+  html[data-table="observatory"] {
+    --table-art: url("/art/landscape/table-observatory.webp");
+    --card-back-art: url("/art/landscape/card-back-observatory.webp");
+  }
+  html.standalone .status-edge {
+    background:
+      var(--edge-fade),
+      radial-gradient(ellipse at 50% 45%, #110c0760, #100c0ac9) 0 0 / 100%
+        var(--backdrop-height) no-repeat,
+      var(--table-art) center
+        calc(
+          (var(--backdrop-height) - max(calc(100vw * 9 / 16), var(--backdrop-height))) /
+            2
+        ) /
+        max(100vw, calc(var(--backdrop-height) * 16 / 9))
+        max(calc(100vw * 9 / 16), var(--backdrop-height)) no-repeat;
+    background-color: #18110c;
+  }
+
+  .league-deck .card-stage:before,
+  .league-deck .card-stage:after,
+  .league-deck .deck-under,
+  .league-deck .card-back {
+    background-image: url("/art/landscape/card-back-league.webp");
+  }
+  .quest-deck .card-stage:before,
+  .quest-deck .card-stage:after,
+  .quest-deck .deck-under,
+  .quest-deck .card-back {
+    background-image: url("/art/landscape/card-back-quest.webp");
+  }
+  .quest-deck.heroic-deck .card-stage:before,
+  .quest-deck.heroic-deck .card-stage:after,
+  .quest-deck.heroic-deck .deck-under,
+  .quest-deck.heroic-deck .card-back {
+    background-image: url("/art/landscape/card-back-quest-heroic.webp");
+  }
+
+  /* --- 2. Bespoke 3:2 Landscape Card Fronts & Enamel Mask ----------------- */
+  .study-face {
+    background:
+      url("./art/landscape/ornate-teal-frame.webp") center / 100% 100% no-repeat,
+      linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
+  }
+  .study-face[data-front="dealer"] {
+    background-image:
+      url("./art/landscape/dealer-front.webp"),
+      linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+  }
+  .study-face[data-front="vip"] {
+    background-image:
+      url("./art/landscape/vip-front.webp"),
+      linear-gradient(to bottom, #30123d 28%, #f4dfb4 28%);
+  }
+  .study-face[data-front="secrets"] {
+    background-image:
+      url("./art/landscape/secrets-front.webp"),
+      linear-gradient(to bottom, #111c42 28%, #f4dfb4 28%);
+  }
+  .study-face[data-front="last-call"] {
+    background-image:
+      url("./art/landscape/last-call-front.webp"),
+      linear-gradient(to bottom, #4b1020 28%, #f4dfb4 28%);
+  }
+  .study-face[data-front="house"] {
+    background-image:
+      url("./art/landscape/house-front.webp"),
+      linear-gradient(to bottom, #143624 28%, #f4dfb4 28%);
+  }
+  .quest-deck .study-face {
+    background-image:
+      url("./art/landscape/quest-front.webp"),
+      linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
+  }
+  .league-deck .study-face {
+    background-image:
+      url("./art/landscape/league-front.webp"),
+      linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
+  }
+  .league-deck .study-face.foil-gold {
+    background-image:
+      url("./art/landscape/league-relic-frame.webp"),
+      linear-gradient(to bottom, #201a38 28%, #f6e4bc 28%);
+  }
+  .lair-fight.lair-fire .game-card .study-face {
+    background-image: url("./art/landscape/lair-fire.webp");
+  }
+  .lair-fight.lair-frost .game-card .study-face {
+    background-image: url("./art/landscape/lair-frost.webp");
+  }
+  .lair-fight.lair-tide .game-card .study-face {
+    background-image: url("./art/landscape/lair-tide.webp");
+  }
+  .card-enamel {
+    mask: url("./art/landscape/title-enamel.webp") 0 0 / 100% 100% no-repeat;
+  }
+  .enamel-ink {
+    background: url("./art/landscape/ornate-teal-frame.webp") 0 0 / 100% 100%
+      no-repeat;
+  }
+
+  /* --- 3. Two-Column Widescreen Play Stage -------------------------------- */
+  .app.playing {
+    width: min(100%, 1280px);
+    height: var(--app-height);
+    min-height: var(--app-height);
+    display: grid;
+    grid-template-columns: var(--land-rail, 124px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(12px, 2vw, 28px);
+    padding:
+      max(10px, var(--top-safe))
+      max(18px, env(safe-area-inset-right, 0px))
+      max(12px, var(--bottom-safe))
+      max(16px, env(safe-area-inset-left, 0px));
+    --land-pad-y: calc(
+      max(10px, var(--top-safe)) + max(12px, var(--bottom-safe)) + 16px
+    );
+    --land-rail: 124px;
+  }
+  .app.playing.crawl-deck {
+    --land-rail: 162px;
+  }
+  .app.playing > .notice {
+    position: fixed;
+    top: max(10px, var(--top-safe));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    margin: 0;
+    max-width: min(92vw, 480px);
+  }
+  .app.playing > .topbar {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+    align-self: stretch;
+  }
+  .app.playing > .table {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+    justify-content: center;
+    padding-top: 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .app.playing .table:before,
+  .app.playing .table:after {
+    display: none;
+  }
+
+  /* --- 4. Left Tabletop HUD Rails (Plain, Quest, League) ------------------ */
+  /* Plain Standard / Infinite rail: Menu top, Counter middle, Previous bottom */
+  .app.playing .topbar:not(.crawl-hud) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 3vh, 22px);
+    min-height: 0;
+    width: 100%;
+  }
+  .app.playing .topbar:not(.crawl-hud) .menu-button {
+    order: 1;
+  }
+  .app.playing .topbar:not(.crawl-hud) .hud-plaque {
+    order: 2;
+    width: 100%;
+    height: auto;
+    min-height: 68px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    gap: 4px;
+  }
+  .app.playing .topbar:not(.crawl-hud) .hud-stud,
+  .app.playing .topbar:not(.crawl-hud) .quest-meters {
+    order: 3;
+    justify-self: center;
+  }
+  .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
+    font-size: 22px;
+  }
+  .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
+    font-size: 14px;
+  }
+  .app.playing .topbar:not(.crawl-hud) .plaque-bar {
+    width: 84%;
+  }
+
+  /* Crawl HUD Rails (Quest & League): vertical console + 2-column status marks */
+  .app.playing .crawl-hud.topbar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    min-height: 0;
+    width: 100%;
+  }
+  .app.playing .qh-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 6px;
+    column-gap: 4px;
+    height: auto;
+    padding: 8px 7px;
+    border-radius: 16px;
+  }
+  .app.playing .qh-hp {
+    grid-column: 1;
+    grid-row: 1;
+    height: 44px;
+    padding: 0 4px;
+    gap: 5px;
+  }
+  .app.playing .qh-vial {
+    width: 28px;
+    height: 26px;
+  }
+  .app.playing .qh-hp-num b {
+    font-size: 21px;
+  }
+  .app.playing .qh-menu {
+    grid-column: 2;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
+    margin-right: 0;
+  }
+  .app.playing .qh-place {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: auto;
+    min-height: 40px;
+    padding: 4px 4px 2px;
+    gap: 5px;
+    border-top: 1px solid rgb(241 211 149 / 0.14);
+    border-radius: 0 0 10px 10px;
+  }
+  .app.playing .qh-place-name {
+    font-size: 16px;
+  }
+  .app.playing .qh-status {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 6px 2px;
+    padding: 2px 0;
+  }
+  .app.playing .qh .hud-stat {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .app.playing .qh .hud-stat:not(.hud-alert) + .hud-stat:not(.hud-alert)::before {
+    display: none;
+  }
+  .app.playing .qh-rule {
+    display: none;
+  }
+
+  /* League Glass Rail */
+  .app.playing .lh-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 6px;
+    column-gap: 4px;
+    height: auto;
+    padding: 8px 7px;
+    border-radius: 20px;
+  }
+  .app.playing .lh-bar::before {
+    inset: 0 18px auto;
+  }
+  .app.playing .lh-hp {
+    grid-column: 1;
+    grid-row: 1;
+    height: 44px;
+    padding: 0 8px 0 2px;
+    gap: 5px;
+  }
+  .app.playing .lh-gauge {
+    width: 36px;
+    height: 36px;
+  }
+  .app.playing .lh-gauge .lh-lead.type-mark {
+    --mark-size: 26px;
+  }
+  .app.playing .lh-hp-num b {
+    font-size: 19px;
+  }
+  .app.playing .lh-menu {
+    grid-column: 2;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
+  }
+  .app.playing .lh-place {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 5px 4px 2px;
+    gap: 5px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .app.playing .lh-place-name {
+    font-size: 11px;
+    letter-spacing: 0.11em;
+  }
+  .app.playing .lh-status {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 6px 2px;
+    padding: 2px 0;
+  }
+  .app.playing .lh .hud-stat {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .app.playing .lh-rule {
+    display: none;
+  }
+
+  /* --- 5. Hero 3:2 Card Stage & Calibrated Landscape Card Typography ------ */
+  .card-stage {
+    width: max(
+      300px,
+      min(
+        calc(100% - 8px),
+        calc((var(--app-height) - var(--land-pad-y)) * 3 / 2),
+        930px
+      )
+    );
+    aspect-ratio: 3 / 2;
+    transform: rotate(-0.35deg);
+    --card-radius: max(14px, 2.2cqw);
+    --choice-height: clamp(44px, 9.2cqw, 68px);
+  }
+  .previous-card {
+    width: min(100%, calc(var(--app-height) * 0.56 * 3 / 2), 460px);
+    aspect-ratio: 3 / 2;
+    --card-radius: max(12px, 2.2cqw);
+  }
+
+  /* Safe areas measured on our 960x640 landscape painted front art:
+     top title enamel recess x = 13.5%..86.5%, y = 8%..22.5%;
+     parchment field x = 6.5%..93.5%, y = 28.5%..91.5%. */
+  .study-title {
+    inset: 8.2% 13.5% auto;
+    height: 14.5%;
+  }
+  .study-title h2 {
+    font-size: clamp(19px, 5.2cqw, 44px);
+    line-height: 1.08;
+  }
+  .study-body {
+    inset: 29.8% 8.2% 10.5%;
+  }
+  .choosing .study-body {
+    bottom: calc(4.2% + var(--choice-height) + 4px);
+  }
+  .study-rules {
+    padding: max(8px, 1.5cqw) max(10px, 2cqw) max(6px, 1.1cqw);
+    gap: 8px;
+  }
+  .study-rules p {
+    font-size: calc(
+      clamp(1.2rem, 4.7cqw, 2.35rem) * var(--rules-fit, 1)
+    );
+    line-height: 1.24;
+  }
+  .enlarged .study-rules p {
+    font-size: clamp(1.5rem, 6.2cqw, 2.8rem);
+  }
+
+  /* Ribbons */
+  .card-ribbon {
+    margin: max(3px, 0.55cqw) calc(-1 * max(10px, 2cqw)) 0;
+    padding: calc(max(2px, 0.45cqw) + 0.245em) max(12px, 2.2cqw);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      calc(100% - max(8px, 1.4cqw)) 50%,
+      100% 100%,
+      0 100%,
+      max(8px, 1.4cqw) 50%
+    );
+    font-size: clamp(11px, 2.0cqw, 17px);
+  }
+  .ribbon-badge {
+    width: max(14px, 2.4cqw);
+    height: max(14px, 2.4cqw);
+  }
+  .ribbon-type {
+    --mark-size: max(16px, 2.8cqw);
+  }
+  .has-ribbon .study-rules {
+    padding-top: max(2px, 0.5cqw);
+  }
+
+  /* Dice results & Ball throws */
+  .dice-result {
+    gap: clamp(6px, 1.8cqw, 14px);
+  }
+  .dice-result-equation {
+    gap: clamp(5px, 1.6cqw, 10px);
+  }
+  .dice-result-faces {
+    gap: clamp(4px, 1.1cqw, 8px);
+  }
+  .dice-result-face,
+  .dice-result-total strong {
+    min-width: clamp(28px, 6.6cqw, 48px);
+    height: clamp(28px, 6.6cqw, 48px);
+    padding: 0 max(6px, 1cqw);
+    border-radius: max(8px, 1.2cqw);
+    font-size: clamp(16px, 4.1cqw, 28px);
+  }
+  .dice-result-total {
+    gap: clamp(4px, 1.1cqw, 8px);
+    font-size: clamp(16px, 3.8cqw, 26px);
+  }
+  .dice-result-total strong {
+    min-width: clamp(34px, 7.6cqw, 54px);
+  }
+  .dice-result-dropped .dice-result-face {
+    min-width: clamp(20px, 4.8cqw, 32px);
+    height: clamp(20px, 4.8cqw, 32px);
+    font-size: clamp(12px, 2.8cqw, 18px);
+  }
+  .study-rules p.dice-result-flinch {
+    font-size: clamp(12px, 2.3cqw, 16px);
+  }
+  .ball-result {
+    gap: clamp(3px, 1cqw, 10px);
+  }
+  .ball-face {
+    width: clamp(34px, 7.2cqw, 54px);
+    height: clamp(34px, 7.2cqw, 54px);
+    font-size: clamp(15px, 3.5cqw, 24px);
+  }
+  .ball-need {
+    font-size: clamp(12px, 2.4cqw, 17px);
+  }
+  .study-rules p.ball-verdict {
+    font-size: clamp(16px, 3.8cqw, 26px);
+  }
+  .ball-result .resolved-instruction {
+    font-size: calc(clamp(1.1rem, 3.8cqw, 1.85rem) * var(--rules-fit, 1));
+  }
+
+  /* Secrets & Strikes */
+  .card-secret {
+    gap: clamp(4px, 1.1cqw, 10px);
+  }
+  .card-secret-label {
+    font-size: clamp(11px, 2.4cqw, 16px);
+  }
+  .study-rules .card-secret p {
+    font-size: clamp(1.1rem, 4.2cqw, 2rem);
+  }
+  .study-rules .card-secret.word p {
+    font-size: clamp(1.75rem, 7.2cqw, 3.2rem);
+  }
+  .card-strike {
+    gap: clamp(6px, 1.8cqw, 14px);
+  }
+  .card-strike .strike-line {
+    padding-top: clamp(6px, 1.5cqw, 12px);
+  }
+
+  /* Footer, Pack Marks & Crawl Stakes Seals */
+  .card-footer {
+    min-height: max(22px, 3.8cqw);
+    padding: 0 0 2px;
+  }
+  .pack-logo-watermark {
+    width: max(20px, 3.2cqw);
+    height: max(20px, 3.2cqw);
+  }
+  .stake {
+    min-width: max(30px, 5cqw);
+    height: max(22px, 3.6cqw);
+    padding: 0 max(6px, 1.1cqw);
+    border-radius: max(11px, 1.8cqw);
+    font-size: max(12px, 2.1cqw);
+  }
+  .stake .crawl-icon {
+    width: max(14px, 2.3cqw);
+    height: max(14px, 2.3cqw);
+  }
+  .stake-joins .type-mark {
+    width: max(16px, 2.6cqw);
+    height: max(16px, 2.6cqw);
+  }
+  .stake-gem {
+    min-width: max(38px, 6.2cqw);
+    height: max(26px, 4.2cqw);
+    padding: 0 max(8px, 1.4cqw);
+  }
+  .stake-target small {
+    font-size: max(8px, 1.3cqw);
+  }
+  .stake-pips i {
+    width: max(6px, 1cqw);
+    height: max(6px, 1cqw);
+  }
+
+  /* Choice / Offer / Action Plaques across the foot of the 3:2 card */
+  .card-choice {
+    inset: auto 4% 4.2%;
+    gap: clamp(8px, 1.8cqw, 16px);
+  }
+  .card-choice-option {
+    border-radius: max(10px, 1.6cqw);
+    font-size: clamp(15px, 3.7cqw, 26px);
+  }
+  .card-choice-option small {
+    font-size: clamp(11px, 2.4cqw, 16px);
+  }
+  .card-choice:not(.card-actions):is(.plaques-3, .plaques-4) .card-choice-option,
+  .card-actions.plaques-3 .card-choice-option,
+  .card-skip {
+    font-size: clamp(14px, 3.2cqw, 22px);
+  }
+  .timer-live strong {
+    font-size: clamp(22px, 5.6cqw, 38px);
+  }
+  .card-actions.plaques-3 .timer-live strong {
+    font-size: clamp(18px, 4.6cqw, 30px);
+  }
+  .wax-seal {
+    left: clamp(8px, 2cqw, 14px);
+    width: clamp(24px, 4.8cqw, 34px);
+    margin-top: calc(clamp(24px, 4.8cqw, 34px) / -2);
+  }
+
+  /* --- 6. Expanded Landscape Tier (iPad Landscape & Apple TV / Desktop) --- */
+  @media (min-height: 541px) {
+    :root {
+      --stud-size: 62px;
+    }
+    .app.playing {
+      padding:
+        max(20px, var(--top-safe))
+        max(28px, env(safe-area-inset-right, 0px))
+        max(22px, var(--bottom-safe))
+        max(26px, env(safe-area-inset-left, 0px));
+      --land-pad-y: calc(
+        max(20px, var(--top-safe)) + max(22px, var(--bottom-safe)) + 28px
+      );
+      --land-rail: 164px;
+    }
+    .app.playing.crawl-deck {
+      --land-rail: 214px;
+    }
+    .app.playing .topbar:not(.crawl-hud) .hud-plaque {
+      padding: 14px 12px;
+      border-radius: 18px;
+      gap: 6px;
+    }
+    .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
+      font-size: 28px;
+    }
+    .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
+      font-size: 18px;
+    }
+    .app.playing .qh-bar,
+    .app.playing .lh-bar {
+      padding: 12px 10px;
+      row-gap: 10px;
+    }
+    .app.playing .qh-vial {
+      width: 36px;
+      height: 34px;
+    }
+    .app.playing .qh-hp-num b,
+    .app.playing .lh-hp-num b {
+      font-size: 26px;
+    }
+    .app.playing .qh-place-name {
+      font-size: 20px;
+    }
+    .app.playing .lh-place-name {
+      font-size: 13px;
+    }
+    .app.playing .qh-menu,
+    .app.playing .lh-menu {
+      width: 50px;
+      height: 50px;
+    }
+    .app.playing .qh .hud-stat,
+    .app.playing .lh .hud-stat {
+      height: 36px;
+      font-size: 17px;
+    }
+    .app.playing .qh .hud-stat .crawl-icon,
+    .app.playing .lh .hud-stat .crawl-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
