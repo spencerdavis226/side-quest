@@ -1452,7 +1452,8 @@
 }
 /* Setup: "How to play ›" sits on the "How long?" heading row, so the screen
    keeps its height. A 44px target, read as a quiet gold link. */
-.section-label:has(.guide-link) {
+.section-label:has(.guide-link),
+.section-label:has(.theme-link) {
   display: flex;
   align-items: center;
   justify-content: space-between;

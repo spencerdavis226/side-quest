@@ -253,3 +253,25 @@ textarea.house-input {
   color: #e4cfa3;
   font: 600 15px / 1.3 var(--font-tavern);
 }
+
+/* Landscape compact QR share layout (Phase 13) */
+@media (orientation: landscape) and (min-aspect-ratio: 6 / 5) and (max-height: 540px) {
+  .house-qr-wrap {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 6px 0;
+  }
+  .house-qr {
+    width: min(176px, 44vh);
+  }
+  .house-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .house-actions > button {
+    flex: 1 1 180px;
+  }
+}

@@ -624,3 +624,37 @@ dialog.tray.closing::backdrop {
   min-height: 54px;
   font-size: 18px;
 }
+
+/* --- Landscape & AirPlay Widescreen Tray (Phase 13) ---------------------- */
+@media (orientation: landscape) and (min-aspect-ratio: 6 / 5) {
+  dialog.tray {
+    --sheet-top: max(calc(var(--top-safe) + 6px), 10px);
+  }
+  .tray-sheet {
+    width: min(
+      calc(100% - max(24px, env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px))),
+      860px
+    );
+    border-radius: 20px 20px 0 0;
+  }
+  @media (max-height: 540px) {
+    .sheet-grab {
+      height: 22px;
+    }
+    .tray-head {
+      padding: 0 var(--t-gutter) 6px;
+    }
+    .tray-dock {
+      padding: 4px 10px max(6px, var(--bottom-safe));
+    }
+    .dock-tab {
+      min-height: 44px;
+      padding: 4px 2px;
+      gap: 2px;
+    }
+    .dock-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
