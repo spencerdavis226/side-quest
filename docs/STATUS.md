@@ -22,7 +22,11 @@ Shipped the complete **15-Theme Full UI Overhaul** across all 3 modes (portrait 
 - **Milestone 6 — Pack Curation (Hide Dealer's Choice & Overhaul Great Minds):**
   - Hid `dealer` (Dealer's Choice) from Setup's Pack Picker and default setup preferences (`src/screens/Setup.tsx`, `src/app/persistence.ts`) while keeping `src/content/dealer.ts` and loaders intact so every existing saved game and fixture loads cleanly.
   - Overhauled all 65 `herd` prompts in `src/content/minds.ts` (preserving `minds.herd-001`..`065` IDs) to replace divergent lone-answer questions with high-convergence pop-culture, food, movie, game, and everyday-classic prompts (*Best Star Wars movie*, *Best Pop-Tart flavor*, *Best Pixar movie*, *Best Mario Kart character*, etc.).
-- **Next task:** Ready for new user requests.
+- **Post-M6 Polish (`b69dd39`) — Unified Tavern UI Chrome, Auto-Radius Landscape Backs & First 4 From-Scratch Decks:**
+  - Unified Tavern's dialog, primary button, recovery box, and HUD stud styling in `src/presentation/theme.css` with the other 14 themes (menus no longer shrink or jump width on Tavern).
+  - Upgraded `scripts/landscape-art.ts` with `detectPortraitMedallion` to auto-detect each card back's exact inner bezel opening radius, eliminating Summer's partially-rotated wave artifact.
+  - Regenerated **Tavern**, **Speakeasy** (1920s Art Deco), **VIP** (black onyx & amethyst velvet), and **Cabin** (cedar logs & copper pinecones) 100% from scratch with matching fronts and landscape twins.
+- **Next task (Milestone 7 — once Nano Banana image-gen quota resets):** Regenerate all remaining template-derived "patchwork" card backs & matching fronts 100% from scratch (`Starlight`, `Spring`, `Summer`, `Autumn`, `Winter`, `Arcane Sanctum`, `Gilded Crusade`, plus optional fresh `Dragonhold` / `Ancient Temple`), verifying cohesive tabletops, unified menus/buttons/HUD/trays, matched 3D dice, and particles for every theme. See `theme_overhaul_plan.md` Milestone 7.
 
 ## Done 2026-12-24: Bespoke Painted Card Back & Matching Card Front Pairs (`scripts/deck-pairs-art.ts`)
 
