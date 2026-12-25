@@ -18,9 +18,11 @@
      wherever the page is not painted yet, so this value, the page background
      and the manifest stay identical to the wood's edge. */
   --chrome: #271c11;
-  /* Top safe-area inset; a custom property so tests can pose an inset. */
+  /* Safe-area insets as custom properties so tests can pose device insets. */
   --top-safe: env(safe-area-inset-top, 0px);
   --bottom-safe: env(safe-area-inset-bottom, 0px);
+  --left-safe: env(safe-area-inset-left, 0px);
+  --right-safe: env(safe-area-inset-right, 0px);
   /* Layout height and backdrop height. A browser tab uses the small/dynamic
      viewport; the installed app overrides both below. */
   --app-height: 100svh;
@@ -240,8 +242,8 @@ p {
 .app {
   width: min(100%, 560px);
   margin: auto;
-  padding: max(16px, var(--top-safe)) max(24px, env(safe-area-inset-right))
-    max(24px, var(--bottom-safe)) max(24px, env(safe-area-inset-left));
+  padding: max(16px, var(--top-safe)) max(24px, var(--right-safe))
+    max(24px, var(--bottom-safe)) max(24px, var(--left-safe));
   min-height: var(--app-height);
 }
 .topbar {

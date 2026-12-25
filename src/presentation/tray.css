@@ -632,7 +632,7 @@ dialog.tray.closing::backdrop {
   }
   .tray-sheet {
     width: min(
-      calc(100% - max(24px, env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px))),
+      calc(100% - max(24px, var(--left-safe) + var(--right-safe))),
       860px
     );
     border-radius: 20px 20px 0 0;

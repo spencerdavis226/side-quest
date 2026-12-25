@@ -688,9 +688,9 @@
   .prologue {
     padding:
       max(10px, var(--top-safe))
-      max(22px, env(safe-area-inset-right, 0px))
+      max(22px, var(--right-safe))
       max(12px, var(--bottom-safe))
-      max(22px, env(safe-area-inset-left, 0px));
+      max(22px, var(--left-safe));
   }
   .pro-head {
     min-height: 40px;

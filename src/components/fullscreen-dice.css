@@ -14,8 +14,7 @@
    Island (top in portrait, left/right in landscape) or the home indicator. */
 .roll-stage-band {
   position: fixed;
-  inset: var(--top-safe) env(safe-area-inset-right, 0px) var(--bottom-safe)
-    env(safe-area-inset-left, 0px);
+  inset: var(--top-safe) var(--right-safe) var(--bottom-safe) var(--left-safe);
   overflow: hidden;
 }
 .roll-stage {

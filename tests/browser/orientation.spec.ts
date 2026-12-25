@@ -306,3 +306,107 @@ test("landscape card fit sweep across extremes at iPhone and iPad landscape", as
     }
   }
 });
+
+test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolbar height", async ({
+  page,
+}) => {
+  async function poseSafe(
+    insets: { top: number; right: number; bottom: number; left: number },
+    standalone: boolean,
+  ) {
+    await page.evaluate((isStandalone) => {
+      document.documentElement.classList.toggle("standalone", isStandalone);
+    }, standalone);
+    await page.addStyleTag({
+      content: `:root { --top-safe: ${insets.top}px; --right-safe: ${insets.right}px; --bottom-safe: ${insets.bottom}px; --left-safe: ${insets.left}px; }`,
+    });
+    await expect
+      .poll(() =>
+        page
+          .locator(".app")
+          .evaluate((app) => parseFloat(getComputedStyle(app).paddingLeft)),
+      )
+      .toBeGreaterThanOrEqual(insets.left);
+  }
+
+  await page.setViewportSize({ width: 852, height: 393 });
+  await page.goto("./");
+  await expect(page.locator(".setup")).toBeVisible();
+  await poseSafe({ top: 0, right: 59, bottom: 21, left: 59 }, true);
+  await page.evaluate(() => document.fonts.ready);
+
+  const setupMetrics = await page.evaluate(() => {
+    const root = document.querySelector("#root")!;
+    const setup = document.querySelector(".setup")!.getBoundingClientRect();
+    const play = [...document.querySelectorAll("button")]
+      .find((b) => b.textContent?.trim() === "Play")!
+      .getBoundingClientRect();
+    const edge = document.querySelector(".status-edge")?.getBoundingClientRect();
+    return {
+      rootScroll: root.scrollHeight - root.clientHeight,
+      setupLeft: setup.left,
+      setupRight: setup.right,
+      playBottom: play.bottom,
+      edgeHeight: edge?.height ?? 0,
+    };
+  });
+  expect(setupMetrics.edgeHeight).toBe(0);
+  expect(setupMetrics.rootScroll).toBe(0);
+  expect(setupMetrics.setupLeft).toBeGreaterThanOrEqual(58);
+  expect(setupMetrics.setupRight).toBeLessThanOrEqual(852 - 58);
+  expect(setupMetrics.playBottom).toBeLessThanOrEqual(393 - 20);
+
+  // League crawl on iPhone 15 Pro standalone landscape: roomy 184px HUD rail + full 3:2 card clear of insets.
+  const leagueSave = readFileSync(
+    "tests/fixtures/saves/2026-10-18-league-gym-mid-fight.json",
+    "utf8",
+  );
+  await page.evaluate(
+    ([k, raw]) => localStorage.setItem(k, raw),
+    [saveKey, leagueSave],
+  );
+  await page.reload();
+  await expect(page.locator(".lh")).toBeVisible();
+  await poseSafe({ top: 0, right: 59, bottom: 21, left: 59 }, true);
+  const playMetrics = await page.evaluate(() => {
+    const hud = document.querySelector(".lh")!.getBoundingClientRect();
+    const card = document.querySelector(".game-card")!.getBoundingClientRect();
+    const rules = document.querySelector(".study-rules")!;
+    return {
+      hudLeft: hud.left,
+      hudWidth: hud.width,
+      hudRight: hud.right,
+      cardLeft: card.left,
+      cardRight: card.right,
+      cardWidth: card.width,
+      cardHeight: card.height,
+      cardBottom: card.bottom,
+      rulesOverflow: rules.scrollHeight - rules.clientHeight,
+    };
+  });
+  expect(playMetrics.hudLeft).toBeGreaterThanOrEqual(58);
+  expect(playMetrics.hudWidth).toBeGreaterThanOrEqual(180);
+  expect(playMetrics.hudRight).toBeLessThanOrEqual(playMetrics.cardLeft + 2);
+  expect(playMetrics.cardRight).toBeLessThanOrEqual(852 - 58);
+  expect(playMetrics.cardBottom).toBeLessThanOrEqual(393 - 20);
+  expect(playMetrics.cardWidth / playMetrics.cardHeight).toBeCloseTo(3 / 2, 1);
+  expect(playMetrics.rulesOverflow).toBeLessThanOrEqual(2);
+
+  // Short Safari toolbar viewport (852x320) still keeps HUD & 3:2 card cleanly inside without scroll.
+  await poseSafe({ top: 0, right: 59, bottom: 0, left: 59 }, false);
+  await resizeTo(page, { width: 852, height: 320 }, ".game-card");
+  const safariMetrics = await page.evaluate(() => {
+    const root = document.querySelector("#root")!;
+    const card = document.querySelector(".game-card")!.getBoundingClientRect();
+    return {
+      rootScroll: root.scrollHeight - root.clientHeight,
+      cardRight: card.right,
+      cardBottom: card.bottom,
+      cardRatio: card.width / card.height,
+    };
+  });
+  expect(safariMetrics.rootScroll).toBe(0);
+  expect(safariMetrics.cardRight).toBeLessThanOrEqual(852 - 58);
+  expect(safariMetrics.cardBottom).toBeLessThanOrEqual(320);
+  expect(safariMetrics.cardRatio).toBeCloseTo(3 / 2, 1);
+});

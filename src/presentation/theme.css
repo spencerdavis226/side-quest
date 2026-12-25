@@ -236,7 +236,7 @@ dialog p,
 .install-info.icon-button {
   position: absolute;
   top: calc(max(16px, var(--top-safe)) + min(20px, var(--top-safe)));
-  right: max(16px, env(safe-area-inset-right));
+  right: max(16px, var(--right-safe));
   z-index: 1;
   width: 44px;
   height: 44px;
