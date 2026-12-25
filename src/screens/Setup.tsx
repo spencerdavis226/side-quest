@@ -395,14 +395,18 @@ export function Setup({
       )}
       {chronicleOpen && chronicle && (
         <Modal title="Chronicle" onClose={() => setChronicleOpen(false)}>
-          <Suspense fallback={<p className="chronicle-loading">Opening…</p>}>
-            <ChronicleBook
-              chronicle={chronicle}
-              league={league}
-              onUnlockAll={onUnlockAll}
-            />
-          </Suspense>
-          <Button onClick={() => setChronicleOpen(false)}>Done</Button>
+          <div className="modal-scroll">
+            <Suspense fallback={<p className="chronicle-loading">Opening…</p>}>
+              <ChronicleBook
+                chronicle={chronicle}
+                league={league}
+                onUnlockAll={onUnlockAll}
+              />
+            </Suspense>
+          </div>
+          <div className="modal-foot">
+            <Button onClick={() => setChronicleOpen(false)}>Done</Button>
+          </div>
         </Modal>
       )}
       {guideOpen && (
@@ -428,6 +432,41 @@ export function Setup({
       {packsOpen && (
         <Modal title="Card packs" onClose={() => setPacksOpen(false)}>
           <div className="modal-scroll">
+            {!questPack && (
+              <div className="pack-presets" role="group" aria-label="Quick pack mixes">
+                {(
+                  [
+                    { label: "Core Only", ids: ["core"] },
+                    { label: "Party Mix", ids: ["core", "likely", "never", "minds"] },
+                    { label: "Chaos", ids: ["core", "secrets", "minds", "likely", "never"] },
+                    { label: "All In", ids: visiblePacks.map((p) => p.id) },
+                  ] as const
+                ).map((preset) => {
+                  const available = preset.ids.filter((id) =>
+                    visiblePacks.some((p) => p.id === id),
+                  );
+                  const active =
+                    available.length === selected.length &&
+                    available.every((id) => prefs.config.packIds.includes(id));
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className="pack-preset-chip"
+                      aria-pressed={active}
+                      onClick={() =>
+                        onChange({
+                          ...prefs,
+                          config: { ...prefs.config, packIds: available },
+                        })
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <div className="addon-list">
               {visiblePacks.map((pack) => (
                 <PackTile

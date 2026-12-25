@@ -57,6 +57,29 @@ export const TAVERN_COIN: CoinFaces = {
   metal: ["#f2b88a", "#6e3418"],
 };
 
+const THEME_COIN_METALS: Record<string, [string, string]> = {
+  tavern: ["#f2b88a", "#6e3418"],
+  speakeasy: ["#f4d078", "#7c5416"],
+  vip: ["#f7e2a0", "#8b6620"],
+  cabin: ["#eba676", "#6b2e14"],
+  observatory: ["#e4edf7", "#53657d"],
+  spring: ["#f7c5c0", "#8c4a46"],
+  summer: ["#ffe07a", "#9c6812"],
+  autumn: ["#f0a462", "#783610"],
+  winter: ["#dff4ff", "#496c87"],
+  "arcane-sanctum": ["#e8d0ff", "#5c3485"],
+  "gilded-crusade": ["#ffea94", "#9e6e10"],
+  "championship-gold": ["#ffe885", "#96680c"],
+  "shadow-syndicate": ["#d2d6e0", "#4a242c"],
+};
+
+function resolveThemeFaces(faces: CoinFaces): CoinFaces {
+  const table =
+    typeof document !== "undefined" ? document.documentElement.dataset.table : undefined;
+  const themed = table ? THEME_COIN_METALS[table] : undefined;
+  return themed ? { ...faces, metal: themed } : faces;
+}
+
 const RADIUS = 0.95;
 const THICK = 0.13;
 /** The throw at full speed; a tap plays it four times as fast. */
@@ -288,16 +311,17 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
     g.drawImage(c, 0, 0);
     return f;
   };
+  const resolved = resolveThemeFaces(faces);
   const face = (side: "heads" | "tails") => {
     const word = side === "heads" ? "HEADS" : "TAILS";
     const flip = side === "tails";
     const map = keep(
-      new CanvasTexture(flipped(colorMap(faces, faces[side], word), flip)),
+      new CanvasTexture(flipped(colorMap(resolved, resolved[side], word), flip)),
     );
     map.encoding = sRGBEncoding;
     map.anisotropy = anisotropy;
     const normal = keep(
-      new CanvasTexture(normalMap(flipped(heightMap(faces[side], word), flip))),
+      new CanvasTexture(normalMap(flipped(heightMap(resolved[side], word), flip))),
     );
     normal.encoding = LinearEncoding;
     normal.anisotropy = anisotropy;
@@ -316,7 +340,7 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
   edge.wrapS = RepeatWrapping;
   edge.repeat.set(3, 1);
   const metal = new MeshPhysicalMaterial({
-    color: mix(faces.metal[0], faces.metal[1], 0.35),
+    color: mix(resolved.metal[0], resolved.metal[1], 0.35),
     normalMap: edge,
     metalness: 1,
     roughness: 0.3,

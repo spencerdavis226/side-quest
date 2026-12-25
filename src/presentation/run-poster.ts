@@ -14,6 +14,134 @@ const fontOf = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
   fallback;
 
+interface PosterPalette {
+  wood: [string, string, string];
+  frame: string;
+  frameInner: string;
+  paper: [string, string, string];
+  paperStroke: string;
+  ink: string;
+  accent: string;
+  muted: string;
+  pillBg: string;
+  pillBorder: string;
+}
+
+const PARTY_POSTER_THEMES: Record<string, PosterPalette> = {
+  tavern: {
+    wood: ["#352317", "#20140d", "#120a06"],
+    frame: "#c9a86a",
+    frameInner: "rgba(201, 168, 106, 0.45)",
+    paper: ["#f7e9c6", "#e6cf9c", "#c19f63"],
+    paperStroke: "#8a6632",
+    ink: "#2f1d0d",
+    accent: "#7b2d1b",
+    muted: "#6c4b22",
+    pillBg: "rgba(92, 62, 24, 0.12)",
+    pillBorder: "rgba(122, 90, 44, 0.55)",
+  },
+  speakeasy: {
+    wood: ["#3d111b", "#22080f", "#110408"],
+    frame: "#dfba6f",
+    frameInner: "rgba(223, 186, 111, 0.45)",
+    paper: ["#fbf0da", "#ecd8b1", "#c9aa76"],
+    paperStroke: "#8e6c34",
+    ink: "#2d1216",
+    accent: "#7c182a",
+    muted: "#6d4827",
+    pillBg: "rgba(110, 26, 42, 0.1)",
+    pillBorder: "rgba(142, 108, 52, 0.55)",
+  },
+  vip: {
+    wood: ["#2e133d", "#190924", "#0c0412"],
+    frame: "#e2c179",
+    frameInner: "rgba(226, 193, 121, 0.45)",
+    paper: ["#f8eef7", "#e8d6ea", "#c4a7cb"],
+    paperStroke: "#7f5c8f",
+    ink: "#261233",
+    accent: "#6d2685",
+    muted: "#5f4270",
+    pillBg: "rgba(92, 36, 114, 0.1)",
+    pillBorder: "rgba(127, 92, 143, 0.55)",
+  },
+  cabin: {
+    wood: ["#243929", "#132217", "#0a130c"],
+    frame: "#d49a68",
+    frameInner: "rgba(212, 154, 104, 0.45)",
+    paper: ["#f6e7ce", "#e4ccaa", "#be9b72"],
+    paperStroke: "#825432",
+    ink: "#2b1b0f",
+    accent: "#8f3f1d",
+    muted: "#634329",
+    pillBg: "rgba(112, 62, 30, 0.12)",
+    pillBorder: "rgba(130, 84, 50, 0.55)",
+  },
+  observatory: {
+    wood: ["#152445", "#0c152b", "#060b18"],
+    frame: "#c8d6ea",
+    frameInner: "rgba(200, 214, 234, 0.45)",
+    paper: ["#f2f5fb", "#dce4f2", "#b2c1db"],
+    paperStroke: "#587096",
+    ink: "#142038",
+    accent: "#284a82",
+    muted: "#445b80",
+    pillBg: "rgba(40, 74, 130, 0.1)",
+    pillBorder: "rgba(88, 112, 150, 0.55)",
+  },
+  spring: {
+    wood: ["#233b2c", "#14251b", "#0b150f"],
+    frame: "#e8b4ae",
+    frameInner: "rgba(232, 180, 174, 0.45)",
+    paper: ["#fbf3ee", "#efe0d8", "#d1b5a8"],
+    paperStroke: "#9e6d68",
+    ink: "#29201c",
+    accent: "#9e3f52",
+    muted: "#6c4f49",
+    pillBg: "rgba(158, 63, 82, 0.1)",
+    pillBorder: "rgba(158, 109, 104, 0.55)",
+  },
+  summer: {
+    wood: ["#143f4a", "#0c272f", "#06161b"],
+    frame: "#f0c969",
+    frameInner: "rgba(240, 201, 105, 0.45)",
+    paper: ["#fcf3db", "#f0deb3", "#d4b577"],
+    paperStroke: "#947438",
+    ink: "#1c2a2e",
+    accent: "#16687a",
+    muted: "#5a5634",
+    pillBg: "rgba(22, 104, 122, 0.1)",
+    pillBorder: "rgba(148, 116, 56, 0.55)",
+  },
+  autumn: {
+    wood: ["#452112", "#29120a", "#160904"],
+    frame: "#e29d5e",
+    frameInner: "rgba(226, 157, 94, 0.45)",
+    paper: ["#faebd2", "#ebd0a6", "#c99b62"],
+    paperStroke: "#91582a",
+    ink: "#30170a",
+    accent: "#993415",
+    muted: "#6f4422",
+    pillBg: "rgba(153, 52, 21, 0.11)",
+    pillBorder: "rgba(145, 88, 42, 0.55)",
+  },
+  winter: {
+    wood: ["#142842", "#0b182a", "#060d18"],
+    frame: "#b7ddf5",
+    frameInner: "rgba(183, 221, 245, 0.45)",
+    paper: ["#f1f7fc", "#dbe9f5", "#b2cce0"],
+    paperStroke: "#547c9e",
+    ink: "#112236",
+    accent: "#1d5d8c",
+    muted: "#3e6280",
+    pillBg: "rgba(29, 93, 140, 0.1)",
+    pillBorder: "rgba(84, 124, 158, 0.55)",
+  },
+};
+
+function activeTableTheme(): string {
+  return document.documentElement.dataset.table || "tavern";
+}
+
 function wrap(g: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
@@ -238,8 +366,9 @@ async function drawQuestPoster(
 ) {
   const [bright, deep] = dragonColors(data.dragonId);
   const { questArt } = await import("./quest-art.generated");
+  const tableTheme = activeTableTheme();
 
-  // Warm parchment page with subtle edge aging.
+  // Theme-matched parchment page (Arcane moonstone, Gilded ivory, or Dragonhold warm parchment).
   const paper = g.createRadialGradient(
     W / 2,
     H * 0.38,
@@ -248,13 +377,25 @@ async function drawQuestPoster(
     H / 2,
     H * 0.82,
   );
-  paper.addColorStop(0, "#f7e9c6");
-  paper.addColorStop(0.68, "#e6cf9c");
-  paper.addColorStop(1, "#b48e52");
+  const questPaper: [string, string, string] =
+    tableTheme === "arcane-sanctum"
+      ? ["#f2ecfa", "#ded2f0", "#b19bcc"]
+      : tableTheme === "gilded-crusade"
+        ? ["#fbf6ea", "#eee2c8", "#c9b385"]
+        : ["#f7e9c6", "#e6cf9c", "#b48e52"];
+  const questFrame =
+    tableTheme === "arcane-sanctum"
+      ? ["#6a4796", "#9a74c7"]
+      : tableTheme === "gilded-crusade"
+        ? ["#a87e28", "#d6ad4d"]
+        : ["#7a5a2c", "#9c7840"];
+  paper.addColorStop(0, questPaper[0]);
+  paper.addColorStop(0.68, questPaper[1]);
+  paper.addColorStop(1, questPaper[2]);
   g.fillStyle = paper;
   g.fillRect(0, 0, W, H);
   drawGrain(g, "#5a3c19", 8000, 1337);
-  drawDoubleFrame(g, "#7a5a2c", "#9c7840");
+  drawDoubleFrame(g, questFrame[0], questFrame[1]);
 
   // Dragon medallion at the crown.
   const cx = W / 2;
@@ -357,9 +498,18 @@ async function drawLeaguePoster(
     ...data.badges.map((b) => (b.art ? loadImage(b.art) : Promise.resolve(null))),
   ]);
 
-  // Deep midnight-slate arena canvas with gold or crimson halo.
+  // Theme-matched League arena canvas (Championship royal cobalt, Shadow Syndicate gunmetal-crimson, or Ancient Temple slate).
+  const leagueTheme = activeTableTheme();
   const bg = g.createRadialGradient(cx, H * 0.24, 40, cx, H * 0.45, H * 0.85);
-  if (data.won) {
+  if (leagueTheme === "championship-gold") {
+    bg.addColorStop(0, data.won ? "#1c3f87" : "#3a1b26");
+    bg.addColorStop(0.5, data.won ? "#0f2454" : "#1c1324");
+    bg.addColorStop(1, "#071129");
+  } else if (leagueTheme === "shadow-syndicate") {
+    bg.addColorStop(0, data.won ? "#3d1822" : "#3a1219");
+    bg.addColorStop(0.5, "#1b1921");
+    bg.addColorStop(1, "#0b0a0e");
+  } else if (data.won) {
     bg.addColorStop(0, "#2b2538");
     bg.addColorStop(0.5, "#161b29");
     bg.addColorStop(1, "#0b0f17");
@@ -526,32 +676,33 @@ async function drawPartyPoster(
 ) {
   const cx = W / 2;
   const emblem = await loadImage(asset("art/side-quest-emblem.webp"));
+  const pal = PARTY_POSTER_THEMES[activeTableTheme()] ?? PARTY_POSTER_THEMES.tavern;
 
-  // Deep walnut tavern border with warm inset parchment plaque.
+  // Theme-matched tabletop border with inset parchment/vellum plaque.
   const wood = g.createRadialGradient(cx, H * 0.35, 80, cx, H / 2, H * 0.85);
-  wood.addColorStop(0, "#352317");
-  wood.addColorStop(0.65, "#20140d");
-  wood.addColorStop(1, "#120a06");
+  wood.addColorStop(0, pal.wood[0]);
+  wood.addColorStop(0.65, pal.wood[1]);
+  wood.addColorStop(1, pal.wood[2]);
   g.fillStyle = wood;
   g.fillRect(0, 0, W, H);
-  drawDoubleFrame(g, "#c9a86a", "rgba(201, 168, 106, 0.45)", 38);
+  drawDoubleFrame(g, pal.frame, pal.frameInner, 38);
 
-  // Inset parchment card.
+  // Inset thematic parchment/vellum card.
   const px = 86;
   const py = 86;
   const pw = W - 172;
   const ph = H - 172;
   drawRoundedRect(g, px, py, pw, ph, 24);
   const paper = g.createRadialGradient(cx, H * 0.4, 50, cx, H * 0.5, ph * 0.75);
-  paper.addColorStop(0, "#f7e9c6");
-  paper.addColorStop(0.7, "#e6cf9c");
-  paper.addColorStop(1, "#c19f63");
+  paper.addColorStop(0, pal.paper[0]);
+  paper.addColorStop(0.7, pal.paper[1]);
+  paper.addColorStop(1, pal.paper[2]);
   g.fillStyle = paper;
   g.fill();
-  g.strokeStyle = "#8a6632";
+  g.strokeStyle = pal.paperStroke;
   g.lineWidth = 4;
   g.stroke();
-  drawGrain(g, "#5a3c19", 6500, 9001);
+  drawGrain(g, pal.muted, 6500, 9001);
 
   // Side Quest emblem at crown.
   if (emblem) {
@@ -560,20 +711,20 @@ async function drawPartyPoster(
   }
 
   g.textAlign = "center";
-  g.fillStyle = "#7a5328";
+  g.fillStyle = pal.muted;
   g.font = `700 30px ${bodyFont}`;
   g.fillText(data.kicker, cx, 434);
 
-  g.fillStyle = "#2f1d0d";
+  g.fillStyle = pal.ink;
   g.font = `800 104px ${titleFont}`;
   g.fillText(data.title[0], cx, 548, pw - 100);
 
-  g.fillStyle = "#7b2d1b";
+  g.fillStyle = pal.accent;
   g.font = `italic 700 96px ${titleFont}`;
   g.fillText(data.title[1], cx, 648, pw - 100);
 
   // Decorative rule.
-  g.strokeStyle = "rgba(122, 90, 44, 0.45)";
+  g.strokeStyle = pal.pillBorder;
   g.lineWidth = 2;
   g.beginPath();
   g.moveTo(cx - 190, 704);
@@ -582,7 +733,7 @@ async function drawPartyPoster(
 
   // Packs mixed tonight.
   if (data.packs.length > 0) {
-    g.fillStyle = "#6c4b22";
+    g.fillStyle = pal.muted;
     g.font = `700 26px ${bodyFont}`;
     g.fillText(
       data.packs.length === 1 ? "DECK PLAYED" : "DECKS MIXED TONIGHT",
@@ -590,22 +741,22 @@ async function drawPartyPoster(
       768,
     );
     drawPills(g, data.packs, 796, {
-      bg: "rgba(92, 62, 24, 0.12)",
-      border: "rgba(122, 90, 44, 0.55)",
-      text: "#2f1d0d",
+      bg: pal.pillBg,
+      border: pal.pillBorder,
+      text: pal.ink,
       bodyFont,
     });
   }
 
   drawStatsRow(g, data.stats, 1110, {
-    bg: "rgba(92, 62, 24, 0.14)",
-    border: "rgba(122, 90, 44, 0.55)",
-    value: "#2f1d0d",
-    label: "#6c4b22",
+    bg: pal.pillBg,
+    border: pal.pillBorder,
+    value: pal.ink,
+    label: pal.muted,
     titleFont,
     bodyFont,
   });
-  drawFooter(g, data.date, "#6c4b22", bodyFont);
+  drawFooter(g, data.date, pal.muted, bodyFont);
 }
 
 /** Render a shareable PNG poster for any finished Side Quest game. */

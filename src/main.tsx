@@ -71,7 +71,6 @@ import { crawlScene, lairScene } from "./components/crawlTheme";
 import { dragonStyle } from "./presentation/dragon-colors";
 import { Setup } from "./screens/Setup";
 import { Play } from "./screens/Play";
-import { Completion } from "./screens/Completion";
 import { GameDialogs, warmTray, type DialogName } from "./screens/GameDialogs";
 import { useWakeLock } from "./app/wakeLock";
 import { PartyNewsBanner, StageBanner } from "./components/StageBanner";
@@ -102,6 +101,9 @@ import "./presentation/landscape.css";
 // The opening of a crawl, shown apart from the table (2026-11-15). Lazy: it
 // brings the Quest's art.
 const Prologue = lazy(() => import("./screens/Prologue"));
+const Completion = lazy(() =>
+  import("./screens/Completion").then((m) => ({ default: m.Completion })),
+);
 // Shared House Rules pack import preview (Phase 5): lazy so QR/builder code
 // stays out of the initial load.
 const ImportPackModal = lazy(() =>
@@ -520,40 +522,42 @@ function App() {
             onSaveCustomPacks={updateCustomPacks}
           />
         ) : display.phase === "complete" ? (
-          <Completion
-            count={display.discarded}
-            record={questRecord(display)}
-            quest={display.quest}
-            ballad={ballad(display)}
-            singleBlow={singleBlow(display)}
-            dragon={
-              findCard(display, display.previousId ?? "")?.lairFight
-                ? findCard(display, display.previousId ?? "")
-                : undefined
-            }
-            news={
-              news && {
-                ...news,
-                firsts: news.firsts.map(
-                  (id) => findCard(display, id)?.title ?? "A dragon",
-                ),
+          <Suspense fallback={null}>
+            <Completion
+              count={display.discarded}
+              record={questRecord(display)}
+              quest={display.quest}
+              ballad={ballad(display)}
+              singleBlow={singleBlow(display)}
+              dragon={
+                findCard(display, display.previousId ?? "")?.lairFight
+                  ? findCard(display, display.previousId ?? "")
+                  : undefined
               }
-            }
-            league={display.quest?.packId === "pokemon"}
-            packId={display.quest?.packId}
-            packTitles={display.config.packIds
-              .map((id) => allPacks.find((p) => p.id === id)?.title)
-              .filter((t): t is string => !!t)}
-            mode={
-              packs.find((p) => p.id === display.quest?.packId)?.quest?.mode
-            }
-            celebrate={motion === "complete"}
-            starting={starting}
-            onReplay={() => replay(display)}
-            onSetup={toSetup}
-            onFinish={() => finish(transition)}
-            onUndo={undoable ? () => controller.undo() : undefined}
-          />
+              news={
+                news && {
+                  ...news,
+                  firsts: news.firsts.map(
+                    (id) => findCard(display, id)?.title ?? "A dragon",
+                  ),
+                }
+              }
+              league={display.quest?.packId === "pokemon"}
+              packId={display.quest?.packId}
+              packTitles={display.config.packIds
+                .map((id) => allPacks.find((p) => p.id === id)?.title)
+                .filter((t): t is string => !!t)}
+              mode={
+                packs.find((p) => p.id === display.quest?.packId)?.quest?.mode
+              }
+              celebrate={motion === "complete"}
+              starting={starting}
+              onReplay={() => replay(display)}
+              onSetup={toSetup}
+              onFinish={() => finish(transition)}
+              onUndo={undoable ? () => controller.undo() : undefined}
+            />
+          </Suspense>
         ) : inPrologue || rivalScene ? (
           <Suspense fallback={null}>
             <Prologue

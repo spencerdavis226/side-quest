@@ -467,6 +467,43 @@ dialog.closing {
 .settle .game-card {
   animation: card-settle var(--motion-settle, 160ms) ease-out;
 }
+/* Satin specular light sweep across every card face as it flips up. */
+.card-stage.flip .card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgb(255 248 232 / 0.22) 48%,
+    rgb(255 255 255 / 0.08) 54%,
+    transparent 74%
+  );
+  background-size: 240% 100%;
+  mix-blend-mode: screen;
+  animation: flip-sheen 640ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes flip-sheen {
+  0% {
+    background-position: 140% 0;
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.95;
+  }
+  100% {
+    background-position: -40% 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-stage.flip .card-front::after {
+    display: none;
+  }
+}
 .complete.celebrate {
   animation: celebration var(--motion-complete, 600ms) ease-out;
 }
@@ -2177,6 +2214,40 @@ dialog:not(.tray):has(.modal-scroll) .dialog-head {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 2px;
+}
+.pack-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.pack-preset-chip {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--ui-chrome-border, #8f7046);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-chrome-2, #172823) 75%, transparent);
+  color: var(--ui-ink-muted, #d9c298);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.pack-preset-chip[aria-pressed="true"] {
+  border-color: var(--ui-chrome-border-hi, #e6c078);
+  background: linear-gradient(
+    145deg,
+    var(--ui-chrome-pressed-1, #2d5046),
+    var(--ui-chrome-pressed-2, #19332e)
+  );
+  color: var(--ui-chrome-pressed-ink, #fff4d9);
+  box-shadow: inset 0 0 0 1px var(--ui-accent-glow, #d8ae5b55);
 }
 .modal-foot {
   flex-shrink: 0;
