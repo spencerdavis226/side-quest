@@ -17,6 +17,16 @@ Every mode, pack tier, prologue beat, and biome now has its own cohesive, geomet
 
 Source masters live in `assets/source/phase2/` and `assets/source/phase6/`, exported reproducibly via `scripts/phase{2,6,7,8,9}-art.ts`. Every new frame candidate is checked with `npx tsx scripts/verify-frame.ts <input> <preview.png>` before integration.
 
+## Landscape & AirPlay Tabletop Mode (Phases 11–15, 2026-12-13)
+
+Activates across `@media (orientation: landscape) and (min-aspect-ratio: 6 / 5)` (iPhone SE/15/16/Pro Max landscape, Safari-toolbar landscape, AirPlay mirrored to Apple TV 16:9, iPad landscape, and desktop) via `src/presentation/landscape.css` (and lazy landscape sections in `prologue.css`, `tray.css`, and `house-packs.css`), with two height density tiers (compact `max-height: 540px` for phones; expanded `min-height: 541px` for iPads and TVs):
+
+- **28 bespoke landscape painted assets (`scripts/landscape-art.ts`):**
+  - **12 geometry-locked 3:2 card fronts** (`src/presentation/art/landscape/*.webp`, `960×640`) + matching **`title-enamel.webp`** (`480×320`) mask: safe regions `.study-title` (`inset: 8.2% 13.5% auto; height: 14.5%`) and `.study-body` (`inset: 29.8% 8.2% 10.5%`), with `.previous-card` sharing exact 3:2 geometry.
+  - **8 aspect-true 3:2 card backs** (`public/art/landscape/card-back*.webp`, `960×640`): 90°-rotated 4-way symmetric carved borders & scrollwork with 0° upright circular inner medallions (tankard, coiled dragon & sword, Ancient Mew) aligned inside the single hammered-gold bezel ring.
+  - **7 widescreen 16:9 tabletops** (`public/art/landscape/table*.webp`, `1024×576`) framing all four edges of widescreen displays with a quiet dark center.
+- **Widescreen layout architecture:** Left-hand tabletop HUD rail (Plain studs + counter, Quest leather console, League glass console) beside a massive 3:2 card stage (~4× larger card area on iPhone landscape / AirPlay than a shrunk 2:3 card); 2-column Setup Studio; 2-column cinematic Prologue & Rival Interlude; 2-column Pack Picker & 3-column Theme Gallery; safe-area-padded widescreen 3D dice & coin throws (`orientation: "any"` in the PWA manifest, `PortraitGate` removed).
+
 ## Creative direction and quality bar
 
 An original, mischievous fantasy tavern collectible-card game. Weathered walnut, sculpted worn bronze, deep teal leather, warm parchment and painted expressive characters. Hearthstone is a craftsmanship/rendering reference, not a source of characters, symbols, compositions or copied UI. Humor can be broad and goofy in the spirit of tabletop fantasy parody; retain one immediately readable gag or action.
@@ -41,7 +51,7 @@ The title safe zone is x17–83% and y11–24.5% of the 2:3 card. Start at `clam
 
 Setup offers Standard (50 cards) and Infinite. A Card packs dialog toggles the four opt-in packs (Core, House, VIP, Pokémon); a game needs at least one. Selections persist for the next game, while an active game's card order and text remain its saved snapshot. The setup selector, dialogs, completion, pause, install, recovery, and update surfaces share the same quiet walnut, bronze, and teal control language, clear focus treatment, and reachable targets.
 
-Mobile play is portrait-only by user decision. If a phone or tablet presents a landscape viewport, a painted rotate prompt blocks interaction while the game and any open menu stay mounted. It disappears on return to portrait. Desktop remains usable in landscape. This is an intentional accessibility tradeoff against WCAG 1.3.4; do not claim orientation accessibility compliance.
+Landscape play is natively supported across iPhone, iPad, AirPlay (Apple TV 16:9), and desktop via bespoke 3:2 card assets and widescreen tabletop layouts (`src/presentation/landscape.css`, PWA manifest `orientation: "any"`). Rotating between portrait (2:3) and landscape (3:2) preserves the active card, saved game, predetermined dice roll, and open menus seamlessly.
 
 The single full-screen dice renderer uses deep teal enamel, warm ivory markings, worn bronze edges, restrained lighting, and contact shadows. After a verified physical roll, dice ease into clear space above the card so the resolved instruction remains readable. Reduced Motion places them immediately. The engine supplies results; visual treatment cannot change those outcomes.
 

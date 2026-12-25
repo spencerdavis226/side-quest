@@ -1,39 +1,92 @@
-import { test, expect, seed as seedSession, rng } from "./support";
-import { createSession } from "../../src/game/engine";
+import { readFileSync } from "node:fs";
+import { test, expect, seed as seedSession, rng, resizeTo } from "./support";
+import { createSession, advance } from "../../src/game/engine";
 import { cards, packs } from "../../src/content/catalog";
 
 const saveKey = "side-quest.session.v1";
+const core = packs.find((p) => p.id === "core")!;
+const corePlain = cards.filter(
+  (c) => !c.dice && core.cardIds.includes(c.id),
+);
 
-test("@release mobile landscape blocks play without changing the saved game", async ({
+test("@release iPhone landscape plays natively with 3:2 cards and survives portrait rotation", async ({
   page,
 }) => {
-  await page.goto("./");
   await page.setViewportSize({ width: 844, height: 390 });
-  const gate = page.getByRole("alertdialog", { name: "Rotate to portrait" });
-  await expect(gate).toBeVisible();
-  await expect(gate).toContainText("Your place will be here");
-  await page.keyboard.press("Escape");
-  await expect(gate).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(gate).toHaveCount(0);
+  await page.goto("./");
+  // Never blocked by a rotate prompt on phones in landscape.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.locator(".setup")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  // Setup Studio fits 844x390 cleanly without scrolling.
+  const setupFit = await page.evaluate(() => {
+    const root = document.querySelector("#root")!;
+    const play = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Play",
+    )!;
+    const box = play.getBoundingClientRect();
+    return {
+      rootScroll: root.scrollHeight - root.clientHeight,
+      playBottom: box.bottom,
+    };
+  });
+  expect(setupFit.rootScroll).toBe(0);
+  expect(setupFit.playBottom).toBeLessThanOrEqual(390);
+
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.locator(".progress")).toBeVisible();
   await expect(page.locator(".card-stage")).not.toHaveClass(/deal/);
+
+  // Card wears landscape 3:2 proportions & bespoke landscape card back art.
+  const backMetrics = await page.evaluate(() => {
+    const card = document.querySelector(".game-card")!;
+    const back = document.querySelector(".card-back")!;
+    const box = card.getBoundingClientRect();
+    return {
+      ratio: card.clientWidth / card.clientHeight,
+      bg: getComputedStyle(back).backgroundImage,
+      bottom: box.bottom,
+      right: box.right,
+    };
+  });
+  expect(backMetrics.ratio).toBeCloseTo(3 / 2, 1);
+  expect(backMetrics.bg).toContain("/art/landscape/card-back");
+  expect(backMetrics.bottom).toBeLessThanOrEqual(390);
+  expect(backMetrics.right).toBeLessThanOrEqual(844);
+
   await page.getByRole("button", { name: "Reveal card" }).click();
   await expect(page.locator(".card-stage")).not.toHaveClass(/flip/);
+  const frontBg = await page
+    .locator(".study-face")
+    .evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(frontBg).toContain("webp");
+
   const saved = await page.evaluate(
     (key) => localStorage.getItem(key),
     saveKey,
   );
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(gate).toBeVisible();
-  await page.keyboard.press("Enter");
+
+  // Rotate to portrait (390x844): switches seamlessly back to 2:3 with same save.
+  await resizeTo(page, { width: 390, height: 844 }, ".card-stage");
+  await expect(async () => {
+    const ratio = await page
+      .locator(".game-card")
+      .evaluate((el) => el.clientWidth / el.clientHeight);
+    expect(ratio).toBeCloseTo(2 / 3, 1);
+  }).toPass({ timeout: 5_000 });
   expect(await page.evaluate((key) => localStorage.getItem(key), saveKey)).toBe(
     saved,
   );
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(gate).toHaveCount(0);
-  await expect(page.locator(".game-card")).toBeVisible();
+
+  // Rotate back to landscape (844x390): switches cleanly back to 3:2.
+  await resizeTo(page, { width: 844, height: 390 }, ".card-stage");
+  await expect(async () => {
+    const ratio = await page
+      .locator(".game-card")
+      .evaluate((el) => el.clientWidth / el.clientHeight);
+    expect(ratio).toBeCloseTo(3 / 2, 1);
+  }).toPass({ timeout: 5_000 });
   expect(await page.evaluate((key) => localStorage.getItem(key), saveKey)).toBe(
     saved,
   );
@@ -43,9 +96,7 @@ test("rotation during a roll keeps its predetermined saved result", async ({
   page,
 }) => {
   const diceCard = cards.find(
-    (card) =>
-      card.dice &&
-      packs.find((pack) => pack.id === "core")!.cardIds.includes(card.id),
+    (card) => card.dice && core.cardIds.includes(card.id),
   )!;
   const session = createSession(
     { version: 1, packIds: ["core"], limit: 30 },
@@ -66,12 +117,8 @@ test("rotation during a roll keeps its predetermined saved result", async ({
     saveKey,
   );
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(
-    page.getByRole("alertdialog", { name: "Rotate to portrait" }),
-  ).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.locator(".card-stage")).not.toHaveClass(/roll/);
-  // A rotation or resize settles the committed throw and reveals its result.
   await expect(page.locator(".game-card")).toHaveAttribute(
     "aria-label",
     /Tap to put this card aside/,
@@ -85,62 +132,177 @@ test("rotation during a roll keeps its predetermined saved result", async ({
   expect(restored.discarded).toBe(0);
 });
 
-test("rotation over the pause menu restores that menu", async ({ page }) => {
-  await page.goto("./");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.locator(".progress")).toBeVisible();
+test("rotation over the pause menu keeps it open and renders 3:2 Previous Card", async ({
+  page,
+}) => {
+  const [a, b] = corePlain;
+  let session = createSession(
+    { version: 1, packIds: ["core"], limit: 3 },
+    [a, b],
+    [{ ...packs[0], cardIds: [a.id, b.id] }],
+    rng("orientation:prev"),
+  );
+  session = advance(advance(advance(session)));
+  await seedSession(page, session);
   await page.getByRole("button", { name: "Open game menu" }).click();
   await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(
-    page.getByRole("alertdialog", { name: "Rotate to portrait" }),
-  ).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Previous card", exact: true })
+    .click();
+  const prevRatio = await page
+    .locator(".previous-card")
+    .evaluate((el) => el.clientWidth / el.clientHeight);
+  expect(prevRatio).toBeCloseTo(3 / 2, 1);
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await expect(page.locator(".game-card")).toBeVisible();
 });
 
-test("iPadOS landscape stays playable, phones are still blocked, desktop is usable", async ({
+test("iPad landscape, Apple TV 16:9, Quest Prologue and League HUD render cleanly", async ({
   browser,
   baseURL,
 }) => {
-  const ipad = await browser.newContext({
-    baseURL,
-    viewport: { width: 1180, height: 820 },
-    hasTouch: true,
-    userAgent:
-      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-  });
-  await ipad.addInitScript(() => {
-    Object.defineProperty(navigator, "maxTouchPoints", { value: 5 });
-  });
-  const ipadPage = await ipad.newPage();
-  await ipadPage.goto("./");
-  await expect(ipadPage.getByRole("alertdialog")).toHaveCount(0);
-  await ipadPage.getByRole("button", { name: "Play", exact: true }).click();
-  const card = ipadPage.locator(".game-card");
-  await expect(card).toBeVisible();
-  const box = (await card.boundingBox())!;
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(820);
-  expect(box.x + box.width).toBeLessThanOrEqual(1180);
-  await ipadPage.setViewportSize({ width: 768, height: 1024 });
-  await expect(ipadPage.getByRole("alertdialog")).toHaveCount(0);
-  await ipad.close();
+  // 1. iPad landscape (1180x820) & Apple TV 16:9 (1280x720)
+  for (const vp of [
+    { width: 1180, height: 820 },
+    { width: 1280, height: 720 },
+  ]) {
+    const ctx = await browser.newContext({
+      baseURL,
+      viewport: vp,
+      reducedMotion: "reduce",
+    });
+    const p = await ctx.newPage();
+    await p.goto("./");
+    await expect(p.getByRole("alertdialog")).toHaveCount(0);
+    await p.getByRole("button", { name: "Play", exact: true }).click();
+    const card = p.locator(".game-card");
+    await expect(card).toBeVisible();
+    const box = (await card.boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(3 / 2, 1);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+    expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+    await ctx.close();
+  }
 
-  const desktop = await browser.newContext({
+  // 2. Quest Prologue & League crawl rail at iPhone landscape (844x390)
+  const phone = await browser.newContext({
     baseURL,
-    viewport: { width: 1024, height: 768 },
-    userAgent:
-      "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    viewport: { width: 844, height: 390 },
+    reducedMotion: "reduce",
   });
-  const desktopPage = await desktop.newPage();
-  await desktopPage.goto("./");
-  await expect(desktopPage.getByRole("alertdialog")).toHaveCount(0);
-  await expect(
-    desktopPage.getByRole("button", { name: "Play", exact: true }),
-  ).toBeVisible();
-  await desktop.close();
+  const p = await phone.newPage();
+  await p.goto("./");
+  await p.getByRole("button", { name: /^The Quest/ }).click();
+  await p.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(p.locator(".prologue .pro-title")).toBeVisible();
+  const proBox = (await p.locator(".prologue .pro-stage").boundingBox())!;
+  expect(proBox.height).toBeLessThanOrEqual(340);
+
+  const leagueSave = readFileSync(
+    "tests/fixtures/saves/2026-10-18-league-gym-mid-fight.json",
+    "utf8",
+  );
+  await p.evaluate(
+    ([k, raw]) => localStorage.setItem(k, raw),
+    [saveKey, leagueSave],
+  );
+  await p.reload();
+  await expect(p.locator(".lh")).toBeVisible();
+  const leagueLayout = await p.evaluate(() => {
+    const hud = document.querySelector(".lh")!.getBoundingClientRect();
+    const card = document.querySelector(".game-card")!.getBoundingClientRect();
+    return {
+      hudRight: hud.right,
+      cardLeft: card.left,
+      cardRatio: card.width / card.height,
+      cardBottom: card.bottom,
+    };
+  });
+  expect(leagueLayout.hudRight).toBeLessThanOrEqual(leagueLayout.cardLeft + 2);
+  expect(leagueLayout.cardRatio).toBeCloseTo(3 / 2, 1);
+  expect(leagueLayout.cardBottom).toBeLessThanOrEqual(390);
+  await phone.close();
+});
+
+test("landscape card fit sweep across extremes at iPhone and iPad landscape", async ({
+  page,
+}) => {
+  const longestRule = [...corePlain].sort(
+    (a, b) => b.rules.length - a.rules.length,
+  )[0];
+  const longestTitle = [...corePlain].sort(
+    (a, b) => b.title.length - a.title.length,
+  )[0];
+  const choiceCard = cards.find((c) => c.dice?.choice)!;
+  const secretCard = cards.find((c) => c.secret && !c.timer)!;
+  const timedCard = cards.find((c) => c.timer?.kind === "fuse")!;
+  const bossCard = cards.find((c) => c.ribbon && c.battle && c.hits)!;
+  const samples = [
+    longestRule,
+    longestTitle,
+    choiceCard,
+    secretCard,
+    timedCard,
+    bossCard,
+  ];
+
+  for (const vp of [
+    { width: 844, height: 390 },
+    { width: 1180, height: 820 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const card of samples) {
+      const session = createSession(
+        { version: 1, packIds: ["core"], limit: 1 },
+        [card],
+        [{ ...packs[0], cardIds: [card.id] }],
+        rng(`land-fit:${card.id}`),
+      );
+      session.phase = "revealed";
+      await seedSession(page, session);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator(".study-title h2")).toHaveText(card.title);
+      const check = await page.evaluate(() => {
+        const cardEl = document.querySelector(".game-card")!;
+        const titleBox = document.querySelector(".study-title")!;
+        const h2 = titleBox.querySelector("h2")!;
+        const rules = document.querySelector(".study-rules")!;
+        const box = cardEl.getBoundingClientRect();
+        const body = document
+          .querySelector(".study-body")!
+          .getBoundingClientRect();
+        return {
+          ratio: cardEl.clientWidth / cardEl.clientHeight,
+          titleFits:
+            h2.scrollHeight <= titleBox.clientHeight + 2 &&
+            h2.scrollWidth <= titleBox.clientWidth + 2,
+          rulesFit: rules.scrollHeight <= rules.clientHeight + 2,
+          bodyInside:
+            body.left >= box.left &&
+            body.right <= box.right &&
+            body.top >= box.top &&
+            body.bottom <= box.bottom,
+        };
+      });
+      expect(check.ratio, `${vp.width}x${vp.height} ${card.id}`).toBeCloseTo(
+        3 / 2,
+        1,
+      );
+      expect(
+        check.titleFits,
+        `${vp.width}x${vp.height} ${card.id} title fits`,
+      ).toBe(true);
+      expect(
+        check.rulesFit,
+        `${vp.width}x${vp.height} ${card.id} rules fit`,
+      ).toBe(true);
+      expect(
+        check.bodyInside,
+        `${vp.width}x${vp.height} ${card.id} body inside card`,
+      ).toBe(true);
+    }
+  }
 });

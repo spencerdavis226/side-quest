@@ -1,6 +1,25 @@
 # Current state and implementation plan
 
-Updated 2026-12-13. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2026-12-24. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2026-12-24: Landscape & AirPlay Tabletop Mode (Phases 11–15)
+
+Owner authorized full autonomous implementation (`/goal`) of native **Landscape & AirPlay Tabletop Mode** across iPhone landscape (SE / 15 / 16 / Pro Max, Safari toolbar & standalone), AirPlay mirrored to Apple TV (16:9), iPad landscape, and desktop, with bespoke 3:2 horizontal card art, widescreen tabletops, and purpose-built menus across every screen:
+
+- **Phase 11 (`8fadfe7`) — Bespoke 3:2 Landscape Card & 16:9 Tabletop Art Pipeline (`scripts/landscape-art.ts`, `scripts/validate-content.ts`):**
+  - Generated **28 landscape painted assets (1,768 KiB total)**: **12 geometry-locked 3:2 card fronts** (`src/presentation/art/landscape/*.webp`, `960×640`) covering every plain pack, special finish, Quest, Dragon Lair, and Pokémon League / Relic frame + matching **`title-enamel.webp`** (`480×320`) mask; **8 aspect-true 3:2 card backs** (`public/art/landscape/card-back*.webp`, `960×640`) using 90°-rotated 4-way symmetric borders with 0° upright circular medallions aligned inside the hammered-gold bezel; and **7 widescreen 16:9 tabletop surfaces** (`public/art/landscape/table*.webp`, `1024×576`).
+- **Phase 12 (`9f38b3a`) — Remove Portrait Gate, Unlock PWA Rotation & Core 3:2 Landscape Play Tabletop (`src/presentation/landscape.css`, `vite.config.ts`, `src/main.tsx`, `src/components/AmbientCanvas.tsx`):**
+  - Deleted `src/components/PortraitGate.tsx` and `.orientation-gate` CSS; updated PWA manifest `orientation` from `"portrait"` → `"any"`.
+  - Activates at `@media (orientation: landscape) and (min-aspect-ratio: 6 / 5)` (portrait stays 100% untouched): 2-column widescreen Play console with a left-hand Tabletop HUD Rail (Plain studs + counter, Quest leather console + 2-col brass marks, League glass console + 2-col status marks) beside a huge 3:2 card stage (~4× larger card area on iPhone landscape / AirPlay than a shrunk 2:3 card), calibrated `cqw` typography/ribbons/gems/plaques, matching 3:2 `.previous-card`, sideways Dynamic Island safe-area padding, and landscape center-damped `AmbientCanvas`.
+- **Phase 13 (`d3b85d2`) — Landscape Setup Studio, Cinematic Prologue, Completion Hall, Modals & Trays (`src/presentation/landscape.css`, `prologue.css`, `tray.css`, `house-packs.css`, `crawl.css`):**
+  - **Setup Studio:** 2-column tabletop dashboard fitting above the fold with zero scroll at `844×390` & `1180×820` (also aligned `.section-label:has(.theme-link)` on one clean row in both orientations).
+  - **Prologue & Rival Interlude:** 2-column cinematic chapter stage (emblem/medallion left, kicker/title/rules/ladder right, horizontal CTA footer).
+  - **Completion, Dialogs & Trays:** Widescreen trophy spread, 2-column Pack Picker, 3-column Theme Gallery, horizontal QR share layout, compact-header full-height Trays, and height-scaled banners/blasts.
+- **Phase 14 (`9cffc1b`) — Landscape 3D Dice, 3D Coin & Orientation-Aware Preloading (`src/presentation/dice/library.ts`, `src/components/fullscreen-dice.css`, `src/presentation/coin/stage.ts`, `src/presentation/frame-surfaces.ts`, `src/main.tsx`):**
+  - Added left/right safe-area insets to `.roll-stage-band`; calibrated landscape dice scale & horizontal multi-die throw trajectories so 1–4 dice stay cleanly inside short phone landscape walls; clamped widescreen coin landing over the center card; switched frame/table/back preloading to load the active orientation's surfaces cleanly.
+- **Phase 15 — Verification & Docs (`tests/browser/orientation.spec.ts`, `tests/browser/game.spec.ts`, `tests/browser/pages.spec.ts`, `docs/ART_DIRECTION.md`, `src/components/CLAUDE.md`):**
+  - Rewrote `orientation.spec.ts` to verify native iPhone landscape play (`844×390`), portrait ↔ landscape rotation continuity (active card, save, mid-roll dice result, pause menu & 3:2 Previous Card), iPad landscape (`1180×820`), Apple TV 16:9 (`1280×720`), Quest Prologue, League HUD rail, and a landscape card-fit sweep across content extremes.
+  - **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (**64/64 test files, 855/855 tests**), `BASE_PATH=/side-quest/ npm run build` (**9,106 KiB runtime** under 12 MiB cap; 192.5 KiB gzip initial; 561.9 KiB gzip lazy; 0 warnings), `test:release` Chromium + WebKit (**28/28**), `orientation.spec.ts` Chromium + WebKit (**10/10**), `game` + `layout` + `pages` + `title-fit` + `night-themes` + `quest` + `crawl` Chromium (**108/108**), `dice` + `tactility` + `custom-packs` + `poster` + `moments` + `tray` + `secrets` Chromium (**60/60**), `test:sweep` Chromium (**15/15** across all 2,562 cards), `npm run test:update` (passed).
 
 ## Done 2026-12-13: Visual World 2.0 Phase 10 — Living Canvas Ambient Particle Engine & Standard-Mode Celebrations
 

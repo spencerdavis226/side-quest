@@ -379,8 +379,10 @@ test("representative Core cards keep edge clearance and a 2:3 frame across devic
             ) < 1,
         };
       });
+      const expectedRatio =
+        viewport.width > viewport.height * 1.2 ? 3 / 2 : 2 / 3;
       expect(fits.ratio, `${viewport.width}px ${card.title}`).toBeCloseTo(
-        2 / 3,
+        expectedRatio,
         2,
       );
       expect(fits.rulesFit, `${viewport.width}px ${card.title}`).toBe(true);

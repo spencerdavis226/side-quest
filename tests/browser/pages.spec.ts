@@ -49,7 +49,7 @@ test("@release Pages manifest, assets and production exclusion", async ({
   const base = new URL(baseURL!).pathname;
   expect(manifest.start_url).toBe(base);
   expect(manifest.scope).toBe(base);
-  expect(manifest.orientation).toBe("portrait");
+  expect(manifest.orientation).toBe("any");
   // The installed Home Screen strip, the launch background and the app's top
   // band are all painted from this colour, so the page root must agree.
   const background = manifest.background_color as string;
