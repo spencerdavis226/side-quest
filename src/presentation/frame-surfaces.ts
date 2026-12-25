@@ -24,12 +24,17 @@ import questFront from "./art/quest-front.webp";
 import questFrontLandscape from "./art/landscape/quest-front.webp";
 import questHeroicFront from "./art/quest-heroic-front.webp";
 import questHeroicFrontLandscape from "./art/landscape/quest-heroic-front.webp";
+import arcaneSanctumFront from "./art/arcane-sanctum-front.webp";
+import arcaneSanctumFrontLandscape from "./art/landscape/arcane-sanctum-front.webp";
+import gildedCrusadeFront from "./art/gilded-crusade-front.webp";
+import gildedCrusadeFrontLandscape from "./art/landscape/gilded-crusade-front.webp";
 // The Ancient Mew pair + Legendary/Champion Relic frame for Pokémon League.
 import leagueFront from "./art/league-front.webp";
 import leagueFrontLandscape from "./art/landscape/league-front.webp";
 import leagueRelicFrame from "./art/league-relic-frame.webp";
 import leagueRelicFrameLandscape from "./art/landscape/league-relic-frame.webp";
 import type { NightThemeId } from "./night-themes";
+import type { QuestThemeId } from "./mode-themes";
 
 /** Matches the CSS landscape tabletop breakpoint (`landscape.css`). */
 export const LANDSCAPE_QUERY =
@@ -86,8 +91,35 @@ export function nightThemeFrontSurface(
   }
 }
 
-export const questSurfaces = () =>
-  isLandscapeViewport()
+export const questSurfaces = (id: QuestThemeId = "dragonhold") => {
+  const landscape = isLandscapeViewport();
+  if (id === "arcane-sanctum") {
+    return landscape
+      ? ([
+          arcaneSanctumFrontLandscape,
+          "art/landscape/card-back-arcane-sanctum.webp",
+          "art/landscape/table-arcane-sanctum.webp",
+        ] as const)
+      : ([
+          arcaneSanctumFront,
+          "art/card-back-arcane-sanctum.webp",
+          "art/table-arcane-sanctum.webp",
+        ] as const);
+  }
+  if (id === "gilded-crusade") {
+    return landscape
+      ? ([
+          gildedCrusadeFrontLandscape,
+          "art/landscape/card-back-gilded-crusade.webp",
+          "art/landscape/table-gilded-crusade.webp",
+        ] as const)
+      : ([
+          gildedCrusadeFront,
+          "art/card-back-gilded-crusade.webp",
+          "art/table-gilded-crusade.webp",
+        ] as const);
+  }
+  return landscape
     ? ([
         questFrontLandscape,
         "art/landscape/card-back-quest.webp",
@@ -98,6 +130,7 @@ export const questSurfaces = () =>
         "art/card-back-quest.webp",
         "art/table-quest.webp",
       ] as const);
+};
 
 export const questHeroicSurfaces = () =>
   isLandscapeViewport()

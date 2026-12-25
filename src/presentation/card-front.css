@@ -932,16 +932,32 @@ html .study-face[data-front="last-call"] {
 }
 
 /* The Quest: matched carved-oak & bronze dragon-quest front (and charred
-   ironwood & molten bronze for Heroic runs). */
+   ironwood & molten bronze for Heroic runs), plus exclusive Quest themes. */
 html .quest-deck .study-face {
   background-image:
     url("./art/quest-front.webp"),
     linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
 }
-html .quest-deck.heroic-deck .study-face {
+:is(
+    html[data-table="quest"],
+    html[data-table="dragonhold"],
+    html:not([data-table])
+  )
+  .quest-deck.heroic-deck
+  .study-face {
   background-image:
     url("./art/quest-heroic-front.webp"),
     linear-gradient(to bottom, #261412 28%, #f4dfb4 28%);
+}
+html[data-table="arcane-sanctum"] .quest-deck .study-face {
+  background-image:
+    url("./art/arcane-sanctum-front.webp"),
+    linear-gradient(to bottom, #28144a 28%, #f4dfb4 28%);
+}
+html[data-table="gilded-crusade"] .quest-deck .study-face {
+  background-image:
+    url("./art/gilded-crusade-front.webp"),
+    linear-gradient(to bottom, #54121c 28%, #f4dfb4 28%);
 }
 /* Pokémon League: the matching Ancient Mew front, same title and body boxes. */
 html .league-deck .study-face {

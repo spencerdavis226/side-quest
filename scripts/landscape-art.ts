@@ -627,6 +627,14 @@ const fronts: [string, string][] = [
     "src/presentation/art/landscape/league-front.webp",
   ],
   [
+    "src/presentation/art/arcane-sanctum-front.webp",
+    "src/presentation/art/landscape/arcane-sanctum-front.webp",
+  ],
+  [
+    "src/presentation/art/gilded-crusade-front.webp",
+    "src/presentation/art/landscape/gilded-crusade-front.webp",
+  ],
+  [
     "src/presentation/art/league-relic-frame.webp",
     "src/presentation/art/landscape/league-relic-frame.webp",
   ],
@@ -714,6 +722,20 @@ const backs: [string, string, number, number, number][] = [
     384,
     576,
     190,
+  ],
+  [
+    "public/art/card-back-arcane-sanctum.webp",
+    "public/art/landscape/card-back-arcane-sanctum.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-gilded-crusade.webp",
+    "public/art/landscape/card-back-gilded-crusade.webp",
+    384,
+    576,
+    186,
   ],
   [
     "public/art/card-back-league.webp",

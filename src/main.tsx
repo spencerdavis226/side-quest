@@ -43,6 +43,7 @@ import { haptic } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
 import { resolveNightTheme } from "./presentation/night-themes";
+import { resolveQuestTheme } from "./presentation/mode-themes";
 import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
@@ -228,16 +229,22 @@ function App() {
   useEffect(() => {
     if (league) for (const src of leagueSurfaces()) void preloadUrl(src);
   }, [league]);
-  useEffect(() => {
-    if (realms) for (const src of questSurfaces()) void preloadUrl(src);
-  }, [realms]);
-  // Mode-specific painted tabletop surface: stone flagstones in The Quest,
-  // carved slate arena in Pokémon League, or the active Night Theme elsewhere.
+  // Mode-specific painted tabletop surface: stone flagstones or exclusive Quest
+  // theme in The Quest, League theme in Pokémon League, or Night Theme elsewhere.
   const nightTheme = resolveNightTheme(prefs.theme, display);
+  const questTheme = resolveQuestTheme(prefs.questTheme, display);
+  useEffect(() => {
+    if (realms) for (const src of questSurfaces(questTheme.id)) void preloadUrl(src);
+  }, [realms, questTheme.id]);
+  const activeQuest = display
+    ? display.config.quest
+    : prefs.choice === "quest"
+      ? prefs.config.quest
+      : undefined;
   const tableMode =
-    display?.config.quest === REALMS_QUEST
-      ? "quest"
-      : display?.config.quest === LEAGUE_QUEST
+    activeQuest === REALMS_QUEST
+      ? questTheme.id
+      : activeQuest === LEAGUE_QUEST
         ? "league"
         : nightTheme.id === "tavern"
           ? null
@@ -408,8 +415,10 @@ function App() {
       <Atmosphere
         hidden={hidden || !!modal}
         scene={
-          crawlScene(display) ??
-          (display?.config.quest ? undefined : nightTheme.scene)
+          activeQuest === REALMS_QUEST && questTheme.scene
+            ? questTheme.scene
+            : (crawlScene(display) ??
+              (activeQuest ? undefined : nightTheme.scene))
         }
         lair={lair}
       />
@@ -591,7 +600,13 @@ function App() {
               onRival={(answer) => controller.rival(answer)}
               onRevealRoll={() => controller.revealRoll()}
               onFinish={finish}
-              nightDice={display.config.quest ? undefined : nightTheme.dice}
+              nightDice={
+                display.config.quest === REALMS_QUEST
+                  ? questTheme.dice
+                  : display.config.quest
+                    ? undefined
+                    : nightTheme.dice
+              }
             />
             <StageBanner session={display} />
           </>

@@ -17,6 +17,14 @@
     --table-art: url("/art/landscape/table-quest.webp");
     --card-back-art: url("/art/landscape/card-back-quest.webp");
   }
+  html[data-table="arcane-sanctum"] {
+    --table-art: url("/art/landscape/table-arcane-sanctum.webp");
+    --card-back-art: url("/art/landscape/card-back-arcane-sanctum.webp");
+  }
+  html[data-table="gilded-crusade"] {
+    --table-art: url("/art/landscape/table-gilded-crusade.webp");
+    --card-back-art: url("/art/landscape/card-back-gilded-crusade.webp");
+  }
   html[data-table="league"],
   html[data-table="ancient-temple"] {
     --table-art: url("/art/landscape/table-league.webp");
@@ -186,10 +194,26 @@
       url("./art/landscape/quest-front.webp"),
       linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
   }
-  html .quest-deck.heroic-deck .study-face {
+  :is(
+      html[data-table="quest"],
+      html[data-table="dragonhold"],
+      html:not([data-table])
+    )
+    .quest-deck.heroic-deck
+    .study-face {
     background-image:
       url("./art/landscape/quest-heroic-front.webp"),
       linear-gradient(to bottom, #261412 28%, #f4dfb4 28%);
+  }
+  html[data-table="arcane-sanctum"] .quest-deck .study-face {
+    background-image:
+      url("./art/landscape/arcane-sanctum-front.webp"),
+      linear-gradient(to bottom, #28144a 28%, #f4dfb4 28%);
+  }
+  html[data-table="gilded-crusade"] .quest-deck .study-face {
+    background-image:
+      url("./art/landscape/gilded-crusade-front.webp"),
+      linear-gradient(to bottom, #54121c 28%, #f4dfb4 28%);
   }
   html .league-deck .study-face {
     background-image:

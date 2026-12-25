@@ -782,6 +782,204 @@ html[data-table="dragonhold"] {
   --qt-brass: #c9993e;
 }
 
+html[data-table="arcane-sanctum"] {
+  --table-art: url("/art/table-arcane-sanctum.webp");
+  --card-back-art: url("/art/card-back-arcane-sanctum.webp");
+
+  --chrome: #130b24;
+  --chrome-edge: #0a0516;
+  --ui-ink: #f4eeff;
+  --ui-ink-muted: #d2c2ee;
+  --ui-ink-heading: #f2d694;
+  --ui-chrome-1: #341c5e;
+  --ui-chrome-2: #1e0f3a;
+  --ui-chrome-pressed-1: #482880;
+  --ui-chrome-pressed-2: #2c1752;
+  --ui-chrome-pressed-ink: #fcf8ff;
+  --ui-chrome-border: #aa8844;
+  --ui-chrome-border-hi: #f2d488;
+  --ui-metal-hi: #fff0be;
+  --ui-metal-mid: #d4a84e;
+  --ui-metal-lo: #8a6420;
+  --ui-metal-ink: #1e0f38;
+  --ui-modal-bg: #20113d;
+  --ui-modal-border: #ba964c;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #1d0e3880, #070312e8 72%), #070312cc;
+  --ui-focus-ring: #f2d488;
+  --ui-accent-glow: rgb(181 122 255 / 0.45);
+  --ui-danger-ink: #ffb6cc;
+  --ui-danger-border: #d94c76;
+  --ui-danger-1: #6e1a3a;
+  --ui-danger-2: #3a0b1d;
+  --ui-notice-bg: #321b5c;
+  --ui-hint-bg: rgb(18 9 36 / 0.82);
+  --ui-divider: rgb(212 168 78 / 0.3);
+  --ui-surface-glass: rgb(232 214 255 / 0.09);
+  --ui-surface-well: rgb(10 4 22 / 0.48);
+  --ui-card-shadow-1: #3e226e;
+  --ui-card-shadow-2: #120826;
+  --ui-table-vignette-a: #14092855;
+  --ui-table-vignette-b: #070310cc;
+
+  --ui-primary-1: #f5da92;
+  --ui-primary-2: #c6963a;
+  --ui-primary-border: #e0b458;
+  --ui-primary-ink: #1e0f38;
+  --ui-primary-shadow: rgb(8 3 18 / 0.68);
+  --ui-stud-bg: linear-gradient(180deg, #381e66, #1e0f3a);
+  --ui-stud-border: #c29c50;
+  --ui-stud-ink: #f4da98;
+  --ui-stud-muted: #c8b6e6;
+
+  --ui-card-action-1: #442478;
+  --ui-card-action-2: #251248;
+  --ui-card-action-ink: #f4eeff;
+  --ui-card-skip-1: #34254a;
+  --ui-card-skip-2: #1d142c;
+  --ui-card-skip-ink: #f4eeff;
+  --ui-card-lost-1: #7e1c42;
+  --ui-card-lost-2: #480e24;
+  --ui-card-lost-ink: #f4eeff;
+  --ui-card-total-1: #f4da94;
+  --ui-card-total-2: #c89a40;
+  --ui-card-total-ink: #1e0f38;
+  --ui-banner-1: #f6e0a2;
+  --ui-banner-2: #d8aa50;
+  --ui-banner-3: #b0802c;
+  --ui-banner-ink: #1e0f38;
+
+  --qh-bar-1: #361d62;
+  --qh-bar-2: #1c0e36;
+  --qh-groove: rgb(242 212 136 / 0.24);
+  --qh-gold: #f4da98;
+  --qh-brass: #d4a84e;
+  --qh-dim: #d2c2ee;
+  --qh-seal-1: #a848e8;
+  --qh-seal-2: #6c22a8;
+  --qh-seal-3: #3c0e66;
+  --qh-seal-line: #4e1480;
+  --qh-vial-1: #d482ff;
+  --qh-vial-2: #8a2be2;
+  --qh-vial-3: #480e7a;
+  --qh-place-1: #fff1c2;
+  --qh-place-2: #e6b85a;
+  --qh-place-3: #a87620;
+  --qh-pip-glow: #d8a6ff;
+
+  --t-shell: linear-gradient(180deg, #3c206c 0%, #2a154d 45%, #180b30 100%);
+  --t-rim: #c29c50;
+  --t-grab: rgb(232 210 255 / 0.5);
+  --t-close: radial-gradient(circle at 40% 35%, #7c2aa8, #3d0f5c 75%);
+  --t-close-edge: #e0b458;
+  --t-close-ink: #f8eeff;
+  --t-tab: #d8c8f2;
+  --t-tab-on: #1e0f38;
+  --t-count: #6c22a8;
+  --t-count-ink: #f8eeff;
+  --qt-gilt: linear-gradient(180deg, #fff1c2 0%, #e6b85a 45%, #a0701e 100%);
+  --qt-brass: #d4a84e;
+}
+
+html[data-table="gilded-crusade"] {
+  --table-art: url("/art/table-gilded-crusade.webp");
+  --card-back-art: url("/art/card-back-gilded-crusade.webp");
+
+  --chrome: #240a0e;
+  --chrome-edge: #160508;
+  --ui-ink: #fbf2de;
+  --ui-ink-muted: #e6c6a2;
+  --ui-ink-heading: #fae094;
+  --ui-chrome-1: #621620;
+  --ui-chrome-2: #3a0b12;
+  --ui-chrome-pressed-1: #801e2b;
+  --ui-chrome-pressed-2: #4e1018;
+  --ui-chrome-pressed-ink: #fff8e8;
+  --ui-chrome-border: #c6963c;
+  --ui-chrome-border-hi: #fae08e;
+  --ui-metal-hi: #fff2be;
+  --ui-metal-mid: #e6b84e;
+  --ui-metal-lo: #a0721c;
+  --ui-metal-ink: #260c06;
+  --ui-modal-bg: #360d14;
+  --ui-modal-border: #d6a446;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #2c0a1080, #0c0305e8 72%), #0c0305cc;
+  --ui-focus-ring: #fce496;
+  --ui-accent-glow: rgb(242 200 100 / 0.48);
+  --ui-danger-ink: #ffbab0;
+  --ui-danger-border: #e05044;
+  --ui-danger-1: #821b18;
+  --ui-danger-2: #460b0a;
+  --ui-notice-bg: #54141d;
+  --ui-hint-bg: rgb(32 8 12 / 0.82);
+  --ui-divider: rgb(230 184 78 / 0.3);
+  --ui-surface-glass: rgb(255 240 205 / 0.09);
+  --ui-surface-well: rgb(16 4 6 / 0.48);
+  --ui-card-shadow-1: #661c24;
+  --ui-card-shadow-2: #24080c;
+  --ui-table-vignette-a: #1e070a55;
+  --ui-table-vignette-b: #0c0305cc;
+
+  --ui-primary-1: #fae090;
+  --ui-primary-2: #cf9830;
+  --ui-primary-border: #ebc056;
+  --ui-primary-ink: #260c06;
+  --ui-primary-shadow: rgb(12 3 5 / 0.68);
+  --ui-stud-bg: linear-gradient(180deg, #661722, #380a10);
+  --ui-stud-border: #dca848;
+  --ui-stud-ink: #fce49a;
+  --ui-stud-muted: #dfb88e;
+
+  --ui-card-action-1: #741a26;
+  --ui-card-action-2: #460e16;
+  --ui-card-action-ink: #fbf2de;
+  --ui-card-skip-1: #4a2426;
+  --ui-card-skip-2: #2a1214;
+  --ui-card-skip-ink: #fbf2de;
+  --ui-card-lost-1: #8c201c;
+  --ui-card-lost-2: #500e0c;
+  --ui-card-lost-ink: #fbf2de;
+  --ui-card-total-1: #fae094;
+  --ui-card-total-2: #d6a23e;
+  --ui-card-total-ink: #260c06;
+  --ui-banner-1: #fce6a0;
+  --ui-banner-2: #e2b048;
+  --ui-banner-3: #c08624;
+  --ui-banner-ink: #260c06;
+
+  --qh-bar-1: #641620;
+  --qh-bar-2: #360a10;
+  --qh-groove: rgb(250 224 148 / 0.26);
+  --qh-gold: #fce49a;
+  --qh-brass: #e6b84e;
+  --qh-dim: #e6c6a2;
+  --qh-seal-1: #e8b848;
+  --qh-seal-2: #b8821c;
+  --qh-seal-3: #6c460a;
+  --qh-seal-line: #7a500c;
+  --qh-vial-1: #ff8a68;
+  --qh-vial-2: #d41c18;
+  --qh-vial-3: #720806;
+  --qh-place-1: #fff4c8;
+  --qh-place-2: #f2c458;
+  --qh-place-3: #be8622;
+  --qh-pip-glow: #fff0b8;
+
+  --t-shell: linear-gradient(180deg, #6c1822 0%, #501018 45%, #30080d 100%);
+  --t-rim: #dca848;
+  --t-grab: rgb(255 232 182 / 0.52);
+  --t-close: radial-gradient(circle at 40% 35%, #9a241e, #520c0a 75%);
+  --t-close-edge: #ebc056;
+  --t-close-ink: #fff0c8;
+  --t-tab: #eed0a4;
+  --t-tab-on: #260c06;
+  --t-count: #9a201c;
+  --t-count-ink: #fff0c8;
+  --qt-gilt: linear-gradient(180deg, #fff4c8 0%, #f2c458 45%, #b47e1e 100%);
+  --qt-brass: #e2b048;
+}
+
 /* ==========================================================================
    Pokémon League Exclusive Themes (ancient-temple + legacy league alias)
    ========================================================================== */

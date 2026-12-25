@@ -457,6 +457,22 @@ const frontSpecs: FrontSpec[] = [
     metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
     useBackCornerOrnaments: true,
   },
+  {
+    out: "src/presentation/art/arcane-sanctum-front.webp",
+    backSrc: "public/art/card-back-arcane-sanctum.webp",
+    templateSrc: "src/presentation/art/quest-front.webp",
+    leather: { hue: 268, sat: 0.46, lumScale: 0.96, lumBias: 0.01 },
+    metal: { targetHue: 40, hueMix: 0.55, satScale: 1.08, lumScale: 1.02, lumBias: 0.01 },
+    useBackCornerOrnaments: false,
+  },
+  {
+    out: "src/presentation/art/gilded-crusade-front.webp",
+    backSrc: "public/art/card-back-gilded-crusade.webp",
+    templateSrc: "src/presentation/art/quest-front.webp",
+    leather: { hue: 352, sat: 0.54, lumScale: 0.95, lumBias: 0.01 },
+    metal: { targetHue: 42, hueMix: 0.65, satScale: 1.15, lumScale: 1.05, lumBias: 0.015 },
+    useBackCornerOrnaments: false,
+  },
 ];
 
 for (const spec of frontSpecs) {

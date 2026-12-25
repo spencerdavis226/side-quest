@@ -202,6 +202,20 @@ export const BACK_JOBS: BackJob[] = [
     quality: 82,
     rEnv: 242,
   },
+  {
+    id: "arcane-sanctum",
+    src: `${ARTIFACT_DIR}/card_back_arcane_sanctum_1798172350946.jpg`,
+    out: "public/art/card-back-arcane-sanctum.webp",
+    quality: 82,
+    rEnv: 242,
+  },
+  {
+    id: "gilded-crusade",
+    src: `${ARTIFACT_DIR}/card_back_gilded_crusade_v2_1798204114297.jpg`,
+    out: "public/art/card-back-gilded-crusade.webp",
+    quality: 82,
+    rEnv: 242,
+  },
 ];
 
 export async function repairCardBack(job: BackJob): Promise<Buffer> {
