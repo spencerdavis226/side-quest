@@ -10,7 +10,11 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   const colors = diceColors(palette);
   const container = document.querySelector<HTMLElement>(selector)!;
   const shortSide = Math.min(container.clientWidth, container.clientHeight);
-  const scale = Math.min(150, Math.max(90, shortSide * 0.34));
+  const wide = container.clientWidth > container.clientHeight * 1.2;
+  const scale =
+    wide && shortSide < 460
+      ? Math.min(114, Math.max(76, shortSide * 0.3))
+      : Math.min(150, Math.max(90, shortSide * 0.34));
   const box = new DiceBox(selector, {
     sounds: false,
     shadows: false,
@@ -60,12 +64,27 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     // separation and spin. All randomness here is trajectory only.
     const side = Math.random() < 0.5 ? -1 : 1;
     for (const [index, vector] of (result?.vectors ?? []).entries()) {
-      vector.pos.x = side * container.clientWidth * (0.57 - index * 0.11);
-      vector.pos.y = -container.clientHeight * 0.45 + index * scale * 1.85;
-      vector.pos.z = scale * (2.2 + Math.random() * 0.7);
-      vector.velocity.x = -side * shortSide * (1.7 + Math.random() * 0.7);
-      vector.velocity.y = container.clientHeight * (1.25 + Math.random() * 0.4);
-      vector.velocity.z = -80;
+      if (wide) {
+        // Landscape widescreen throw: stagger across the wider horizontal table
+        // so 1-4 dice stay cleanly inside short phone landscape top/bottom walls.
+        const row = index % 2 === 0 ? -1 : 1;
+        vector.pos.x = side * container.clientWidth * (0.46 - index * 0.08);
+        vector.pos.y = row * container.clientHeight * 0.22;
+        vector.pos.z = scale * (2.0 + Math.random() * 0.6);
+        vector.velocity.x =
+          -side * container.clientWidth * (0.78 + Math.random() * 0.32);
+        vector.velocity.y =
+          -row * container.clientHeight * (0.35 + Math.random() * 0.25);
+        vector.velocity.z = -80;
+      } else {
+        vector.pos.x = side * container.clientWidth * (0.57 - index * 0.11);
+        vector.pos.y = -container.clientHeight * 0.45 + index * scale * 1.85;
+        vector.pos.z = scale * (2.2 + Math.random() * 0.7);
+        vector.velocity.x = -side * shortSide * (1.7 + Math.random() * 0.7);
+        vector.velocity.y =
+          container.clientHeight * (1.25 + Math.random() * 0.4);
+        vector.velocity.z = -80;
+      }
       vector.angle.x = 9 + Math.random() * 7;
       vector.angle.y = side * (10 + Math.random() * 8);
       vector.angle.z = Math.random() * 8 - 4;

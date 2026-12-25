@@ -11,10 +11,11 @@
   opacity: 0;
 }
 /* Inside the safe areas, so a die never comes to rest under the Dynamic
-   Island or the home indicator. */
+   Island (top in portrait, left/right in landscape) or the home indicator. */
 .roll-stage-band {
   position: fixed;
-  inset: var(--top-safe) 0 var(--bottom-safe);
+  inset: var(--top-safe) env(safe-area-inset-right, 0px) var(--bottom-safe)
+    env(safe-area-inset-left, 0px);
   overflow: hidden;
 }
 .roll-stage {
@@ -36,7 +37,7 @@
 /* Static, honest result for Reduced Motion, restoration, or unavailable WebGL. */
 .roll-static-result {
   position: absolute;
-  inset: 42% 16px auto;
+  inset: 38% 16px auto;
   display: flex;
   justify-content: center;
   gap: 12px;
@@ -44,7 +45,7 @@
 .roll-static-result span {
   display: grid;
   place-items: center;
-  width: clamp(54px, 18vw, 84px);
+  width: clamp(48px, 16vmin, 84px);
   aspect-ratio: 1;
   border: 2px solid #c39a58;
   border-radius: 14px;

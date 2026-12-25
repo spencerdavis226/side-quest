@@ -47,6 +47,7 @@ import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
   leagueSurfaces,
+  orientedArt,
   questSurfaces,
   REALMS_QUEST,
 } from "./presentation/frame-surfaces";
@@ -222,10 +223,10 @@ function App() {
     (prefs.choice === "quest" && prefs.config.quest === REALMS_QUEST) ||
     display?.config.quest === REALMS_QUEST;
   useEffect(() => {
-    if (league) for (const src of leagueSurfaces) void preloadUrl(src);
+    if (league) for (const src of leagueSurfaces()) void preloadUrl(src);
   }, [league]);
   useEffect(() => {
-    if (realms) for (const src of questSurfaces) void preloadUrl(src);
+    if (realms) for (const src of questSurfaces()) void preloadUrl(src);
   }, [realms]);
   // Mode-specific painted tabletop surface: stone flagstones in The Quest,
   // carved slate arena in Pokémon League, or the active Night Theme elsewhere.
@@ -240,12 +241,13 @@ function App() {
           : nightTheme.id;
   useEffect(() => {
     if (nightTheme.id !== "tavern") {
-      void preloadUrl(nightTheme.tableArt);
-      void preloadUrl(nightTheme.cardBack);
+      void preloadUrl(orientedArt(nightTheme.tableArt));
+      void preloadUrl(orientedArt(nightTheme.cardBack));
     }
   }, [nightTheme.id, nightTheme.tableArt, nightTheme.cardBack]);
   useEffect(() => {
-    if (display?.config.heroic) void preloadUrl("art/card-back-quest-heroic.webp");
+    if (display?.config.heroic)
+      void preloadUrl(orientedArt("art/card-back-quest-heroic.webp"));
   }, [display?.config.heroic]);
   useEffect(() => {
     const root = document.documentElement;
@@ -258,9 +260,9 @@ function App() {
   useEffect(() => {
     // Shared surfaces only: hero illustrations are retired from card fronts.
     // Tankard is only used on plain-game endings / image fallbacks.
-    for (const src of coreFrameSurfaces) void preloadUrl(src);
+    for (const src of coreFrameSurfaces()) void preloadUrl(src);
     for (const path of Object.values(theme.assets))
-      if (path !== theme.assets.tankard) void preloadUrl(path);
+      if (path !== theme.assets.tankard) void preloadUrl(orientedArt(path));
     const onVisibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -729,14 +731,18 @@ if (import.meta.env.DEV && params.get("preview") === "1") {
   }
   const firstScreen: string[] = resuming
     ? [
-        ...Object.values(theme.assets).filter(
-          (path) => path !== theme.assets.tankard,
-        ),
-        ...coreFrameSurfaces,
-        ...(league ? leagueSurfaces : []),
-        ...(realms ? questSurfaces : []),
+        ...Object.values(theme.assets)
+          .filter((path) => path !== theme.assets.tankard)
+          .map((path) => orientedArt(path)),
+        ...coreFrameSurfaces(),
+        ...(league ? leagueSurfaces() : []),
+        ...(realms ? questSurfaces() : []),
       ]
-    : [theme.assets.table, theme.assets.button, theme.assets.titleCrest];
+    : [
+        orientedArt(theme.assets.table),
+        theme.assets.button,
+        theme.assets.titleCrest,
+      ];
   const fonts = ["700 1em Grenze", "italic 600 1em Grenze"].map((font) =>
     document.fonts.load(font).catch(() => undefined),
   );

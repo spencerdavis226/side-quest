@@ -398,9 +398,15 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
       speed = 1;
       // Where it lands, where it comes from (an edge of the table), and the
       // line it tumbles about.
+      // Keep the landed coin framed near the center card even on ultra-wide
+      // landscape phones and 16:9 TVs.
+      const maxLandX = Math.min(
+        Math.max(0, halfW - RADIUS * 1.4),
+        halfH * 0.95,
+      );
       const land = new Vector3(
-        rand(-1, 1) * Math.max(0, halfW - RADIUS * 1.4),
-        rand(-0.3, 0.08) * halfH,
+        rand(-1, 1) * maxLandX,
+        rand(-0.24, 0.08) * halfH,
         0,
       );
       const fromSide = Math.random() < 0.5 ? -1 : 1;
