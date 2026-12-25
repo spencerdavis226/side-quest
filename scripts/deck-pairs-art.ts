@@ -383,39 +383,47 @@ async function buildMatchingFront(spec: FrontSpec) {
 
 // Matching fronts read from the already-centered card backs above.
 
-// 2. Build 5 exact-matched painted card fronts
+// 2. Build exact-matched painted card fronts for all main deck + mode themes
 const frontSpecs: FrontSpec[] = [
+  {
+    out: "src/presentation/art/ornate-teal-frame.webp",
+    backSrc: "public/art/card-back.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 175, sat: 0.44, lumScale: 1.0, lumBias: 0.01 },
+    metal: { targetHue: 40, hueMix: 0.45, satScale: 1.06, lumScale: 1.02, lumBias: 0.005 },
+    useBackCornerOrnaments: false,
+  },
   {
     out: "src/presentation/art/speakeasy-front.webp",
     backSrc: "public/art/card-back-speakeasy.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 351, sat: 0.48, lumScale: 0.96, lumBias: 0.01 },
-    metal: { targetHue: 36, hueMix: 0.35, satScale: 1.02, lumScale: 0.98, lumBias: 0 },
+    metal: { targetHue: 36, hueMix: 0.45, satScale: 1.06, lumScale: 1.0, lumBias: 0.005 },
     useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/vip-front.webp",
     backSrc: "public/art/card-back-vip.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
-    leather: { hue: 296, sat: 0.34, lumScale: 1.02, lumBias: 0.015 },
-    metal: { targetHue: 40, hueMix: 0.45, satScale: 1.06, lumScale: 1.02, lumBias: 0.005 },
+    leather: { hue: 296, sat: 0.36, lumScale: 1.02, lumBias: 0.015 },
+    metal: { targetHue: 40, hueMix: 0.5, satScale: 1.08, lumScale: 1.03, lumBias: 0.005 },
     useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/cabin-front.webp",
     backSrc: "public/art/card-back-cabin.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
-    leather: { hue: 158, sat: 0.4, lumScale: 0.96, lumBias: 0.01 },
-    metal: { targetHue: 31, hueMix: 0.55, satScale: 1.12, lumScale: 0.99, lumBias: 0 },
-    useBackCornerOrnaments: true,
+    leather: { hue: 156, sat: 0.42, lumScale: 0.96, lumBias: 0.01 },
+    metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/observatory-front.webp",
     backSrc: "public/art/card-back-observatory.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
-    leather: { hue: 226, sat: 0.44, lumScale: 1.05, lumBias: 0.02 },
+    leather: { hue: 226, sat: 0.46, lumScale: 1.05, lumBias: 0.02 },
     metal: { targetHue: 214, hueMix: 0.85, satScale: 0.08, lumScale: 1.04, lumBias: 0.02 },
-    useBackCornerOrnaments: true,
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/quest-heroic-front.webp",
@@ -429,25 +437,25 @@ const frontSpecs: FrontSpec[] = [
     out: "src/presentation/art/spring-front.webp",
     backSrc: "public/art/card-back-spring.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
-    leather: { hue: 142, sat: 0.34, lumScale: 1.0, lumBias: 0.01 },
-    metal: { targetHue: 36, hueMix: 0.45, satScale: 1.05, lumScale: 1.02, lumBias: 0.01 },
-    useBackCornerOrnaments: true,
+    leather: { hue: 142, sat: 0.36, lumScale: 1.0, lumBias: 0.01 },
+    metal: { targetHue: 34, hueMix: 0.48, satScale: 1.05, lumScale: 1.03, lumBias: 0.01 },
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/summer-front.webp",
     backSrc: "public/art/card-back-summer.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 194, sat: 0.56, lumScale: 1.06, lumBias: 0.015 },
-    metal: { targetHue: 42, hueMix: 0.55, satScale: 1.12, lumScale: 1.04, lumBias: 0.01 },
-    useBackCornerOrnaments: true,
+    metal: { targetHue: 42, hueMix: 0.6, satScale: 1.14, lumScale: 1.05, lumBias: 0.01 },
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/autumn-front.webp",
     backSrc: "public/art/card-back-autumn.webp",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 22, sat: 0.52, lumScale: 0.96, lumBias: 0.01 },
-    metal: { targetHue: 28, hueMix: 0.55, satScale: 1.12, lumScale: 0.99, lumBias: 0 },
-    useBackCornerOrnaments: true,
+    metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/winter-front.webp",
@@ -455,7 +463,7 @@ const frontSpecs: FrontSpec[] = [
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 214, sat: 0.48, lumScale: 1.06, lumBias: 0.02 },
     metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
-    useBackCornerOrnaments: true,
+    useBackCornerOrnaments: false,
   },
   {
     out: "src/presentation/art/arcane-sanctum-front.webp",

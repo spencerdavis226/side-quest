@@ -413,6 +413,11 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   // Short Safari toolbar viewport (852x320) still keeps HUD & centered 3:2 card cleanly inside without scroll.
   await poseSafe({ top: 0, right: 59, bottom: 0, left: 59 }, false);
   await resizeTo(page, { width: 852, height: 320 }, ".game-card");
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".app.playing")!.getBoundingClientRect().height <=
+      321,
+  );
   const safariMetrics = await page.evaluate(() => {
     const root = document.querySelector("#root")!;
     const card = document.querySelector(".game-card")!.getBoundingClientRect();

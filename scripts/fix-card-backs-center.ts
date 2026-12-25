@@ -127,9 +127,9 @@ const ARTIFACT_DIR =
 export const BACK_JOBS: BackJob[] = [
   {
     id: "core",
-    src: "assets/source/card-back-symmetric.png",
+    src: `${ARTIFACT_DIR}/tavern_card_back_1798205900242.jpg`,
     out: "public/art/card-back.webp",
-    quality: 78,
+    quality: 82,
     rEnv: 242,
   },
   {
@@ -148,21 +148,21 @@ export const BACK_JOBS: BackJob[] = [
   },
   {
     id: "speakeasy",
-    src: `${ARTIFACT_DIR}/card_back_speakeasy_1798168237524.jpg`,
+    src: `${ARTIFACT_DIR}/speakeasy_card_back_fullbleed_1798206101764.jpg`,
     out: "public/art/card-back-speakeasy.webp",
     quality: 82,
     rEnv: 242,
   },
   {
     id: "vip",
-    src: `${ARTIFACT_DIR}/card_back_vip_1798168237878.jpg`,
+    src: `${ARTIFACT_DIR}/vip_card_back_symmetrical_1798206224395.jpg`,
     out: "public/art/card-back-vip.webp",
     quality: 82,
     rEnv: 242,
   },
   {
     id: "cabin",
-    src: `${ARTIFACT_DIR}/card_back_cabin_1798168237519.jpg`,
+    src: `${ARTIFACT_DIR}/cabin_card_back_fullbleed_1798206277574.jpg`,
     out: "public/art/card-back-cabin.webp",
     quality: 82,
     rEnv: 242,

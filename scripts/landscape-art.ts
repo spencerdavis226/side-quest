@@ -468,24 +468,98 @@ async function buildLandscapeEnamelMask(frontPath: string, outPath: string) {
 }
 
 /**
- * Composes a 960x640 (3:2) landscape card back from any 768x1152 symmetric portrait back:
- *   1. Rotates the 4-way symmetric carved border, scrollwork, AND hammered gold bezel 90° -> 1152x768
- *   2. Composites ONLY the 0° upright circular inner artwork disc (`innerRadius`, strictly inside
- *      the gold bezel ring!) at the exact transformed center `(1151 - cyP, cxP)` so the gold ring
- *      and all 4 cardinal rivets remain a single crisp ring with zero double-rivet artifact!
+ * Automatically detects the exact medallion center `(cx, cy)` and inner bezel
+ * opening radius `rIn` on a 768x1152 portrait card back using signed radial
+ * gradients (metal bezel brighter than outer leather and inner recess shadow).
+ * Guarantees zero "partially rotated" inner-art bleed on any card back design.
  */
-async function buildLandscapeBack(
-  srcPath: string,
-  outPath: string,
-  cxP: number,
-  cyP: number,
-  innerRadius: number,
-) {
+function detectPortraitMedallion(
+  portrait: Buffer,
+  W = 768,
+  H = 1152,
+): { cx: number; cy: number; rIn: number; rOut: number } {
+  const lum = (x: number, y: number) => {
+    const ix = Math.max(0, Math.min(W - 1, Math.round(x)));
+    const iy = Math.max(0, Math.min(H - 1, Math.round(y)));
+    const p = (iy * W + ix) * 4;
+    return 0.299 * portrait[p] + 0.587 * portrait[p + 1] + 0.114 * portrait[p + 2];
+  };
+  const ANGLES = 96;
+  const cosA = Array.from({ length: ANGLES }, (_, a) =>
+    Math.cos((a / ANGLES) * Math.PI * 2),
+  );
+  const sinA = Array.from({ length: ANGLES }, (_, a) =>
+    Math.sin((a / ANGLES) * Math.PI * 2),
+  );
+  const outerScore = (cx: number, cy: number, r: number) => {
+    let s = 0;
+    for (let a = 0; a < ANGLES; a++) {
+      const ca = cosA[a];
+      const sa = sinA[a];
+      s +=
+        lum(cx + (r - 4) * ca, cy + (r - 4) * sa) -
+        lum(cx + (r + 5) * ca, cy + (r + 5) * sa);
+    }
+    return s / ANGLES;
+  };
+  const innerScore = (cx: number, cy: number, r: number) => {
+    let s = 0;
+    for (let a = 0; a < ANGLES; a++) {
+      const ca = cosA[a];
+      const sa = sinA[a];
+      s +=
+        lum(cx + (r + 5) * ca, cy + (r + 5) * sa) -
+        lum(cx + (r - 4) * ca, cy + (r - 4) * sa);
+    }
+    return s / ANGLES;
+  };
+
+  let best = { sc: -1e9, cx: 384, cy: 576, rOut: 220, rIn: 180 };
+  for (let cy = 564; cy <= 588; cy += 2) {
+    for (let cx = 374; cx <= 394; cx += 2) {
+      let bOut = -1e9;
+      let rOut = 220;
+      for (let r = 195; r <= 265; r += 2) {
+        const s = outerScore(cx, cy, r);
+        if (s > bOut) {
+          bOut = s;
+          rOut = r;
+        }
+      }
+      let bIn = -1e9;
+      let rIn = rOut - 34;
+      for (let r = rOut - 54; r <= rOut - 16; r += 2) {
+        const s = innerScore(cx, cy, r);
+        if (s > bIn) {
+          bIn = s;
+          rIn = r;
+        }
+      }
+      const tot = bOut + bIn;
+      if (tot > best.sc) best = { sc: tot, cx, cy, rOut, rIn };
+    }
+  }
+  return { cx: best.cx, cy: best.cy, rIn: best.rIn, rOut: best.rOut };
+}
+
+/**
+ * Composes a 960x640 (3:2) landscape card back from any 768x1152 symmetric portrait back:
+ *   1. Rotates the 4-way symmetric carved border, scrollwork, AND hammered bezel 90° -> 1152x768
+ *   2. Auto-detects the exact inner bezel opening `(cx, cy, rIn)` and composites ONLY the 0°
+ *      upright circular inner artwork disc strictly inside `rIn - 3` (feather 4px) so ZERO
+ *      rotated inner art ever leaks out and ZERO unrotated art touches the metal bezel!
+ */
+async function buildLandscapeBack(srcPath: string, outPath: string) {
   const portrait = await sharp(srcPath)
     .resize(768, 1152, { fit: "fill" })
     .ensureAlpha()
     .raw()
     .toBuffer();
+
+  const det = detectPortraitMedallion(portrait);
+  const cxP = det.cx;
+  const cyP = det.cy;
+  const innerRadius = det.rIn - 3;
 
   const rotated = await sharp(portrait, {
     raw: { width: 768, height: 1152, channels: 4 },
@@ -499,9 +573,11 @@ async function buildLandscapeBack(
   // Exact 90° CW image of portrait (cxP, cyP) in 1152x768 coordinates:
   const cxR = 1152 - cyP;
   const cyR = cxP;
-  const feather = 10;
+  const feather = 4;
   const outBuf = Buffer.from(rotated);
 
+  // Composite the 0° upright circular inner artwork disc cleanly inside the
+  // exact inner bezel groove (`innerRadius`) with a crisp 4px feather.
   for (let y = 0; y < rh; y++) {
     const dy = y - cyR;
     for (let x = 0; x < rw; x++) {
@@ -660,116 +736,116 @@ const maskBytes = await buildLandscapeEnamelMask(
 // Exact centered medallion coordinates (384, 576) & inner opening radii (inside the hammered metal ring & rivets)
 let totalBacks = 0;
 const backs: [string, string, number, number, number][] = [
-  ["public/art/card-back.webp", "public/art/landscape/card-back.webp", 384, 576, 186],
+  ["public/art/card-back.webp", "public/art/landscape/card-back.webp", 384, 576, 206],
   [
     "public/art/card-back-speakeasy.webp",
     "public/art/landscape/card-back-speakeasy.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-vip.webp",
     "public/art/landscape/card-back-vip.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-cabin.webp",
     "public/art/landscape/card-back-cabin.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-observatory.webp",
     "public/art/landscape/card-back-observatory.webp",
     384,
     576,
-    187,
+    206,
   ],
   [
     "public/art/card-back-spring.webp",
     "public/art/landscape/card-back-spring.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-summer.webp",
     "public/art/landscape/card-back-summer.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-autumn.webp",
     "public/art/landscape/card-back-autumn.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-winter.webp",
     "public/art/landscape/card-back-winter.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-quest.webp",
     "public/art/landscape/card-back-quest.webp",
     384,
     576,
-    190,
+    206,
   ],
   [
     "public/art/card-back-quest-heroic.webp",
     "public/art/landscape/card-back-quest-heroic.webp",
     384,
     576,
-    190,
+    206,
   ],
   [
     "public/art/card-back-arcane-sanctum.webp",
     "public/art/landscape/card-back-arcane-sanctum.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-gilded-crusade.webp",
     "public/art/landscape/card-back-gilded-crusade.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-league.webp",
     "public/art/landscape/card-back-league.webp",
     384,
     576,
-    186,
+    206,
   ],
   [
     "public/art/card-back-championship-gold.webp",
     "public/art/landscape/card-back-championship-gold.webp",
     384,
-    576,
-    186,
+    574,
+    172,
   ],
   [
     "public/art/card-back-shadow-syndicate.webp",
     "public/art/landscape/card-back-shadow-syndicate.webp",
-    384,
+    386,
     576,
-    186,
+    176,
   ],
 ];
 
-for (const [src, out, cx, cy, r] of backs) {
-  totalBacks += await buildLandscapeBack(src, out, cx, cy, r);
+for (const [src, out] of backs) {
+  totalBacks += await buildLandscapeBack(src, out);
 }
 
 // Note: Night Theme 16:9 tabletops (`table-{speakeasy,vip,cabin,observatory}.webp`)

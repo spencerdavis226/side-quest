@@ -76,31 +76,13 @@ dialog p,
 }
 .primary {
   position: relative;
-  /* A deliberate fallback while the painted border image loads or offline
-     image recovery is underway; never leave a raw square tan rectangle. */
-  background: linear-gradient(
-      180deg,
-      var(--ui-primary-1, #ebc681),
-      var(--ui-primary-2, #ae7c3e)
-    )
-    border-box;
-  border: solid var(--ui-primary-border, #a77536);
-  border-width: 14px 22px;
-  border-image: url("/art/button.webp") 110 210 fill / 14px 22px stretch;
+  border: 1.5px solid var(--ui-primary-border, #a77536);
   border-radius: 14px;
-  padding: 0 12px;
+  padding: 0 18px;
   min-height: 68px;
   font-size: 1.65rem;
   font-weight: 700;
   line-height: 1.05;
-  color: var(--ui-primary-ink, #34210f);
-  box-shadow: 0 5px 10px var(--ui-primary-shadow, #0008);
-  text-shadow: 0 1px #ffe7b080;
-}
-html[data-table]:not([data-table="tavern"]) .primary {
-  border-image: none;
-  border: 1.5px solid var(--ui-primary-border, #a77536);
-  border-radius: 14px;
   background: linear-gradient(
     180deg,
     var(--ui-primary-1, #ebc681),
@@ -411,20 +393,7 @@ html[data-table]:not([data-table="tavern"]) .primary {
   margin-top: 8px;
 }
 dialog {
-  /* Quiet interior beneath body text; the painted frame keeps its richness. */
-  background:
-    linear-gradient(#16312eeb, #16312eeb),
-    url("/art/panel.webp") center/cover;
-  border: 24px solid transparent;
-  border-image: url("/art/panel.webp") 120 / 24px stretch;
-  border-radius: 0;
-  padding: 12px 16px;
-  box-shadow: 0 25px 80px #000a;
-  animation: panel-enter var(--motion-dialog, 220ms)
-    cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-html[data-table]:not([data-table="tavern"]) dialog:not(.tray) {
-  border-image: none;
+  /* Unified themed dialog surface across all 15 themes (including Tavern). */
   border: 1.5px solid var(--ui-modal-border, #916f43);
   border-radius: 16px;
   background:
@@ -434,9 +403,12 @@ html[data-table]:not([data-table="tavern"]) dialog:not(.tray) {
       transparent 40%
     ),
     var(--ui-modal-bg, #16312e);
+  padding: 14px 16px;
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.14),
     0 25px 80px #000b;
+  animation: panel-enter var(--motion-dialog, 220ms)
+    cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 dialog.closing {
   animation: panel-exit var(--motion-dialog-exit, 180ms)
@@ -465,15 +437,7 @@ dialog.closing {
 .recovery {
   text-align: center;
   margin: 30px 0;
-  padding: 24px 12px;
-  border: 18px solid transparent;
-  border-image: url("/art/panel.webp") 120 / 18px stretch;
-  background:
-    linear-gradient(#17312beb, #17312beb),
-    url("/art/panel.webp") center/cover;
-}
-html[data-table]:not([data-table="tavern"]) .recovery {
-  border-image: none;
+  padding: 24px 16px;
   border: 1.5px solid var(--ui-modal-border, #916f43);
   border-radius: 16px;
   background: var(--ui-modal-bg, #16312e);
@@ -1321,19 +1285,9 @@ html[data-table]:not([data-table="tavern"]) .recovery {
 }
 .icon-button.menu-button,
 .icon-button.hud-stud {
-  border: 0;
-  border-radius: 50%;
-  /* The bezel's ring is 84% of its square; scale it to the circle's edge. */
-  background: url("/art/bezel.webp") center / 119% no-repeat
-    var(--ui-stud-bg, #16312e);
-  box-shadow:
-    0 3px 0 var(--chrome-edge, #150e09),
-    0 7px 12px #000a;
-}
-html[data-table]:not([data-table="tavern"]) .icon-button.menu-button,
-html[data-table]:not([data-table="tavern"]) .icon-button.hud-stud {
   border: 1.5px solid var(--ui-stud-border, #916f43);
-  background: var(--ui-stud-bg, #16312e);
+  border-radius: 50%;
+  background: var(--ui-stud-bg, linear-gradient(180deg, #254842, #142a27));
   color: var(--ui-stud-ink, #f0d29b);
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.18),
