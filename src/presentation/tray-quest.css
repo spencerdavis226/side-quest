@@ -6,27 +6,6 @@
 
 .tray-quest {
   --t-ink: #3a2414;
-  --t-shell:
-    radial-gradient(
-      140% 60% at 50% 0%,
-      rgb(255 210 150 / 0.18),
-      transparent 60%
-    ),
-    repeating-linear-gradient(
-      23deg,
-      rgb(0 0 0 / 0.05) 0 2px,
-      transparent 2px 6px
-    ),
-    linear-gradient(180deg, #5e371b 0%, #4a2913 45%, #2e180a 100%);
-  --t-rim: #b98a4c;
-  --t-grab: rgb(255 220 170 / 0.45);
-  --t-close: radial-gradient(circle at 40% 35%, #8a2a1a, #4a0f08 75%);
-  --t-close-edge: #d9a45a;
-  --t-close-ink: #ffe2b0;
-  --t-tab: #d8b98a;
-  --t-tab-on: #3a1e0a;
-  --t-count: #7a1a12;
-  --t-count-ink: #ffe9c8;
   --t-alert: #ff5a3a;
   --t-alert-ring: #2a0e04;
   --t-ready: #6ae08a;
@@ -34,8 +13,6 @@
   --qt-parch: #f1e2bf;
   --qt-ink: #3a2414;
   --qt-ink-soft: #6a4a2a;
-  --qt-gilt: linear-gradient(180deg, #fff1c2 0%, #e6b85a 45%, #a0701e 100%);
-  --qt-brass: #c9993e;
   --qt-rule: rgb(90 56 24 / 0.28);
   font-family: var(--font-card-title);
 }
@@ -48,14 +25,14 @@
   background:
     radial-gradient(
       circle at 18px 18px,
-      #f6d27a 0 5px,
-      #8a5a14 6px 8px,
+      var(--qh-gold, #f6d27a) 0 5px,
+      var(--qt-brass, #8a5a14) 6px 8px,
       transparent 9px
     ),
     radial-gradient(
       circle at calc(100% - 18px) 18px,
-      #f6d27a 0 5px,
-      #8a5a14 6px 8px,
+      var(--qh-gold, #f6d27a) 0 5px,
+      var(--qt-brass, #8a5a14) 6px 8px,
       transparent 9px
     );
 }
@@ -63,7 +40,7 @@
   content: "";
   position: absolute;
   inset: 7px 7px -10px;
-  border: 1.5px dashed rgb(255 214 160 / 0.4);
+  border: 1.5px dashed color-mix(in srgb, var(--qh-gold, #ffd6a0) 42%, transparent);
   border-radius: 20px 20px 0 0;
 }
 
@@ -83,9 +60,9 @@
   border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
   background: radial-gradient(
     circle at 38% 32%,
-    #d0412c 0%,
-    #9a1e12 45%,
-    #5a0c06 100%
+    var(--qh-seal-1, #d0412c) 0%,
+    var(--qh-seal-2, #9a1e12) 45%,
+    var(--qh-seal-3, #5a0c06) 100%
   );
   box-shadow: none;
   color: #f6b8a4;
@@ -95,7 +72,7 @@
   width: 28px;
   height: 28px;
   filter: none;
-  fill: #7a140a;
+  fill: var(--qh-seal-line, #7a140a);
 }
 .qt-titles {
   display: grid;
@@ -106,11 +83,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #e6c48c;
+  color: var(--qh-dim, #e6c48c);
   font: 600 13px / 1.1 var(--font-tavern);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.85;
+  opacity: 0.92;
 }
 .qt-title {
   margin: 0;
@@ -141,17 +118,21 @@
   gap: 3px;
   padding: 6px 10px 6px 8px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #e6c06a, #a77a26);
+  background: linear-gradient(
+    180deg,
+    var(--qh-place-1, #e6c06a),
+    var(--qt-brass, #a77a26)
+  );
   box-shadow:
     inset 0 1px rgb(255 245 200 / 0.8),
     inset 0 -2px 0 rgb(80 50 10 / 0.4);
-  color: #3a1e06;
+  color: var(--ui-metal-ink, #3a1e06);
 }
 .qt-vitals .crawl-icon {
   width: 18px;
   height: 18px;
   align-self: center;
-  background: #a8180e;
+  background: var(--qh-vial-2, #a8180e);
 }
 .qt-vitals b {
   font: 800 20px / 1 var(--font-card-title);
@@ -592,10 +573,10 @@
       rgb(255 230 180 / 0.08),
       transparent 60%
     ),
-    linear-gradient(180deg, #3a2a1c, #1e140c);
+    linear-gradient(180deg, var(--qh-bar-1, #3a2a1c), var(--qh-bar-2, #1e140c));
   box-shadow:
-    0 0 0 2px #7a5a2c,
-    0 0 0 4px #2a1a0a;
+    0 0 0 2px var(--qt-brass, #7a5a2c),
+    0 0 0 4px var(--chrome-edge, #2a1a0a);
 }
 .tray-quest .inv-socket .crawl-icon {
   background: linear-gradient(180deg, #e6d4ff, #a88ae0);
@@ -603,8 +584,8 @@
 }
 .tray-quest .inv-slot.picked .inv-socket {
   box-shadow:
-    0 0 0 2px #ffe2a0,
-    0 0 0 4px #8a5a14;
+    0 0 0 2px var(--qh-gold, #ffe2a0),
+    0 0 0 4px var(--qt-brass, #8a5a14);
 }
 .tray-quest .inv-cell.empty .inv-socket {
   background: rgb(90 56 24 / 0.08);
@@ -624,8 +605,12 @@
 }
 .tray-quest .inspect-mark {
   border-radius: 12px;
-  background: linear-gradient(180deg, #3a2a1c, #1e140c);
-  box-shadow: 0 0 0 2px #b48a3c;
+  background: linear-gradient(
+    180deg,
+    var(--qh-bar-1, #3a2a1c),
+    var(--qh-bar-2, #1e140c)
+  );
+  box-shadow: 0 0 0 2px var(--qt-brass, #b48a3c);
 }
 .tray-quest .inspect-mark .crawl-icon {
   background: linear-gradient(180deg, #e6d4ff, #a88ae0);
@@ -1053,7 +1038,11 @@
 }
 .tray-quest .dock-tab {
   border-radius: 10px;
-  background: linear-gradient(180deg, #5a3419, #3a1e0c);
+  background: linear-gradient(
+    180deg,
+    var(--qh-bar-1, #5a3419),
+    var(--qh-bar-2, #3a1e0c)
+  );
   box-shadow:
     inset 0 1px rgb(255 214 160 / 0.25),
     inset 0 0 0 1px rgb(0 0 0 / 0.35);
@@ -1144,9 +1133,13 @@
 }
 .tray-quest .menu-row-icon {
   border-radius: 50%;
-  background: linear-gradient(180deg, #3a2a1c, #1e140c);
-  box-shadow: 0 0 0 2px #b48a3c;
-  color: #f1d395;
+  background: linear-gradient(
+    180deg,
+    var(--qh-bar-1, #3a2a1c),
+    var(--qh-bar-2, #1e140c)
+  );
+  box-shadow: 0 0 0 2px var(--qt-brass, #b48a3c);
+  color: var(--qh-gold, #f1d395);
 }
 .tray-quest .menu-row-words strong {
   font-family: var(--font-tavern);

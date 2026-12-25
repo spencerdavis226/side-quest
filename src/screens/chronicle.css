@@ -9,7 +9,7 @@
   margin: 10px 0 0;
   font-family: var(--font-tavern);
   font-size: 1.25rem;
-  color: var(--gold);
+  color: var(--ui-ink-heading, #dfb76f);
 }
 .chronicle-tally {
   display: flex;
@@ -21,7 +21,7 @@
 .chronicle-tally strong {
   font-family: var(--font-tavern);
   font-size: 1.8rem;
-  color: var(--cream);
+  color: var(--ui-ink, #f5e6c8);
 }
 .chronicle-seals {
   display: grid;
@@ -50,25 +50,25 @@
 }
 .chronicle-seals .seal-wax {
   fill: none;
-  stroke: color-mix(in srgb, var(--gold) 55%, transparent);
+  stroke: color-mix(in srgb, var(--ui-metal-mid, #dfb76f) 55%, transparent);
   stroke-width: 18;
   stroke-dasharray: 40 30;
 }
 .chronicle-seals .seal-mark {
-  fill: color-mix(in srgb, var(--gold) 22%, transparent);
+  fill: color-mix(in srgb, var(--ui-metal-mid, #dfb76f) 22%, transparent);
 }
 /* Slain: wax in the dragon's colours, the mark pressed in. */
 .chronicle-seals li.slain .seal {
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
 }
 .chronicle-seals li.slain .seal-wax {
-  fill: var(--dragon-deep);
-  stroke: var(--dragon);
+  fill: var(--dragon-deep, var(--ui-chrome-2));
+  stroke: var(--dragon, var(--ui-chrome-border-hi));
   stroke-width: 10;
   stroke-dasharray: none;
 }
 .chronicle-seals li.slain .seal-mark {
-  fill: color-mix(in srgb, var(--dragon) 70%, #fff);
+  fill: color-mix(in srgb, var(--dragon, var(--ui-metal-hi)) 70%, #fff);
 }
 .chronicle-fell {
   margin: 0;
@@ -89,12 +89,12 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-bottom: 1px solid var(--ui-divider, rgb(223 183 111 / 0.25));
   padding-bottom: 3px;
 }
 .chronicle-counts dd {
   margin: 0;
-  color: var(--cream);
+  color: var(--ui-ink, #f5e6c8);
 }
 .chronicle-feats,
 .chronicle-unlocks {
@@ -117,7 +117,7 @@
 .chronicle-unlocks strong {
   font-family: var(--font-tavern);
   font-size: 1.1rem;
-  color: var(--cream);
+  color: var(--ui-ink, #f5e6c8);
 }
 .chronicle-ballads {
   display: grid;
@@ -178,6 +178,6 @@
   height: 40px;
 }
 .chronicle-rivals em {
-  color: #e07a6a;
+  color: var(--ui-danger-ink, #e07a6a);
   font-style: normal;
 }

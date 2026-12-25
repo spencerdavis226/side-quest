@@ -5,15 +5,15 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #f5e6c8;
-  background: #271c11;
+  color: var(--ui-ink, #f5e6c8);
+  background: var(--chrome, #271c11);
   font-synthesis: none;
   font-size: 16px;
   /* iOS enlarges text in landscape (iPad plays there) unless told not to. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  --gold: #dfb76f;
-  --cream: #f5e6c8;
+  --gold: var(--ui-ink-heading, #dfb76f);
+  --cream: var(--ui-ink, #f5e6c8);
   /* The wood's edge colour. iOS shows the page background (cached at launch)
      wherever the page is not painted yet, so this value, the page background
      and the manifest stay identical to the wood's edge. */
@@ -45,31 +45,9 @@
   --z-particles: 56;
   --z-flier: 58;
   --z-blast: 60;
-  /* Mode-aware painted table surface and card back (default: Tavern). */
+  /* Mode-aware painted table surface and card back (overridden in theme-palettes.css). */
   --table-art: url("/art/table.webp");
   --card-back-art: url("/art/card-back.webp");
-}
-html[data-table="quest"] {
-  --table-art: url("/art/table-quest.webp");
-}
-html[data-table="league"] {
-  --table-art: url("/art/table-league.webp");
-}
-html[data-table="speakeasy"] {
-  --table-art: url("/art/table-speakeasy.webp");
-  --card-back-art: url("/art/card-back-speakeasy.webp");
-}
-html[data-table="vip"] {
-  --table-art: url("/art/table-vip.webp");
-  --card-back-art: url("/art/card-back-vip.webp");
-}
-html[data-table="cabin"] {
-  --table-art: url("/art/table-cabin.webp");
-  --card-back-art: url("/art/card-back-cabin.webp");
-}
-html[data-table="observatory"] {
-  --table-art: url("/art/table-observatory.webp");
-  --card-back-art: url("/art/card-back-observatory.webp");
 }
 @media (min-width: 700px) {
   :root {
@@ -130,13 +108,17 @@ html.standalone .status-edge {
   height: calc(var(--top-safe) + 14px);
   background:
     var(--edge-fade),
-    radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9) 0 0 / 100%
-      var(--backdrop-height) no-repeat,
+    radial-gradient(
+      ellipse at 50% 40%,
+      var(--ui-table-vignette-a, #110c0760),
+      var(--ui-table-vignette-b, #100c0ac9)
+    )
+      0 0 / 100% var(--backdrop-height) no-repeat,
     var(--table-art) center
       calc((var(--backdrop-height) - max(150vw, var(--backdrop-height))) / 2) /
       max(100vw, calc(var(--backdrop-height) * 2 / 3))
       max(150vw, var(--backdrop-height)) no-repeat;
-  background-color: #18110c;
+  background-color: var(--chrome-edge, #18110c);
   /* No pointer-events: none: WebKit's sampling hit test may honour it and
      skip the strip. Nothing tappable sits under the inset. */
 }
@@ -169,9 +151,13 @@ body:before {
   height: var(--backdrop-height);
   z-index: -1;
   background:
-    radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9),
+    radial-gradient(
+      ellipse at 50% 40%,
+      var(--ui-table-vignette-a, #110c0760),
+      var(--ui-table-vignette-b, #100c0ac9)
+    ),
     var(--table-art) center/cover no-repeat;
-  background-color: #211811;
+  background-color: var(--chrome, #271c11);
   pointer-events: none;
 }
 /* The installed app's top edge: below the status bar, which iOS paints flat
@@ -180,18 +166,23 @@ body:before {
    (.status-edge) paints the same fade over the top of it. */
 html.standalone {
   --edge-fade: linear-gradient(
-      #18110c,
-      #18110c var(--top-safe),
-      #18110c00 calc(var(--top-safe) + 56px)
+      var(--chrome-edge, #18110c),
+      var(--chrome-edge, #18110c) var(--top-safe),
+      color-mix(in srgb, var(--chrome-edge, #18110c) 0%, transparent)
+        calc(var(--top-safe) + 56px)
     )
     0 0 / 100% calc(var(--top-safe) + 56px) no-repeat;
 }
 html.standalone body:before {
   background:
     var(--edge-fade),
-    radial-gradient(ellipse at 50% 40%, #110c0760, #100c0ac9),
+    radial-gradient(
+      ellipse at 50% 40%,
+      var(--ui-table-vignette-a, #110c0760),
+      var(--ui-table-vignette-b, #100c0ac9)
+    ),
     var(--table-art) center/cover no-repeat;
-  background-color: #211811;
+  background-color: var(--chrome, #271c11);
 }
 button,
 input {
@@ -212,10 +203,10 @@ button:disabled {
 button:focus-visible {
   outline: none;
   filter: brightness(1.08);
-  box-shadow: inset 0 0 0 3px #f8d38c !important;
+  box-shadow: inset 0 0 0 3px var(--ui-focus-ring, #f8d38c) !important;
 }
 input:focus-visible {
-  outline: 3px solid #f8d38c;
+  outline: 3px solid var(--ui-focus-ring, #f8d38c);
   outline-offset: 6px;
 }
 .game-card:focus-visible {
@@ -227,7 +218,7 @@ input:focus-visible {
 /* Its face takes the inset ring instead (the back, or the front's frame). */
 .game-card:focus-visible .card-back,
 .game-card:focus-visible .study-face {
-  box-shadow: inset 0 0 0 4px #f8d38c;
+  box-shadow: inset 0 0 0 4px var(--ui-focus-ring, #f8d38c);
 }
 /* Not the card: a filter on the 3D card flattens it and re-rasters it on
    every press. */
@@ -291,15 +282,15 @@ p {
     bold clamp(4.6rem, 18vw, 6.2rem)/0.83 Georgia,
     serif;
   letter-spacing: -4px;
-  color: #f6deb0;
+  color: var(--ui-ink, #f6deb0);
   text-shadow:
-    0 3px 0 #8e6233,
-    0 6px 1px #301b0e,
+    0 3px 0 var(--ui-metal-lo, #8e6233),
+    0 6px 1px var(--chrome-edge, #301b0e),
     0 14px 24px #0008;
 }
 .intro em {
   font-weight: normal;
-  color: #deb679;
+  color: var(--ui-metal-mid, #deb679);
   letter-spacing: -3px;
 }
 .setup-section {
@@ -312,7 +303,7 @@ p {
   font:
     normal 1.5rem Georgia,
     serif;
-  color: #eed8ad;
+  color: var(--ui-ink-heading, #eed8ad);
   text-shadow: 0 2px #000;
 }
 .lengths {
@@ -337,15 +328,15 @@ p {
 }
 .pack[aria-pressed="false"] {
   /* Available but unselected: stays readable so it never reads as disabled. */
-  --pack-mark-bg: #23180d;
-  --pack-mark-border: #8a6a3d;
-  --pack-mark-ink: #e6cf9f;
+  --pack-mark-bg: var(--chrome-edge, #23180d);
+  --pack-mark-border: var(--ui-chrome-border, #8a6a3d);
+  --pack-mark-ink: var(--ui-ink, #e6cf9f);
 }
 .pack-copy strong {
   font:
     bold 1.5rem/1.1 Georgia,
     serif;
-  color: #f2ddb6;
+  color: var(--ui-ink, #f2ddb6);
   text-shadow: 0 2px #000;
 }
 .checkbox {
@@ -357,8 +348,8 @@ p {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--pack-mark-bg, #cba464);
-  border: 2px solid var(--pack-mark-border, #e4c68c);
+  background: var(--pack-mark-bg, var(--ui-metal-mid, #cba464));
+  border: 2px solid var(--pack-mark-border, var(--ui-metal-hi, #e4c68c));
   box-shadow: 0 2px 4px #0008;
   /* The glyph stays in the DOM for tests; the visible mark is drawn so the
      plus and the check are geometrically centred rather than font-dependent. */
@@ -370,7 +361,7 @@ p {
   position: absolute;
   inset: 0;
   margin: auto;
-  background: var(--pack-mark-ink, #2b301f);
+  background: var(--pack-mark-ink, var(--ui-metal-ink, #2b301f));
 }
 /* Unselected: a drawn plus, two equal bars. */
 [aria-pressed="false"] .checkbox::before {
@@ -386,8 +377,8 @@ p {
   width: 6px;
   height: 11px;
   background: none;
-  border-right: 2px solid var(--pack-mark-ink, #2b301f);
-  border-bottom: 2px solid var(--pack-mark-ink, #2b301f);
+  border-right: 2px solid var(--pack-mark-ink, var(--ui-metal-ink, #2b301f));
+  border-bottom: 2px solid var(--pack-mark-ink, var(--ui-metal-ink, #2b301f));
   transform: translate(-1px, -3px) rotate(45deg);
 }
 [aria-pressed="true"] .checkbox::after {
@@ -395,7 +386,7 @@ p {
 }
 .primary {
   width: 100%;
-  color: #34210f;
+  color: var(--ui-primary-ink, #34210f);
   transition: transform 0.16s;
 }
 .primary:active:not(:disabled) {
@@ -408,11 +399,11 @@ p {
   border: 0;
   padding: 13px 5px;
   margin: 10px auto 0;
-  color: #edcc90;
+  color: var(--ui-ink-heading, #edcc90);
 }
 .notice {
-  background: #47331c;
-  border: 1px solid #b49768;
+  background: var(--ui-notice-bg, #47331c);
+  border: 1px solid var(--ui-chrome-border, #b49768);
   padding: 14px;
   border-radius: 10px;
   margin: 16px 0;
@@ -421,10 +412,10 @@ p {
 .pack-hint {
   margin: 12px 2px 0;
   padding: 10px 12px 10px 14px;
-  border-left: 3px solid #bd9457;
+  border-left: 3px solid var(--ui-chrome-border-hi, #bd9457);
   border-radius: 0 8px 8px 0;
-  background: #1d1710b3;
-  color: #f0dcb4;
+  background: var(--ui-hint-bg, #1d1710b3);
+  color: var(--ui-ink, #f0dcb4);
   font-size: 1.15rem;
   line-height: 1.4;
 }
@@ -473,7 +464,7 @@ p {
   flex-grow: 2;
 }
 .muted {
-  color: #ac9472;
+  color: var(--ui-ink-muted, #ac9472);
 }
 .card-stage {
   position: relative;
@@ -507,8 +498,8 @@ p {
   border-radius: var(--card-radius);
   background: var(--card-back-art, url("/art/card-back.webp")) center/100% 100%;
   box-shadow:
-    0 3px 0 #6a4c2f,
-    0 5px 0 #271a11,
+    0 3px 0 var(--ui-card-shadow-1, #6a4c2f),
+    0 5px 0 var(--ui-card-shadow-2, #271a11),
     0 9px 15px #0008;
   pointer-events: none;
 }
@@ -577,8 +568,8 @@ p {
   /* The lifted card owns its shadow so it foreshortens with the turn instead of
      reading as a stationary slab behind an edge-on surface. */
   box-shadow:
-    0 4px 0 #5b3c25,
-    0 7px 0 #281b11,
+    0 4px 0 var(--ui-card-shadow-1, #5b3c25),
+    0 7px 0 var(--ui-card-shadow-2, #281b11),
     0 18px 22px #0007,
     0 35px 48px #0005;
   transform-style: preserve-3d;
@@ -676,11 +667,14 @@ dialog {
   width: min(calc(100% - 32px), 440px);
   max-height: calc(var(--app-height) * 0.85);
   overflow: auto;
-  color: #f4dfb7;
+  color: var(--ui-ink, #f4dfb7);
 }
 dialog::backdrop {
-  background:
-    radial-gradient(ellipse at 50% 28%, #1c130b73, #0a0705e6 72%), #0a0705cc;
+  background: var(
+    --ui-modal-backdrop,
+    radial-gradient(ellipse at 50% 28%, #1c130b73, #0a0705e6 72%),
+    #0a0705cc
+  );
   animation: backdrop-in var(--motion-dialog, 220ms) ease-out;
 }
 dialog.closing::backdrop {
@@ -707,16 +701,16 @@ dialog p {
   justify-content: space-between;
   background: none;
   border: 0;
-  border-bottom: 1px solid #a7825144;
+  border-bottom: 1px solid var(--ui-divider, #a7825144);
   width: 100%;
   padding: 12px 0;
   text-align: left;
 }
 .menu-row > span {
-  color: #e7be78;
+  color: var(--ui-ink-heading, #e7be78);
 }
 .danger {
-  color: #edae88;
+  color: var(--ui-danger-ink, #edae88);
 }
 .previous-card {
   display: flex;
@@ -739,11 +733,11 @@ dialog p {
     normal 3.8rem/0.98 Georgia,
     serif;
   letter-spacing: -2px;
-  color: #efd5a1;
+  color: var(--ui-ink-heading, #efd5a1);
   margin-bottom: 24px;
 }
 .complete em {
-  color: #d6ac65;
+  color: var(--ui-metal-mid, #d6ac65);
 }
 .complete > p {
   font-size: 1.2rem;
@@ -753,9 +747,9 @@ dialog p {
   display: block;
   margin: 25px auto 0;
   padding: 12px;
-  border: 1px solid #b89763;
+  border: 1px solid var(--ui-chrome-border, #b89763);
   border-radius: 10px;
-  color: #ebc98d;
+  color: var(--ui-ink-heading, #ebc98d);
   min-height: 50px;
 }
 @media (min-width: 700px) {
@@ -814,24 +808,48 @@ dialog p {
     scroll-behavior: auto !important;
   }
 }
-/* Pokémon League: every card in the game wears the Ancient Mew back. */
+/* Pokémon League: every card in the game wears the active League back. */
 .league-deck .card-stage:before,
 .league-deck .card-stage:after,
 .league-deck .deck-under,
 .league-deck .card-back {
-  background-image: url("/art/card-back-league.webp");
+  background-image: var(--card-back-art, url("/art/card-back-league.webp"));
 }
-/* The Quest: every card in the game wears the carved Oak & Dragon back,
-   upgrading to charred obsidian & crimson-gold on Heroic runs. */
+/* The Quest: every card in the game wears the active Quest back,
+   upgrading to charred obsidian & crimson-gold on Dragonhold Heroic runs. */
 .quest-deck .card-stage:before,
 .quest-deck .card-stage:after,
 .quest-deck .deck-under,
 .quest-deck .card-back {
-  background-image: url("/art/card-back-quest.webp");
+  background-image: var(--card-back-art, url("/art/card-back-quest.webp"));
 }
-.quest-deck.heroic-deck .card-stage:before,
-.quest-deck.heroic-deck .card-stage:after,
-.quest-deck.heroic-deck .deck-under,
-.quest-deck.heroic-deck .card-back {
+:is(
+    html[data-table="quest"],
+    html[data-table="dragonhold"],
+    html:not([data-table])
+  )
+  .quest-deck.heroic-deck
+  .card-stage:before,
+:is(
+    html[data-table="quest"],
+    html[data-table="dragonhold"],
+    html:not([data-table])
+  )
+  .quest-deck.heroic-deck
+  .card-stage:after,
+:is(
+    html[data-table="quest"],
+    html[data-table="dragonhold"],
+    html:not([data-table])
+  )
+  .quest-deck.heroic-deck
+  .deck-under,
+:is(
+    html[data-table="quest"],
+    html[data-table="dragonhold"],
+    html:not([data-table])
+  )
+  .quest-deck.heroic-deck
+  .card-back {
   background-image: url("/art/card-back-quest-heroic.webp");
 }

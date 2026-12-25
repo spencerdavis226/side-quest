@@ -1992,10 +1992,10 @@
   border-radius: 10px;
   background:
     linear-gradient(180deg, #ffffff1a, transparent 40%),
-    url("/art/card-back-quest.webp") center / cover,
-    #2a1d12;
+    var(--card-back-art, url("/art/card-back-quest.webp")) center / cover,
+    var(--chrome-edge, #2a1d12);
   box-shadow:
-    0 0 0 2px #bd9457,
+    0 0 0 2px var(--ui-chrome-border-hi, #bd9457),
     0 10px 24px #000c;
 }
 .tarot-back.fan {

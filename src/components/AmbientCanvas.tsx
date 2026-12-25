@@ -1,13 +1,18 @@
 import { useEffect, useRef } from "react";
 import { stillMotion } from "../presentation/motion";
 
-/** Handcrafted ambient particle behavior for each tabletop world (Phase 10). */
+/** Handcrafted ambient particle behavior for each tabletop world. */
 export type AmbientBehavior =
   | "embers"
   | "lounge"
   | "champagne"
   | "fireflies"
   | "stars"
+  | "petals"
+  | "sunbeams"
+  | "leaves"
+  | "frost"
+  | "arcane"
   | "spores"
   | "bubbles"
   | "snow"
@@ -41,31 +46,87 @@ const SPECS: Readonly<Record<string, AmbientSpec>> = {
   },
   speakeasy: {
     behavior: "lounge",
-    count: 34,
+    count: 38,
     colors: ["#ffe4a6", "#e6b458", "#fff4d4", "#d97a6c"],
     speed: 12,
-    sizeRange: [1.5, 3.8],
+    sizeRange: [1.5, 4.0],
   },
   vip: {
     behavior: "champagne",
-    count: 40,
+    count: 42,
     colors: ["#fff3cf", "#ebd08c", "#d8a8f0", "#ffe8a6"],
     speed: 22,
-    sizeRange: [2.0, 5.4],
+    sizeRange: [2.0, 5.6],
   },
   cabin: {
     behavior: "fireflies",
-    count: 34,
+    count: 38,
     colors: ["#e8f89a", "#ffd470", "#c8f06a", "#ff9e4a"],
     speed: 16,
     sizeRange: [1.8, 4.2],
   },
   observatory: {
     behavior: "stars",
-    count: 46,
+    count: 48,
     colors: ["#eef5ff", "#b8d4ff", "#ffe9ba", "#9ab8ff"],
     speed: 6,
-    sizeRange: [1.2, 3.4],
+    sizeRange: [1.2, 3.6],
+  },
+  spring: {
+    behavior: "petals",
+    count: 38,
+    colors: ["#ffd9e2", "#f4b4c2", "#fff2cf", "#ffe6ec"],
+    speed: 16,
+    sizeRange: [2.2, 5.2],
+  },
+  summer: {
+    behavior: "sunbeams",
+    count: 38,
+    colors: ["#ffe49a", "#f4c058", "#9be7f2", "#fff6d6"],
+    speed: 14,
+    sizeRange: [1.8, 4.8],
+  },
+  autumn: {
+    behavior: "leaves",
+    count: 36,
+    colors: ["#e88c3a", "#c84f24", "#f0b954", "#ffb066"],
+    speed: 19,
+    sizeRange: [2.4, 5.4],
+  },
+  winter: {
+    behavior: "frost",
+    count: 48,
+    colors: ["#ffffff", "#d8ecff", "#a9d6f8", "#eef7ff"],
+    speed: 24,
+    sizeRange: [1.6, 4.6],
+  },
+  "arcane-sanctum": {
+    behavior: "arcane",
+    count: 42,
+    colors: ["#d8b468", "#b98cff", "#f5de9a", "#8d63e6"],
+    speed: 15,
+    sizeRange: [1.6, 4.4],
+  },
+  "gilded-crusade": {
+    behavior: "sunbeams",
+    count: 42,
+    colors: ["#fff2c4", "#ebc262", "#ffcf76", "#ffd6a0"],
+    speed: 15,
+    sizeRange: [1.8, 4.8],
+  },
+  "championship-gold": {
+    behavior: "champion",
+    count: 46,
+    colors: ["#fff6cc", "#f5c84c", "#ffe694", "#a8c8ff"],
+    speed: 18,
+    sizeRange: [1.8, 5.0],
+  },
+  "shadow-syndicate": {
+    behavior: "sparks",
+    count: 40,
+    colors: ["#ff7088", "#c888ff", "#e8eef8", "#ff4868"],
+    speed: 25,
+    sizeRange: [1.4, 3.8],
   },
   tower: {
     behavior: "stars",
@@ -178,28 +239,70 @@ interface Mote {
   alpha: number;
   color: string;
   depth: number;
+  kind: 0 | 1 | 2;
+  rot: number;
+  spin: number;
+}
+
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-function spawnMote(w: number, h: number, spec: AmbientSpec, randomY: boolean): Mote {
+function spawnMote(
+  w: number,
+  h: number,
+  spec: AmbientSpec,
+  randomY: boolean,
+): Mote {
   const depth = rand(0.45, 1.0);
   const size = rand(spec.sizeRange[0], spec.sizeRange[1]) * depth;
   const color = spec.colors[Math.floor(Math.random() * spec.colors.length)];
   const x = rand(0, w);
+  const rKind = Math.random();
+  const kind: 0 | 1 | 2 = rKind < 0.34 ? 0 : rKind < 0.68 ? 1 : 2;
   let y = randomY ? rand(0, h) : h + size * 2;
   let vx = rand(-8, 8) * depth;
   let vy = -spec.speed * rand(0.55, 1.35) * depth;
 
-  if (spec.behavior === "snow") {
-    y = randomY ? rand(0, h) : -size * 2;
-    vx = rand(-14, 10) * depth;
-    vy = spec.speed * rand(0.65, 1.35) * depth;
+  if (
+    spec.behavior === "snow" ||
+    spec.behavior === "frost" ||
+    spec.behavior === "petals" ||
+    spec.behavior === "leaves"
+  ) {
+    y = randomY ? rand(0, h) : -size * 3;
+    vx = rand(-14, 12) * depth;
+    vy = spec.speed * rand(0.6, 1.3) * depth;
+    if (spec.behavior === "leaves" && kind === 2) {
+      // Rising harvest lantern embers
+      y = randomY ? rand(0, h) : h + size * 2;
+      vx = rand(-6, 6) * depth;
+      vy = -spec.speed * rand(0.55, 1.05) * depth;
+    }
   } else if (spec.behavior === "stars") {
     y = rand(0, h);
-    vx = rand(-2.5, 2.5);
-    vy = rand(-2.5, 2.5);
-  } else if (spec.behavior === "fireflies" || spec.behavior === "spores") {
+    vx = rand(-2.5, 2.5) * depth;
+    vy = rand(-2.5, 2.5) * depth;
+  } else if (spec.behavior === "fireflies") {
+    if (kind === 2) {
+      // Rising hearth sparks
+      y = randomY ? rand(0, h) : h + size * 2;
+      vx = rand(-6, 6) * depth;
+      vy = -spec.speed * rand(0.85, 1.45) * depth;
+    } else {
+      y = rand(0, h);
+      vx = rand(-14, 14) * depth;
+      vy = rand(-10, 10) * depth;
+    }
+  } else if (spec.behavior === "spores" || spec.behavior === "sunbeams") {
     y = randomY ? rand(0, h) : h + size * 2;
     vx = rand(-10, 10) * depth;
     vy = -spec.speed * rand(0.35, 0.95) * depth;
@@ -217,9 +320,12 @@ function spawnMote(w: number, h: number, spec: AmbientSpec, randomY: boolean): M
     size,
     phase: rand(0, Math.PI * 2),
     freq: rand(0.8, 2.4),
-    alpha: rand(0.28, 0.72) * depth,
+    alpha: rand(0.32, 0.78) * depth,
     color,
     depth,
+    kind,
+    rot: rand(0, Math.PI * 2),
+    spin: rand(-1.4, 1.4),
   };
 }
 
@@ -227,7 +333,7 @@ function spawnMote(w: number, h: number, spec: AmbientSpec, randomY: boolean): M
  * tabletop edges sparkle while cards remain razor-clean from 5 feet away. */
 function edgeWeight(x: number, y: number, w: number, h: number): number {
   const landscape = w > h * 1.2;
-  const cx = landscape ? 0.56 : 0.5;
+  const cx = 0.5;
   const dx = (x / w - cx) * 2;
   const dy = (y / h - 0.5) * 2;
   const r = landscape
@@ -239,7 +345,55 @@ function edgeWeight(x: number, y: number, w: number, h: number): number {
   return 0.24 + 0.76 * t * t * (3 - 2 * t);
 }
 
-/** GPU-friendly ambient tabletop particle canvas (Phase 10). Automatically
+function spawnRimShootingStar(w: number, h: number): ShootingStar | null {
+  if (w < 120 || h < 120) return null;
+  // Pick a corner along the outer rim so the streak glides tangentially outside
+  // the central reading zone (edgeWeight > 0.7).
+  const corner = Math.floor(Math.random() * 4);
+  const x = corner % 2 === 0 ? rand(w * 0.04, w * 0.18) : rand(w * 0.82, w * 0.96);
+  const y = corner < 2 ? rand(h * 0.04, h * 0.18) : rand(h * 0.82, h * 0.96);
+  if (edgeWeight(x, y, w, h) <= 0.7) return null;
+  const angleBase =
+    corner === 0
+      ? rand(-0.15, 0.35)
+      : corner === 1
+        ? rand(Math.PI - 0.35, Math.PI + 0.15)
+        : corner === 2
+          ? rand(-0.35, 0.15)
+          : rand(Math.PI - 0.15, Math.PI + 0.35);
+  const speed = rand(210, 310);
+  return {
+    x,
+    y,
+    vx: Math.cos(angleBase) * speed,
+    vy: Math.sin(angleBase) * speed,
+    life: 0,
+    maxLife: rand(0.55, 0.85),
+    color: Math.random() < 0.65 ? "#eef5ff" : "#ffe9ba",
+  };
+}
+
+function drawFourPointStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rot = 0,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.quadraticCurveTo(0, 0, 0, r);
+  ctx.quadraticCurveTo(0, 0, -r, 0);
+  ctx.quadraticCurveTo(0, 0, 0, -r);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** GPU-friendly ambient tabletop particle canvas (Phase 10+). Automatically
  * stops animating when hidden, idle, or under Reduced Motion. */
 export function AmbientCanvas({
   scene,
@@ -274,6 +428,8 @@ export function AmbientCanvas({
     const motes: Mote[] = Array.from({ length: spec.count }, () =>
       spawnMote(w, h, spec, true),
     );
+    let shootingStar: ShootingStar | null = null;
+    let nextShoot = rand(4.5, 9.5);
 
     let raf = 0;
     let last = performance.now();
@@ -290,44 +446,106 @@ export function AmbientCanvas({
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
         const sway = Math.sin(elapsed * m.freq + m.phase);
-        m.x += (m.vx + sway * (spec.behavior === "snow" ? 14 : 9)) * dt;
-        m.y += m.vy * dt;
+        const swayY = Math.cos(elapsed * m.freq * 0.73 + m.phase * 1.4);
+        m.rot += m.spin * dt;
+
+        if (spec.behavior === "fireflies" && m.kind !== 2) {
+          // Curved organic sinusoidal wander
+          m.x += (m.vx + sway * 16) * dt;
+          m.y += (m.vy + swayY * 12) * dt;
+        } else {
+          const swayAmp =
+            spec.behavior === "snow" || spec.behavior === "frost"
+              ? 14
+              : spec.behavior === "petals" || spec.behavior === "leaves"
+                ? 22
+                : 9;
+          m.x += (m.vx + sway * swayAmp) * dt;
+          m.y += m.vy * dt;
+        }
 
         // Wrap / recycle motes seamlessly at screen bounds.
-        if (spec.behavior === "snow") {
-          if (m.y > h + 12) {
-            m.y = -8;
+        const falling =
+          spec.behavior === "snow" ||
+          spec.behavior === "frost" ||
+          spec.behavior === "petals" ||
+          (spec.behavior === "leaves" && m.kind !== 2);
+        const wandering =
+          spec.behavior === "stars" ||
+          (spec.behavior === "fireflies" && m.kind !== 2);
+
+        if (falling) {
+          if (m.y > h + 14) {
+            m.y = -10;
             m.x = rand(0, w);
           }
-        } else if (spec.behavior === "stars") {
-          if (m.x < -6) m.x = w + 6;
-          else if (m.x > w + 6) m.x = -6;
-          if (m.y < -6) m.y = h + 6;
-          else if (m.y > h + 6) m.y = -6;
+        } else if (wandering) {
+          if (m.x < -12) m.x = w + 12;
+          else if (m.x > w + 12) m.x = -12;
+          if (m.y < -12) m.y = h + 12;
+          else if (m.y > h + 12) m.y = -12;
         } else {
           if (m.y < -14) {
             m.y = h + 10;
             m.x = rand(0, w);
           }
         }
-        if (m.x < -16) m.x = w + 16;
-        else if (m.x > w + 16) m.x = -16;
+        if (m.x < -18) m.x = w + 18;
+        else if (m.x > w + 18) m.x = -18;
 
         const pulse =
           spec.behavior === "stars" ||
           spec.behavior === "fireflies" ||
-          spec.behavior === "lounge"
+          spec.behavior === "lounge" ||
+          spec.behavior === "arcane"
             ? 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * m.freq * 1.4 + m.phase))
             : 0.72 + 0.28 * sway;
 
-        const alpha = m.alpha * pulse * edgeWeight(m.x, m.y, w, h);
+        const weight = edgeWeight(m.x, m.y, w, h);
+        const alpha = m.alpha * pulse * weight;
         if (alpha < 0.02) continue;
 
         ctx.globalAlpha = alpha;
         ctx.fillStyle = m.color;
+        ctx.strokeStyle = m.color;
 
-        if (spec.behavior === "champagne" || spec.behavior === "bubbles") {
-          ctx.strokeStyle = m.color;
+        if (spec.behavior === "champagne") {
+          if (m.kind === 0) {
+            // Dual-layer hollow specular bubble
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = alpha * 0.36;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, Math.max(0.8, m.size * 0.66), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = alpha * 0.78;
+            ctx.beginPath();
+            ctx.arc(
+              m.x - m.size * 0.32,
+              m.y - m.size * 0.32,
+              Math.max(0.75, m.size * 0.24),
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          } else if (m.kind === 1) {
+            // Soft gold-leaf bokeh
+            ctx.globalAlpha = alpha * 0.34;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 1.65, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.72;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.68, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Violet / champagne stardust
+            drawFourPointStar(ctx, m.x, m.y, m.size * 1.1, m.rot * 0.4);
+          }
+        } else if (spec.behavior === "bubbles") {
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
@@ -342,29 +560,185 @@ export function AmbientCanvas({
             Math.PI * 2,
           );
           ctx.fill();
-        } else if (spec.behavior === "stars" && m.size > 2.2) {
-          // Crisp four-point starlight glint
-          const r = m.size * 1.45;
-          ctx.beginPath();
-          ctx.moveTo(m.x, m.y - r);
-          ctx.quadraticCurveTo(m.x, m.y, m.x + r, m.y);
-          ctx.quadraticCurveTo(m.x, m.y, m.x, m.y + r);
-          ctx.quadraticCurveTo(m.x, m.y, m.x - r, m.y);
-          ctx.quadraticCurveTo(m.x, m.y, m.x, m.y - r);
-          ctx.fill();
+        } else if (spec.behavior === "lounge") {
+          if (m.kind === 0) {
+            // Rotating 4-point Art Deco diamond-cut gold glint
+            drawFourPointStar(ctx, m.x, m.y, m.size * 1.55, m.rot);
+          } else if (m.kind === 1) {
+            // Subtle warm wisp
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.rot * 0.25);
+            ctx.globalAlpha = alpha * 0.42;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, m.size * 2.2, m.size * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Drifting amber dust + warm halo
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.25;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (spec.behavior === "stars") {
+          if (m.size > 1.9 || m.kind === 0) {
+            drawFourPointStar(ctx, m.x, m.y, m.size * 1.45);
+          } else {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (spec.behavior === "fireflies") {
+          if (m.kind === 2) {
+            // Rising hearth spark
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.78, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.3;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 1.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Pulsing firefly core + soft lantern aura
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.28;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (spec.behavior === "petals") {
+          if (m.kind === 2) {
+            // Warm sunlit pollen mote
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Tumbling curved cherry-blossom petal
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.rot);
+            ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(m.rot * 0.7)));
+            const r = m.size * 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.bezierCurveTo(r * 0.95, -r * 0.4, r * 0.85, r * 0.75, 0, r);
+            ctx.bezierCurveTo(-r * 0.85, r * 0.75, -r * 0.95, -r * 0.4, 0, -r);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (spec.behavior === "leaves") {
+          if (m.kind === 2) {
+            // Warm harvest lantern ember
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.28;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 1.9, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Tumbling russet/gold autumn leaf silhouette
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.rot);
+            ctx.scale(1, 0.6 + 0.4 * Math.abs(Math.sin(m.rot * 0.6)));
+            const r = m.size * 1.65;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(r * 0.95, 0, 0, r);
+            ctx.quadraticCurveTo(-r * 0.95, 0, 0, -r);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (spec.behavior === "frost") {
+          if (m.kind === 0 && m.size > 2.2) {
+            // Crystalline 6-arm snowflake
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.rot * 0.5);
+            ctx.lineWidth = 1;
+            const r = m.size * 1.45;
+            for (let arm = 0; arm < 3; arm++) {
+              const a = (arm * Math.PI) / 3;
+              const dx = Math.cos(a) * r;
+              const dy = Math.sin(a) * r;
+              ctx.beginPath();
+              ctx.moveTo(-dx, -dy);
+              ctx.lineTo(dx, dy);
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (m.kind === 1) {
+            drawFourPointStar(ctx, m.x, m.y, m.size * 1.25, m.rot * 0.2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (spec.behavior === "sunbeams") {
+          if (m.kind === 0) {
+            ctx.globalAlpha = alpha * 0.32;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.78;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            drawFourPointStar(ctx, m.x, m.y, m.size * 1.15, m.rot * 0.3);
+          }
+        } else if (spec.behavior === "arcane") {
+          if (m.kind === 0) {
+            // Slow-rotating small geometric diamond rune
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.rot * 0.4);
+            const r = m.size * 1.35;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-r, 0);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Luminous mana wisp
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = alpha * 0.3;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.size * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else if (spec.behavior === "mist") {
-          const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.size * 2.2);
+          const g = ctx.createRadialGradient(
+            m.x,
+            m.y,
+            0,
+            m.x,
+            m.y,
+            m.size * 2.2,
+          );
           g.addColorStop(0, m.color);
           g.addColorStop(1, "transparent");
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size * 2.2, 0, Math.PI * 2);
           ctx.fill();
-        } else if (
-          spec.behavior === "lounge" ||
-          spec.behavior === "champion"
-        ) {
-          // Diamond-cut gold glint or soft warm bokeh
+        } else if (spec.behavior === "champion") {
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
           ctx.fill();
@@ -372,8 +746,18 @@ export function AmbientCanvas({
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size * 2.3, 0, Math.PI * 2);
           ctx.fill();
+        } else if (spec.behavior === "sparks" && m.kind === 0) {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(Math.atan2(m.vy, m.vx));
+          ctx.lineWidth = Math.max(1, m.size * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(-m.size * 1.8, 0);
+          ctx.lineTo(m.size * 1.8, 0);
+          ctx.stroke();
+          ctx.restore();
         } else {
-          // Soft glowing ember / firefly / snowflake / spore
+          // Soft glowing ember / snowflake / spore / prism mote
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
           ctx.fill();
@@ -381,6 +765,46 @@ export function AmbientCanvas({
             ctx.globalAlpha = alpha * 0.32;
             ctx.beginPath();
             ctx.arc(m.x, m.y, m.size * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Rare shooting-star streaks for Starlight/Observatory, strictly on outer rim
+      if (spec.behavior === "stars") {
+        if (!shootingStar) {
+          nextShoot -= dt;
+          if (nextShoot <= 0) {
+            shootingStar = spawnRimShootingStar(w, h);
+            nextShoot = rand(5.5, 11.5);
+          }
+        } else {
+          shootingStar.life += dt;
+          const prevX = shootingStar.x;
+          const prevY = shootingStar.y;
+          shootingStar.x += shootingStar.vx * dt;
+          shootingStar.y += shootingStar.vy * dt;
+          const tailX = shootingStar.x - shootingStar.vx * 0.14;
+          const tailY = shootingStar.y - shootingStar.vy * 0.14;
+          const rimHead = edgeWeight(shootingStar.x, shootingStar.y, w, h);
+          const rimTail = edgeWeight(tailX, tailY, w, h);
+          const progress = shootingStar.life / shootingStar.maxLife;
+          if (progress >= 1 || rimHead <= 0.7 || rimTail <= 0.7) {
+            shootingStar = null;
+          } else {
+            const fade = Math.sin(progress * Math.PI);
+            ctx.globalAlpha = 0.72 * fade;
+            ctx.strokeStyle = shootingStar.color;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(tailX, tailY);
+            ctx.lineTo(shootingStar.x, shootingStar.y);
+            ctx.stroke();
+            ctx.globalAlpha = 0.9 * fade;
+            ctx.fillStyle = shootingStar.color;
+            ctx.beginPath();
+            ctx.arc(prevX, prevY, 1.4, 0, Math.PI * 2);
             ctx.fill();
           }
         }

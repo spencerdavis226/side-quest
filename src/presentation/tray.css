@@ -22,7 +22,7 @@ dialog.tray {
   background: none;
   box-shadow: none;
   overflow: hidden;
-  color: var(--t-ink, #f4dfb7);
+  color: var(--t-ink, var(--ui-ink, #f4dfb7));
   animation: none;
   /* Above the table's banners, under the moments (an evolution plays over
      it and closes it). */
@@ -49,13 +49,15 @@ dialog.tray.closing::backdrop {
 .tray-scrim {
   position: absolute;
   inset: 0;
-  background:
+  background: var(
+    --ui-modal-backdrop,
     radial-gradient(
       ellipse at 50% 10%,
       rgb(20 12 6 / 0.35),
       rgb(4 2 1 / 0.82) 70%
     ),
-    rgb(4 2 1 / 0.35);
+    rgb(4 2 1 / 0.35)
+  );
   /* Fades in with the rise (Sheet.tsx, Web Animations). */
   /* Its own layer: the pull fades it every frame (gestures.ts). */
   will-change: opacity;

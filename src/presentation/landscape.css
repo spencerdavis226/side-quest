@@ -12,11 +12,15 @@
     --card-back-art: url("/art/landscape/card-back.webp");
     --stud-size: 50px;
   }
-  html[data-table="quest"] {
+  html[data-table="quest"],
+  html[data-table="dragonhold"] {
     --table-art: url("/art/landscape/table-quest.webp");
+    --card-back-art: url("/art/landscape/card-back-quest.webp");
   }
-  html[data-table="league"] {
+  html[data-table="league"],
+  html[data-table="ancient-temple"] {
     --table-art: url("/art/landscape/table-league.webp");
+    --card-back-art: url("/art/landscape/card-back-league.webp");
   }
   html[data-table="speakeasy"] {
     --table-art: url("/art/landscape/table-speakeasy.webp");
@@ -40,8 +44,12 @@
     height: var(--top-safe);
     background:
       var(--edge-fade),
-      radial-gradient(ellipse at 50% 45%, #110c0760, #100c0ac9) 0 0 / 100%
-        var(--backdrop-height) no-repeat,
+      radial-gradient(
+          ellipse at 50% 45%,
+          var(--ui-table-vignette-a, #110c0760),
+          var(--ui-table-vignette-b, #100c0ac9)
+        )
+        0 0 / 100% var(--backdrop-height) no-repeat,
       var(--table-art) center
         calc(
           (var(--backdrop-height) - max(calc(100vw * 9 / 16), var(--backdrop-height))) /
@@ -49,25 +57,55 @@
         ) /
         max(100vw, calc(var(--backdrop-height) * 16 / 9))
         max(calc(100vw * 9 / 16), var(--backdrop-height)) no-repeat;
-    background-color: #18110c;
+    background-color: var(--chrome-edge, #18110c);
   }
 
   .league-deck .card-stage:before,
   .league-deck .card-stage:after,
   .league-deck .deck-under,
   .league-deck .card-back {
-    background-image: url("/art/landscape/card-back-league.webp");
+    background-image: var(
+      --card-back-art,
+      url("/art/landscape/card-back-league.webp")
+    );
   }
   .quest-deck .card-stage:before,
   .quest-deck .card-stage:after,
   .quest-deck .deck-under,
   .quest-deck .card-back {
-    background-image: url("/art/landscape/card-back-quest.webp");
+    background-image: var(
+      --card-back-art,
+      url("/art/landscape/card-back-quest.webp")
+    );
   }
-  .quest-deck.heroic-deck .card-stage:before,
-  .quest-deck.heroic-deck .card-stage:after,
-  .quest-deck.heroic-deck .deck-under,
-  .quest-deck.heroic-deck .card-back {
+  :is(
+      html[data-table="quest"],
+      html[data-table="dragonhold"],
+      html:not([data-table])
+    )
+    .quest-deck.heroic-deck
+    .card-stage:before,
+  :is(
+      html[data-table="quest"],
+      html[data-table="dragonhold"],
+      html:not([data-table])
+    )
+    .quest-deck.heroic-deck
+    .card-stage:after,
+  :is(
+      html[data-table="quest"],
+      html[data-table="dragonhold"],
+      html:not([data-table])
+    )
+    .quest-deck.heroic-deck
+    .deck-under,
+  :is(
+      html[data-table="quest"],
+      html[data-table="dragonhold"],
+      html:not([data-table])
+    )
+    .quest-deck.heroic-deck
+    .card-back {
     background-image: url("/art/landscape/card-back-quest-heroic.webp");
   }
 
@@ -290,7 +328,7 @@
     min-height: 36px;
     padding: 4px 3px 2px;
     gap: 4px;
-    border-top: 1px solid rgb(241 211 149 / 0.14);
+    border-top: 1px solid var(--qh-groove, rgb(241 211 149 / 0.14));
     border-radius: 0 0 10px 10px;
   }
   .app.playing .qh-place-name {
@@ -359,7 +397,7 @@
     grid-row: 2;
     padding: 5px 3px 2px;
     gap: 4px;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-top: 1px solid var(--lh-border, rgb(255 255 255 / 0.1));
   }
   .app.playing .lh-place-name {
     font-size: 10.5px;

@@ -11,7 +11,7 @@
 
 .house-empty {
   margin: 4px 0 8px;
-  color: var(--muted, #d4c5a8);
+  color: var(--ui-ink-muted, #d4c5a8);
   font: 600 17px / 1.4 var(--font-tavern);
   text-align: center;
 }
@@ -28,9 +28,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid rgb(201 168 106 / 0.35);
+  border: 1px solid var(--ui-divider, rgb(201 168 106 / 0.35));
   border-radius: 12px;
-  background: rgb(0 0 0 / 0.28);
+  background: var(--ui-surface-well, rgb(0 0 0 / 0.28));
 }
 
 .house-row-info {
@@ -41,7 +41,7 @@
 }
 
 .house-row-info strong {
-  color: #f6e7c2;
+  color: var(--ui-ink, #f6e7c2);
   font: 700 18px / 1.2 var(--font-card-title);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -49,7 +49,7 @@
 }
 
 .house-row-info small {
-  color: #c9b58e;
+  color: var(--ui-ink-muted, #c9b58e);
   font: 600 14px / 1.2 var(--font-tavern);
 }
 
@@ -62,10 +62,10 @@
 .house-mini {
   min-height: 40px;
   padding: 0 12px;
-  border: 1px solid rgb(201 168 106 / 0.45);
+  border: 1px solid var(--ui-chrome-border, rgb(201 168 106 / 0.45));
   border-radius: 10px;
-  background: rgb(255 244 210 / 0.08);
-  color: #f6e7c2;
+  background: var(--ui-surface-glass, rgb(255 244 210 / 0.08));
+  color: var(--ui-ink, #f6e7c2);
   font: 700 14px / 1 var(--font-tavern);
   cursor: pointer;
 }
@@ -75,8 +75,8 @@
 }
 
 .house-mini.danger {
-  border-color: rgb(210 92 78 / 0.55);
-  color: #f2a49a;
+  border-color: var(--ui-danger-border, rgb(210 92 78 / 0.55));
+  color: var(--ui-danger-ink, #f2a49a);
 }
 
 .house-field {
@@ -86,7 +86,7 @@
 }
 
 .house-field label {
-  color: #e4cfa3;
+  color: var(--ui-ink-heading, #e4cfa3);
   font: 700 14px / 1 var(--font-tavern);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -97,15 +97,15 @@
   box-sizing: border-box;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1.5px solid rgb(201 168 106 / 0.45);
+  border: 1.5px solid var(--ui-chrome-border, rgb(201 168 106 / 0.45));
   border-radius: 10px;
-  background: rgb(14 10 7 / 0.72);
-  color: #fff4dc;
+  background: var(--ui-surface-well, rgb(14 10 7 / 0.72));
+  color: var(--ui-ink, #fff4dc);
   font: 600 17px / 1.3 var(--font-tavern), system-ui, sans-serif;
 }
 
 .house-input:focus {
-  outline: 2px solid #f2c94c;
+  outline: 2px solid var(--ui-focus-ring, #f2c94c);
   outline-offset: 1px;
 }
 
@@ -123,18 +123,18 @@ textarea.house-input {
 .house-kind {
   min-height: 42px;
   padding: 0 4px;
-  border: 1.5px solid rgb(201 168 106 / 0.35);
+  border: 1.5px solid var(--ui-chrome-border, rgb(201 168 106 / 0.35));
   border-radius: 10px;
-  background: rgb(0 0 0 / 0.25);
-  color: #d8c6a2;
+  background: var(--ui-surface-well, rgb(0 0 0 / 0.25));
+  color: var(--ui-ink-muted, #d8c6a2);
   font: 700 14px / 1 var(--font-tavern);
   cursor: pointer;
 }
 
 .house-kind[aria-pressed="true"] {
-  border-color: #f2c94c;
-  background: rgb(242 201 76 / 0.2);
-  color: #fff4dc;
+  border-color: var(--ui-chrome-border-hi, #f2c94c);
+  background: var(--ui-accent-glow, rgb(242 201 76 / 0.2));
+  color: var(--ui-ink, #fff4dc);
 }
 
 .house-composer {
@@ -142,9 +142,9 @@ textarea.house-input {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border: 1px solid rgb(201 168 106 / 0.32);
+  border: 1px solid var(--ui-divider, rgb(201 168 106 / 0.32));
   border-radius: 12px;
-  background: rgb(0 0 0 / 0.22);
+  background: var(--ui-surface-well, rgb(0 0 0 / 0.22));
 }
 
 .house-card-list {
@@ -162,19 +162,19 @@ textarea.house-input {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgb(255 244 210 / 0.06);
-  border: 1px solid rgb(201 168 106 / 0.2);
+  background: var(--ui-surface-glass, rgb(255 244 210 / 0.06));
+  border: 1px solid var(--ui-divider, rgb(201 168 106 / 0.2));
 }
 
 .house-card-item strong {
   display: block;
-  color: #f6e7c2;
+  color: var(--ui-ink, #f6e7c2);
   font: 700 16px / 1.2 var(--font-card-title);
 }
 
 .house-card-item small {
   display: block;
-  color: #c9b58e;
+  color: var(--ui-ink-muted, #c9b58e);
   font: 600 13px / 1.3 var(--font-tavern);
 }
 
@@ -183,8 +183,8 @@ textarea.house-input {
   margin-left: 6px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgb(242 201 76 / 0.16);
-  color: #f2c94c;
+  background: var(--ui-surface-glass, rgb(242 201 76 / 0.16));
+  color: var(--ui-ink-heading, #f2c94c);
   font: 700 11px / 1.2 var(--font-tavern);
   text-transform: uppercase;
   vertical-align: middle;
@@ -202,20 +202,20 @@ textarea.house-input {
   width: min(260px, 72vw);
   height: auto;
   border-radius: 14px;
-  border: 3px solid #c9a86a;
+  border: 3px solid var(--ui-chrome-border-hi, #c9a86a);
   box-shadow: 0 10px 26px rgb(0 0 0 / 0.5);
 }
 
 .house-qr-fallback {
   margin: 8px 0;
-  color: #e4cfa3;
+  color: var(--ui-ink-heading, #e4cfa3);
   font: 600 15px / 1.4 var(--font-tavern);
   text-align: center;
 }
 
 .house-qr-note {
   margin: 0;
-  color: #d4c5a8;
+  color: var(--ui-ink-muted, #d4c5a8);
   font: 600 15px / 1.35 var(--font-tavern);
   text-align: center;
 }
@@ -228,7 +228,7 @@ textarea.house-input {
 
 .house-error {
   margin: 0;
-  color: #f2a49a;
+  color: var(--ui-danger-ink, #f2a49a);
   font: 700 14px / 1.3 var(--font-tavern);
 }
 
@@ -245,12 +245,12 @@ textarea.house-input {
 
 .house-preview-head strong {
   display: block;
-  color: #fff4dc;
+  color: var(--ui-ink, #fff4dc);
   font: 800 24px / 1.2 var(--font-card-title);
 }
 
 .house-preview-head small {
-  color: #e4cfa3;
+  color: var(--ui-ink-heading, #e4cfa3);
   font: 600 15px / 1.3 var(--font-tavern);
 }
 

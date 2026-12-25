@@ -1,0 +1,613 @@
+/* ==========================================================================
+   Side Quest — Semantic UI Chrome Token Engine (SPEC.md §3D & §5)
+   Imported before theme.css so every screen, modal, HUD, and tray inherits
+   a cohesive palette per active theme while preserving Tavern defaults on :root.
+   ========================================================================== */
+
+:root {
+  /* Mode-aware tabletop & card back art (Tavern default) */
+  --table-art: url("/art/table.webp");
+  --card-back-art: url("/art/card-back.webp");
+
+  /* Core Chrome (Tavern invariants: --chrome #271c11 & --chrome-edge #18110c) */
+  --chrome: #271c11;
+  --chrome-edge: #18110c;
+  --ui-ink: #f5e6c8;
+  --ui-ink-muted: #d9c298;
+  --ui-ink-heading: #f0d29b;
+  --ui-chrome-1: #26463e;
+  --ui-chrome-2: #172a27;
+  --ui-chrome-pressed-1: #30584e;
+  --ui-chrome-pressed-2: #19332e;
+  --ui-chrome-pressed-ink: #fff4d9;
+  --ui-chrome-border: #916f43;
+  --ui-chrome-border-hi: #e6c078;
+  --ui-metal-hi: #f6dfa6;
+  --ui-metal-mid: #d1a75f;
+  --ui-metal-lo: #94703a;
+  --ui-metal-ink: #2a1808;
+  --ui-modal-bg: #16312e;
+  --ui-modal-border: #916f43;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #1c130b73, #0a0705e6 72%), #0a0705cc;
+  --ui-focus-ring: #f8d38c;
+  --ui-accent-glow: rgb(229 194 124 / 0.45);
+  --ui-danger-ink: #f2a99c;
+  --ui-danger-border: #c8473a;
+  --ui-danger-1: #6b241d;
+  --ui-danger-2: #36100d;
+  --ui-notice-bg: #47331c;
+  --ui-hint-bg: rgb(29 23 16 / 0.72);
+  --ui-divider: rgb(167 130 81 / 0.28);
+  --ui-surface-glass: rgb(255 244 210 / 0.08);
+  --ui-surface-well: rgb(0 0 0 / 0.28);
+  --ui-card-shadow-1: #6a4c2f;
+  --ui-card-shadow-2: #271a11;
+  --ui-table-vignette-a: #110c0760;
+  --ui-table-vignette-b: #100c0ac9;
+
+  /* Primary Button & Bezel Studs */
+  --ui-primary-1: #ebc681;
+  --ui-primary-2: #b88442;
+  --ui-primary-border: #a77536;
+  --ui-primary-ink: #261608;
+  --ui-primary-shadow: rgb(0 0 0 / 0.55);
+  --ui-stud-bg: #16312e;
+  --ui-stud-border: #916f43;
+  --ui-stud-ink: #f0d29b;
+  --ui-stud-muted: #c8b084;
+
+  /* Card Actions & Chips */
+  --ui-card-action-1: #2a6464;
+  --ui-card-action-2: #183d3d;
+  --ui-card-action-ink: #f5e5bd;
+  --ui-card-skip-1: #4a3a28;
+  --ui-card-skip-2: #2d2116;
+  --ui-card-skip-ink: #f5e5bd;
+  --ui-card-lost-1: #7a2a24;
+  --ui-card-lost-2: #4a1714;
+  --ui-card-lost-ink: #f5e5bd;
+  --ui-card-total-1: #ead39e;
+  --ui-card-total-2: #c9a86a;
+  --ui-card-total-ink: #2f1e0e;
+  --ui-banner-1: #f3d48a;
+  --ui-banner-2: #d3a24f;
+  --ui-banner-3: #c28a3c;
+  --ui-banner-ink: #3a2208;
+
+  /* Quest HUD & Tray defaults (Dragonhold baseline) */
+  --qh-bar-1: #4a2c16;
+  --qh-bar-2: #2a170a;
+  --qh-groove: rgb(241 211 149 / 0.24);
+  --qh-gold: #f1d395;
+  --qh-brass: #d9b471;
+  --qh-dim: #dfc28e;
+  --qh-seal-1: #d0412c;
+  --qh-seal-2: #9a1e12;
+  --qh-seal-3: #5a0c06;
+  --qh-seal-line: #6a0c06;
+  --qh-vial-1: #ff7a62;
+  --qh-vial-2: #c4180c;
+  --qh-vial-3: #6a0804;
+  --qh-place-1: #fff1c2;
+  --qh-place-2: #e6b85a;
+  --qh-place-3: #b07a24;
+  --qh-pip-glow: #ffe7a8;
+
+  /* League HUD & Tray defaults (Ancient Temple baseline) */
+  --lh-bar-1: rgb(32 42 54 / 0.94);
+  --lh-bar-2: rgb(12 17 23 / 0.96);
+  --lh-ink: #f4f8fb;
+  --lh-dim: #bfd0de;
+  --lh-glass: rgb(255 255 255 / 0.08);
+  --lh-border: rgb(255 255 255 / 0.14);
+  --lh-rim-glow: rgb(214 172 101 / 0.55);
+
+  /* Shared Tray defaults (overridden by Quest/League themes & skins) */
+  --t-shell: linear-gradient(180deg, #5e371b 0%, #4a2913 45%, #2e180a 100%);
+  --t-rim: #b98a4c;
+  --t-grab: rgb(255 220 170 / 0.5);
+  --t-close: radial-gradient(circle at 40% 35%, #8a2a1a, #4a0f08 75%);
+  --t-close-edge: #d9a45a;
+  --t-close-ink: #ffe2b0;
+  --t-tab: #e6cba0;
+  --t-tab-on: #3a1e0a;
+  --t-count: #7a1a12;
+  --t-count-ink: #ffe9c8;
+  --qt-gilt: linear-gradient(180deg, #fff1c2 0%, #e6b85a 45%, #a0701e 100%);
+  --qt-brass: #c9993e;
+  --lg-screen: #0b1d23;
+  --lg-glow: #6cf2ff;
+  --lg-panel: rgb(140 240 255 / 0.07);
+  --lg-line: rgb(140 240 255 / 0.22);
+  --lg-case-1: #3a1450;
+  --lg-case-2: #1e0a2a;
+  --lg-case-3: #12061a;
+  --lg-case-rim: #d9b45a;
+}
+
+/* ==========================================================================
+   Standard / Infinite Night Themes
+   ========================================================================== */
+
+html[data-table="speakeasy"] {
+  --table-art: url("/art/table-speakeasy.webp");
+  --card-back-art: url("/art/card-back-speakeasy.webp");
+
+  --chrome: #220b0f;
+  --chrome-edge: #160609;
+  --ui-ink: #faecd4;
+  --ui-ink-muted: #e0c298;
+  --ui-ink-heading: #f4d898;
+  --ui-chrome-1: #58141f;
+  --ui-chrome-2: #330910;
+  --ui-chrome-pressed-1: #781c2b;
+  --ui-chrome-pressed-2: #490d17;
+  --ui-chrome-pressed-ink: #fff5e0;
+  --ui-chrome-border: #b3833a;
+  --ui-chrome-border-hi: #f2cf84;
+  --ui-metal-hi: #fae0a2;
+  --ui-metal-mid: #d6a44e;
+  --ui-metal-lo: #986a24;
+  --ui-metal-ink: #241005;
+  --ui-modal-bg: #2e0b12;
+  --ui-modal-border: #c29144;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #2a0a1080, #0c0306e8 72%), #0c0306cc;
+  --ui-focus-ring: #f7da92;
+  --ui-accent-glow: rgb(214 164 78 / 0.45);
+  --ui-danger-ink: #ffb3a6;
+  --ui-danger-border: #d95248;
+  --ui-danger-1: #781b1a;
+  --ui-danger-2: #3e0b0b;
+  --ui-notice-bg: #4a141d;
+  --ui-hint-bg: rgb(28 8 12 / 0.8);
+  --ui-divider: rgb(214 164 78 / 0.28);
+  --ui-surface-glass: rgb(255 232 190 / 0.09);
+  --ui-surface-well: rgb(14 3 6 / 0.45);
+  --ui-card-shadow-1: #5a1c24;
+  --ui-card-shadow-2: #21080c;
+  --ui-table-vignette-a: #1a070b55;
+  --ui-table-vignette-b: #0c0305cc;
+
+  --ui-primary-1: #efd08a;
+  --ui-primary-2: #be8c3c;
+  --ui-primary-border: #d6a44e;
+  --ui-primary-ink: #241005;
+  --ui-primary-shadow: rgb(10 2 4 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #52131d, #2c080f);
+  --ui-stud-border: #c99746;
+  --ui-stud-ink: #f4d898;
+  --ui-stud-muted: #d4b078;
+
+  --ui-card-action-1: #6a1826;
+  --ui-card-action-2: #3e0b14;
+  --ui-card-action-ink: #faecd4;
+  --ui-card-skip-1: #422026;
+  --ui-card-skip-2: #261014;
+  --ui-card-skip-ink: #faecd4;
+  --ui-card-lost-1: #8a2220;
+  --ui-card-lost-2: #4e1010;
+  --ui-card-lost-ink: #faecd4;
+  --ui-card-total-1: #f2d692;
+  --ui-card-total-2: #c99848;
+  --ui-card-total-ink: #241005;
+  --ui-banner-1: #f4d892;
+  --ui-banner-2: #d4a048;
+  --ui-banner-3: #b8822e;
+  --ui-banner-ink: #241005;
+}
+
+html[data-table="vip"] {
+  --table-art: url("/art/table-vip.webp");
+  --card-back-art: url("/art/card-back-vip.webp");
+
+  --chrome: #1c0c24;
+  --chrome-edge: #120718;
+  --ui-ink: #fbf1df;
+  --ui-ink-muted: #dec8ea;
+  --ui-ink-heading: #f8e2a4;
+  --ui-chrome-1: #441c58;
+  --ui-chrome-2: #270e36;
+  --ui-chrome-pressed-1: #5d2778;
+  --ui-chrome-pressed-2: #37134b;
+  --ui-chrome-pressed-ink: #fff6e6;
+  --ui-chrome-border: #ba9b58;
+  --ui-chrome-border-hi: #f6de9e;
+  --ui-metal-hi: #fbf0c8;
+  --ui-metal-mid: #e4c882;
+  --ui-metal-lo: #a48644;
+  --ui-metal-ink: #220c29;
+  --ui-modal-bg: #281036;
+  --ui-modal-border: #c9aa66;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #220b3080, #09030ee8 72%), #09030ecc;
+  --ui-focus-ring: #fae4a6;
+  --ui-accent-glow: rgb(228 200 130 / 0.45);
+  --ui-danger-ink: #ffb6c2;
+  --ui-danger-border: #d95674;
+  --ui-danger-1: #741c38;
+  --ui-danger-2: #3e0b1d;
+  --ui-notice-bg: #3b174d;
+  --ui-hint-bg: rgb(22 8 30 / 0.8);
+  --ui-divider: rgb(228 200 130 / 0.28);
+  --ui-surface-glass: rgb(251 240 200 / 0.09);
+  --ui-surface-well: rgb(12 4 18 / 0.48);
+  --ui-card-shadow-1: #4a215c;
+  --ui-card-shadow-2: #1c0a26;
+  --ui-table-vignette-a: #18082055;
+  --ui-table-vignette-b: #09030dcc;
+
+  --ui-primary-1: #f6de9e;
+  --ui-primary-2: #c29c4c;
+  --ui-primary-border: #e4c882;
+  --ui-primary-ink: #220c29;
+  --ui-primary-shadow: rgb(8 2 12 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #431b56, #240d32);
+  --ui-stud-border: #d2b26a;
+  --ui-stud-ink: #f8e2a4;
+  --ui-stud-muted: #d0b6de;
+
+  --ui-card-action-1: #52226b;
+  --ui-card-action-2: #301142;
+  --ui-card-action-ink: #fbf1df;
+  --ui-card-skip-1: #3a224a;
+  --ui-card-skip-2: #21112c;
+  --ui-card-skip-ink: #fbf1df;
+  --ui-card-lost-1: #7e1e3c;
+  --ui-card-lost-2: #4a0e22;
+  --ui-card-lost-ink: #fbf1df;
+  --ui-card-total-1: #f6de9e;
+  --ui-card-total-2: #cfb068;
+  --ui-card-total-ink: #220c29;
+  --ui-banner-1: #f8e4aa;
+  --ui-banner-2: #dfc074;
+  --ui-banner-3: #be9848;
+  --ui-banner-ink: #220c29;
+}
+
+html[data-table="cabin"] {
+  --table-art: url("/art/table-cabin.webp");
+  --card-back-art: url("/art/card-back-cabin.webp");
+
+  --chrome: #18130e;
+  --chrome-edge: #100c08;
+  --ui-ink: #f7ebd4;
+  --ui-ink-muted: #d7c3a3;
+  --ui-ink-heading: #f0be8c;
+  --ui-chrome-1: #204a35;
+  --ui-chrome-2: #122c1f;
+  --ui-chrome-pressed-1: #2b6046;
+  --ui-chrome-pressed-2: #183b2a;
+  --ui-chrome-pressed-ink: #fff4e6;
+  --ui-chrome-border: #a6693d;
+  --ui-chrome-border-hi: #eba874;
+  --ui-metal-hi: #f6d4ac;
+  --ui-metal-mid: #cc7d47;
+  --ui-metal-lo: #8e4e24;
+  --ui-metal-ink: #1e0d04;
+  --ui-modal-bg: #183627;
+  --ui-modal-border: #b87344;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #16100a78, #080604e8 72%), #080604cc;
+  --ui-focus-ring: #f2be88;
+  --ui-accent-glow: rgb(204 125 71 / 0.45);
+  --ui-danger-ink: #ffb5a0;
+  --ui-danger-border: #d45238;
+  --ui-danger-1: #762516;
+  --ui-danger-2: #3d1109;
+  --ui-notice-bg: #3b2718;
+  --ui-hint-bg: rgb(18 14 10 / 0.78);
+  --ui-divider: rgb(204 125 71 / 0.28);
+  --ui-surface-glass: rgb(247 235 212 / 0.08);
+  --ui-surface-well: rgb(10 8 5 / 0.42);
+  --ui-card-shadow-1: #543722;
+  --ui-card-shadow-2: #1a110a;
+  --ui-table-vignette-a: #140e0855;
+  --ui-table-vignette-b: #0a0704cc;
+
+  --ui-primary-1: #f0ac76;
+  --ui-primary-2: #c4743e;
+  --ui-primary-border: #d88d56;
+  --ui-primary-ink: #1e0d04;
+  --ui-primary-shadow: rgb(6 4 2 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #214c37, #122a1e);
+  --ui-stud-border: #be7744;
+  --ui-stud-ink: #f2c898;
+  --ui-stud-muted: #cbb492;
+
+  --ui-card-action-1: #25583f;
+  --ui-card-action-2: #143424;
+  --ui-card-action-ink: #f7ebd4;
+  --ui-card-skip-1: #4a3322;
+  --ui-card-skip-2: #2a1b11;
+  --ui-card-skip-ink: #f7ebd4;
+  --ui-card-lost-1: #822c1c;
+  --ui-card-lost-2: #4c170e;
+  --ui-card-lost-ink: #f7ebd4;
+  --ui-card-total-1: #f0bc88;
+  --ui-card-total-2: #c67e48;
+  --ui-card-total-ink: #1e0d04;
+  --ui-banner-1: #f2c494;
+  --ui-banner-2: #d2844c;
+  --ui-banner-3: #ba6e3c;
+  --ui-banner-ink: #1e0d04;
+}
+
+html[data-table="observatory"] {
+  --table-art: url("/art/table-observatory.webp");
+  --card-back-art: url("/art/card-back-observatory.webp");
+
+  --chrome: #0d152c;
+  --chrome-edge: #070c1b;
+  --ui-ink: #eef4ff;
+  --ui-ink-muted: #c4d2ea;
+  --ui-ink-heading: #dce6f7;
+  --ui-chrome-1: #1a2f5e;
+  --ui-chrome-2: #0f1c3c;
+  --ui-chrome-pressed-1: #254280;
+  --ui-chrome-pressed-2: #162852;
+  --ui-chrome-pressed-ink: #f5f8ff;
+  --ui-chrome-border: #7f94b6;
+  --ui-chrome-border-hi: #cedcf2;
+  --ui-metal-hi: #eef5ff;
+  --ui-metal-mid: #b8c7dc;
+  --ui-metal-lo: #7a8da8;
+  --ui-metal-ink: #0c162c;
+  --ui-modal-bg: #122146;
+  --ui-modal-border: #8da2c4;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #0e1a3a80, #040712e8 72%), #040712cc;
+  --ui-focus-ring: #dce9ff;
+  --ui-accent-glow: rgb(184 199 220 / 0.42);
+  --ui-danger-ink: #ffb6c6;
+  --ui-danger-border: #cc5270;
+  --ui-danger-1: #6b1d36;
+  --ui-danger-2: #380c1b;
+  --ui-notice-bg: #1d2f5e;
+  --ui-hint-bg: rgb(10 18 40 / 0.8);
+  --ui-divider: rgb(184 199 220 / 0.28);
+  --ui-surface-glass: rgb(238 244 255 / 0.08);
+  --ui-surface-well: rgb(5 10 24 / 0.45);
+  --ui-card-shadow-1: #2c4170;
+  --ui-card-shadow-2: #0d162e;
+  --ui-table-vignette-a: #0a122855;
+  --ui-table-vignette-b: #040814cc;
+
+  --ui-primary-1: #d6e4f8;
+  --ui-primary-2: #94aacb;
+  --ui-primary-border: #b8c7dc;
+  --ui-primary-ink: #0c162c;
+  --ui-primary-shadow: rgb(3 6 16 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #1b3162, #0f1c3c);
+  --ui-stud-border: #8da2c4;
+  --ui-stud-ink: #e2ecfc;
+  --ui-stud-muted: #b6c5e0;
+
+  --ui-card-action-1: #203b74;
+  --ui-card-action-2: #112147;
+  --ui-card-action-ink: #eef4ff;
+  --ui-card-skip-1: #26334d;
+  --ui-card-skip-2: #151d2e;
+  --ui-card-skip-ink: #eef4ff;
+  --ui-card-lost-1: #6c2444;
+  --ui-card-lost-2: #3e1226;
+  --ui-card-lost-ink: #eef4ff;
+  --ui-card-total-1: #dce8f8;
+  --ui-card-total-2: #a8bcd8;
+  --ui-card-total-ink: #0c162c;
+  --ui-banner-1: #e4eefb;
+  --ui-banner-2: #b8c7dc;
+  --ui-banner-3: #94a8c4;
+  --ui-banner-ink: #0c162c;
+}
+
+/* ==========================================================================
+   The Quest Exclusive Themes (dragonhold + legacy quest alias)
+   ========================================================================== */
+
+html[data-table="quest"],
+html[data-table="dragonhold"] {
+  --table-art: url("/art/table-quest.webp");
+  --card-back-art: url("/art/card-back-quest.webp");
+
+  --chrome: #1d120a;
+  --chrome-edge: #120a05;
+  --ui-ink: #f5e6c8;
+  --ui-ink-muted: #dec496;
+  --ui-ink-heading: #f1d395;
+  --ui-chrome-1: #422714;
+  --ui-chrome-2: #26150a;
+  --ui-chrome-pressed-1: #5e381e;
+  --ui-chrome-pressed-2: #3a200e;
+  --ui-chrome-pressed-ink: #fff3d7;
+  --ui-chrome-border: #9f7842;
+  --ui-chrome-border-hi: #f1d395;
+  --ui-metal-hi: #fff1c2;
+  --ui-metal-mid: #d9b471;
+  --ui-metal-lo: #8e6224;
+  --ui-metal-ink: #261204;
+  --ui-modal-bg: #2a170b;
+  --ui-modal-border: #b5884a;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #1e110878, #080402e8 72%), #080402cc;
+  --ui-focus-ring: #f7da92;
+  --ui-accent-glow: rgb(217 180 113 / 0.45);
+  --ui-danger-ink: #ffb3a4;
+  --ui-danger-border: #c8473a;
+  --ui-danger-1: #6b241d;
+  --ui-danger-2: #36100d;
+  --ui-notice-bg: #452814;
+  --ui-hint-bg: rgb(26 15 8 / 0.8);
+  --ui-divider: rgb(217 180 113 / 0.28);
+  --ui-surface-glass: rgb(255 240 205 / 0.08);
+  --ui-surface-well: rgb(14 8 4 / 0.45);
+  --ui-card-shadow-1: #5e3c20;
+  --ui-card-shadow-2: #1f1107;
+  --ui-table-vignette-a: #160d0655;
+  --ui-table-vignette-b: #0a0603cc;
+
+  --ui-primary-1: #f0cc80;
+  --ui-primary-2: #ba8638;
+  --ui-primary-border: #d9b471;
+  --ui-primary-ink: #261204;
+  --ui-primary-shadow: rgb(10 4 2 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #482b15, #29160a);
+  --ui-stud-border: #b5884a;
+  --ui-stud-ink: #f1d395;
+  --ui-stud-muted: #d4b57e;
+
+  --ui-card-action-1: #58341c;
+  --ui-card-action-2: #321b0c;
+  --ui-card-action-ink: #f5e6c8;
+  --ui-card-skip-1: #483422;
+  --ui-card-skip-2: #2a1d12;
+  --ui-card-skip-ink: #f5e6c8;
+  --ui-card-lost-1: #8a2218;
+  --ui-card-lost-2: #4f100a;
+  --ui-card-lost-ink: #f5e6c8;
+  --ui-card-total-1: #f1d395;
+  --ui-card-total-2: #c9993e;
+  --ui-card-total-ink: #261204;
+  --ui-banner-1: #f3d48a;
+  --ui-banner-2: #d3a24f;
+  --ui-banner-3: #b87e2c;
+  --ui-banner-ink: #261204;
+
+  --qh-bar-1: #4a2c16;
+  --qh-bar-2: #2a170a;
+  --qh-groove: rgb(241 211 149 / 0.24);
+  --qh-gold: #f1d395;
+  --qh-brass: #d9b471;
+  --qh-dim: #dfc28e;
+  --qh-seal-1: #d0412c;
+  --qh-seal-2: #9a1e12;
+  --qh-seal-3: #5a0c06;
+  --qh-seal-line: #6a0c06;
+  --qh-vial-1: #ff7a62;
+  --qh-vial-2: #c4180c;
+  --qh-vial-3: #6a0804;
+  --qh-place-1: #fff1c2;
+  --qh-place-2: #e6b85a;
+  --qh-place-3: #b07a24;
+  --qh-pip-glow: #ffe7a8;
+
+  --t-shell: linear-gradient(180deg, #5e371b 0%, #4a2913 45%, #2e180a 100%);
+  --t-rim: #b98a4c;
+  --t-grab: rgb(255 220 170 / 0.5);
+  --t-close: radial-gradient(circle at 40% 35%, #8a2a1a, #4a0f08 75%);
+  --t-close-edge: #d9a45a;
+  --t-close-ink: #ffe2b0;
+  --t-tab: #e6cba0;
+  --t-tab-on: #3a1e0a;
+  --t-count: #7a1a12;
+  --t-count-ink: #ffe9c8;
+  --qt-gilt: linear-gradient(180deg, #fff1c2 0%, #e6b85a 45%, #a0701e 100%);
+  --qt-brass: #c9993e;
+}
+
+/* ==========================================================================
+   Pokémon League Exclusive Themes (ancient-temple + legacy league alias)
+   ========================================================================== */
+
+html[data-table="league"],
+html[data-table="ancient-temple"] {
+  --table-art: url("/art/table-league.webp");
+  --card-back-art: url("/art/card-back-league.webp");
+
+  --chrome: #0d191e;
+  --chrome-edge: #070f13;
+  --ui-ink: #f4f8fb;
+  --ui-ink-muted: #c2d4dc;
+  --ui-ink-heading: #eed08c;
+  --ui-chrome-1: #18383c;
+  --ui-chrome-2: #0e2226;
+  --ui-chrome-pressed-1: #235056;
+  --ui-chrome-pressed-2: #143135;
+  --ui-chrome-pressed-ink: #f4fbff;
+  --ui-chrome-border: #8a7248;
+  --ui-chrome-border-hi: #e8c67e;
+  --ui-metal-hi: #f8e2a4;
+  --ui-metal-mid: #d6ac65;
+  --ui-metal-lo: #8e6828;
+  --ui-metal-ink: #1b1408;
+  --ui-modal-bg: #11282c;
+  --ui-modal-border: #9a8050;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #0e202480, #040a0de8 72%), #040a0dcc;
+  --ui-focus-ring: #f2d488;
+  --ui-accent-glow: rgb(214 172 101 / 0.42);
+  --ui-danger-ink: #ffb6ad;
+  --ui-danger-border: #d95248;
+  --ui-danger-1: #741e1c;
+  --ui-danger-2: #3d0c0b;
+  --ui-notice-bg: #19383d;
+  --ui-hint-bg: rgb(9 21 26 / 0.8);
+  --ui-divider: rgb(214 172 101 / 0.28);
+  --ui-surface-glass: rgb(244 248 251 / 0.08);
+  --ui-surface-well: rgb(5 12 16 / 0.46);
+  --ui-card-shadow-1: #244a50;
+  --ui-card-shadow-2: #091519;
+  --ui-table-vignette-a: #09161a55;
+  --ui-table-vignette-b: #040a0dcc;
+
+  --ui-primary-1: #f0d088;
+  --ui-primary-2: #c2923c;
+  --ui-primary-border: #d6ac65;
+  --ui-primary-ink: #1b1408;
+  --ui-primary-shadow: rgb(4 10 13 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #1b3e44, #0f2529);
+  --ui-stud-border: #b39256;
+  --ui-stud-ink: #f0d494;
+  --ui-stud-muted: #b9ccd4;
+
+  --ui-card-action-1: #1d4a4e;
+  --ui-card-action-2: #102b2e;
+  --ui-card-action-ink: #f4f8fb;
+  --ui-card-skip-1: #283a40;
+  --ui-card-skip-2: #162125;
+  --ui-card-skip-ink: #f4f8fb;
+  --ui-card-lost-1: #822624;
+  --ui-card-lost-2: #4a1212;
+  --ui-card-lost-ink: #f4f8fb;
+  --ui-card-total-1: #f2d692;
+  --ui-card-total-2: #c99c4a;
+  --ui-card-total-ink: #1b1408;
+  --ui-banner-1: #f3d896;
+  --ui-banner-2: #d6ac65;
+  --ui-banner-3: #ad8038;
+  --ui-banner-ink: #1b1408;
+
+  --lh-bar-1: rgb(32 42 54 / 0.94);
+  --lh-bar-2: rgb(12 17 23 / 0.96);
+  --lh-ink: #f4f8fb;
+  --lh-dim: #bfd0de;
+  --lh-glass: rgb(255 255 255 / 0.08);
+  --lh-border: rgb(255 255 255 / 0.14);
+  --lh-rim-glow: rgb(214 172 101 / 0.55);
+
+  --t-shell: linear-gradient(
+    180deg,
+    #f0434b 0%,
+    #d01c25 18%,
+    #b0131b 60%,
+    #8a0c12 100%
+  );
+  --t-rim: #ff9a9e;
+  --t-grab: rgb(60 0 4 / 0.55);
+  --t-close: linear-gradient(180deg, #2c2f36, #15171b);
+  --t-close-edge: #000;
+  --t-close-ink: #f2f4f8;
+  --t-tab: #d5dbe4;
+  --t-tab-on: #ffffff;
+  --t-count: #ffd23a;
+  --t-count-ink: #3a2400;
+  --lg-screen: #0b1d23;
+  --lg-glow: #6cf2ff;
+  --lg-panel: rgb(140 240 255 / 0.07);
+  --lg-line: rgb(140 240 255 / 0.22);
+  --lg-case-1: #3a1450;
+  --lg-case-2: #1e0a2a;
+  --lg-case-3: #12061a;
+  --lg-case-rim: #d9b45a;
+}

@@ -38,7 +38,11 @@ export function orientedArt(
   landscape = isLandscapeViewport(),
 ): string {
   if (!landscape) return path;
-  if (path.startsWith("art/card-back") || path.startsWith("art/table"))
+  if (
+    path.startsWith("art/card-back") ||
+    path.startsWith("art/tables/") ||
+    path.startsWith("art/table")
+  )
     return path.replace(/^art\//, "art/landscape/");
   return path;
 }

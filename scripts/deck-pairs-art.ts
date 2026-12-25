@@ -21,12 +21,10 @@
  */
 import sharp from "sharp";
 import { stat } from "node:fs/promises";
+import { fixAllCardBacksCenter } from "./fix-card-backs-center";
 
 const W = 768;
 const H = 1152;
-
-const ARTIFACT_DIR =
-  "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109";
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -87,15 +85,8 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-async function convertBack(src: string, out: string) {
-  await sharp(src)
-    .resize(W, H, { fit: "fill" })
-    .webp({ quality: 82, effort: 6 })
-    .toFile(out);
-  const bytes = (await stat(out)).size;
-  if (bytes > 500 * 1024) throw Error(`${out} exceeds 500 KiB (${bytes})`);
-  console.log(`${out}: ${W}x${H} — ${(bytes / 1024).toFixed(1)} KiB`);
-}
+// 1. Center & install all 8 portrait card backs cleanly (never overwrite centered backs)
+await fixAllCardBacksCenter();
 
 interface FrontSpec {
   out: string;
@@ -390,29 +381,7 @@ async function buildMatchingFront(spec: FrontSpec) {
   console.log(`${spec.out}: ${W}x${H} — ${(bytes / 1024).toFixed(1)} KiB`);
 }
 
-// 1. Install the 4 high-res Nano Banana bespoke card backs
-const backSources: [string, string][] = [
-  [
-    `${ARTIFACT_DIR}/card_back_speakeasy_1798168237524.jpg`,
-    "public/art/card-back-speakeasy.webp",
-  ],
-  [
-    `${ARTIFACT_DIR}/card_back_vip_1798168237878.jpg`,
-    "public/art/card-back-vip.webp",
-  ],
-  [
-    `${ARTIFACT_DIR}/card_back_cabin_1798168237519.jpg`,
-    "public/art/card-back-cabin.webp",
-  ],
-  [
-    `${ARTIFACT_DIR}/card_back_observatory_1798168239383.jpg`,
-    "public/art/card-back-observatory.webp",
-  ],
-];
-
-for (const [src, out] of backSources) {
-  await convertBack(src, out);
-}
+// Matching fronts read from the already-centered card backs above.
 
 // 2. Build 5 exact-matched painted card fronts
 const frontSpecs: FrontSpec[] = [

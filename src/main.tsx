@@ -86,6 +86,7 @@ import {
 } from "./app/custom-packs";
 import { extractImportPayload } from "./app/pack-share";
 import "./style.css";
+import "./presentation/theme-palettes.css";
 import "./presentation/theme.css";
 import "./presentation/card-front.css";
 import "./presentation/crawl.css";

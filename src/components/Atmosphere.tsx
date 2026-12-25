@@ -1,5 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { dragonColors } from "../presentation/dragon-colors";
+import {
+  isLandscapeViewport,
+  LANDSCAPE_QUERY,
+  orientedArt,
+} from "../presentation/frame-surfaces";
 import { asset } from "../presentation/theme";
 import { AmbientCanvas } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
@@ -46,8 +51,18 @@ export function Atmosphere({
   lair?: ReturnType<typeof lairScene>;
 }) {
   const idle = useIdle(IDLE_MS);
+  const [landscape, setLandscape] = useState(isLandscapeViewport);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mql = matchMedia(LANDSCAPE_QUERY);
+    const update = () => setLandscape(mql.matches);
+    update();
+    mql.addEventListener("change", update);
+    return () => mql.removeEventListener("change", update);
+  }, []);
   const [bright, deep] = dragonColors(lair?.id);
-  const biomeArt = scene ? BIOME_TABLES[scene] : undefined;
+  const rawBiomeArt = scene ? BIOME_TABLES[scene] : undefined;
+  const biomeArt = rawBiomeArt ? orientedArt(rawBiomeArt, landscape) : undefined;
   return (
     <div
       className={`atmosphere${hidden ? " suspended" : ""}${idle ? " idle" : ""}`}

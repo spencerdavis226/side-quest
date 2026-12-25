@@ -6,9 +6,6 @@
    and its rage burns the band's edge. Eager: it is the table's header. */
 
 .qh {
-  --qh-gold: #f1d395;
-  --qh-brass: #d9b471;
-  --qh-dim: rgb(241 211 149 / 0.6);
   font-family: var(--font-tavern);
 }
 .qh-bar {
@@ -21,20 +18,24 @@
   padding: 0 5px;
   border-radius: 14px;
   background:
-    radial-gradient(circle at 7px 7px, #f6d27a 0 1.6px, transparent 2.4px),
+    radial-gradient(
+      circle at 7px 7px,
+      var(--qh-gold, #f6d27a) 0 1.6px,
+      transparent 2.4px
+    ),
     radial-gradient(
       circle at calc(100% - 7px) 7px,
-      #f6d27a 0 1.6px,
+      var(--qh-gold, #f6d27a) 0 1.6px,
       transparent 2.4px
     ),
     radial-gradient(
       circle at 7px calc(100% - 7px),
-      #f6d27a 0 1.6px,
+      var(--qh-gold, #f6d27a) 0 1.6px,
       transparent 2.4px
     ),
     radial-gradient(
       circle at calc(100% - 7px) calc(100% - 7px),
-      #f6d27a 0 1.6px,
+      var(--qh-gold, #f6d27a) 0 1.6px,
       transparent 2.4px
     ),
     radial-gradient(
@@ -42,32 +43,30 @@
       rgb(255 210 150 / 0.16),
       transparent 60%
     ),
-    repeating-linear-gradient(
-      100deg,
-      rgb(0 0 0 / 0.05) 0 2px,
-      transparent 2px 6px
-    ),
-    linear-gradient(180deg, #4a2c16, #2a170a);
+    linear-gradient(
+      180deg,
+      var(--qh-bar-1, #4a2c16),
+      var(--qh-bar-2, #2a170a)
+    );
   box-shadow:
-    inset 0 1px rgb(255 214 160 / 0.28),
-    inset 0 0 0 1px rgb(20 8 2 / 0.8),
-    0 10px 26px rgb(0 0 0 / 0.5);
+    inset 0 1px 0 rgb(255 214 160 / 0.28),
+    inset 0 0 0 1px var(--chrome-edge, rgb(20 8 2 / 0.85)),
+    0 2px 0 var(--chrome-edge, #140802);
 }
 /* The tooled groove inside the edge. */
 .qh-bar::before {
   content: "";
   position: absolute;
   inset: 3px;
-  border: 1px solid rgb(241 211 149 / 0.2);
+  border: 1px solid var(--qh-groove, rgb(241 211 149 / 0.24));
   border-radius: 11px;
   pointer-events: none;
 }
 .qh.enraged .qh-bar {
   box-shadow:
-    inset 0 1px rgb(255 214 160 / 0.28),
-    inset 0 0 0 1px #ff6a2a,
-    0 0 18px rgb(255 90 30 / 0.55),
-    0 10px 26px rgb(0 0 0 / 0.5);
+    inset 0 1px 0 rgb(255 214 160 / 0.28),
+    inset 0 0 0 2px #ff6a2a,
+    0 2px 0 #3a0802;
 }
 
 /* Hearts: a heart that drains like a vial, the number beside it. */
@@ -107,9 +106,13 @@
   background: rgb(255 220 190 / 0.18);
 }
 .qh-vial-blood {
-  background: linear-gradient(180deg, #ff7a62, #c4180c 60%, #6a0804);
+  background: linear-gradient(
+    180deg,
+    var(--qh-vial-1, #ff7a62),
+    var(--qh-vial-2, #c4180c) 60%,
+    var(--qh-vial-3, #6a0804)
+  );
   clip-path: inset(calc((1 - var(--fill, 1)) * 100%) 0 0 0);
-  filter: drop-shadow(0 0 6px rgb(255 60 40 / 0.45));
   transition: clip-path 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .qh-hp.low .qh-vial {
@@ -139,7 +142,6 @@
   0% {
     scale: 1.25;
     rotate: -8deg;
-    filter: brightness(1.8);
   }
   35% {
     rotate: 6deg;
@@ -148,7 +150,6 @@
 @keyframes qh-heal {
   0% {
     scale: 0.85;
-    filter: brightness(1.7) drop-shadow(0 0 10px #ffe39a);
   }
   60% {
     scale: 1.1;
@@ -163,8 +164,8 @@
   font-family: var(--font-card-title);
   font-size: 24px;
   font-weight: 800;
-  color: #ffeccc;
-  text-shadow: 0 1px 0 #1a0a02;
+  color: var(--ui-ink, #ffeccc);
+  text-shadow: 0 1px 0 var(--chrome-edge, #1a0a02);
   animation: lh-tick 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .qh-hp-num small {
@@ -202,7 +203,12 @@
 .qh-place-name {
   max-width: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #fff1c2, #e6b85a 55%, #b07a24);
+  background: linear-gradient(
+    180deg,
+    var(--qh-place-1, #fff1c2),
+    var(--qh-place-2, #e6b85a) 55%,
+    var(--qh-place-3, #b07a24)
+  );
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -213,7 +219,6 @@
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
-  filter: drop-shadow(0 1px 0 #1a0a02);
 }
 .qh-place.fight-boss .qh-place-name,
 .qh-place.fight-ambush .qh-place-name {
@@ -228,8 +233,11 @@
   width: 6px;
   height: 6px;
   rotate: 45deg;
-  border: 1px solid rgb(241 211 149 / 0.5);
-  transition: all 300ms ease;
+  border: 1px solid color-mix(in srgb, var(--qh-gold, #f1d395) 55%, transparent);
+  transition:
+    border-color 300ms ease,
+    background-color 300ms ease,
+    transform 300ms ease;
 }
 .qh .room-pips i.done {
   border-color: var(--qh-brass);
@@ -238,9 +246,9 @@
 .qh .room-pips i.here {
   width: 9px;
   height: 9px;
-  border-color: #fff4d4;
-  background: #ffe7a8;
-  box-shadow: 0 0 8px rgb(255 214 120 / 0.9);
+  border-color: var(--qh-pip-glow, #fff4d4);
+  background: var(--qh-pip-glow, #ffe7a8);
+  box-shadow: inset 0 0 0 1px var(--qh-place-1, #fff4d4);
 }
 .qh .boss-pips i {
   width: 9px;
@@ -249,8 +257,8 @@
   border: 1.5px solid #ff8a70;
 }
 .qh .boss-pips i.hit {
+  border-color: #ffd0c4;
   background: #ff5a3a;
-  box-shadow: 0 0 8px rgb(255 90 58 / 0.8);
 }
 
 /* The dragon's scales in the lair. */
@@ -275,7 +283,7 @@
 }
 @keyframes qh-crack {
   0% {
-    filter: brightness(2.4);
+    opacity: 1;
     transform: none;
   }
   35% {
@@ -288,9 +296,12 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  box-shadow:
-    inset 0 0 28px 6px rgb(255 80 20 / 0.45),
-    inset 0 0 90px 10px rgb(180 30 10 / 0.3);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 62%,
+    rgb(255 80 20 / 0.36) 100%
+  );
+  border: 2px solid rgb(255 90 30 / 0.5);
 }
 
 /* The menu: a wax seal with three pressed lines. */
@@ -305,14 +316,14 @@
   border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
   background: radial-gradient(
     circle at 38% 32%,
-    #d0412c 0%,
-    #9a1e12 45%,
-    #5a0c06 100%
+    var(--qh-seal-1, #d0412c) 0%,
+    var(--qh-seal-2, #9a1e12) 45%,
+    var(--qh-seal-3, #5a0c06) 100%
   );
   box-shadow:
-    inset 0 -3px 4px rgb(0 0 0 / 0.4),
-    inset 0 2px 3px rgb(255 160 140 / 0.45),
-    0 2px 5px rgb(0 0 0 / 0.5);
+    inset 0 -2px 0 rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 180 160 / 0.4),
+    0 2px 0 rgb(0 0 0 / 0.45);
   cursor: pointer;
 }
 .qh-menu span {
@@ -323,11 +334,12 @@
   width: 16px;
   height: 2.5px;
   border-radius: 2px;
-  background: #6a0c06;
+  background: var(--qh-seal-line, #6a0c06);
   box-shadow: 0 1px 0 rgb(255 170 150 / 0.45);
 }
 .qh-menu:active:not(:disabled) {
-  filter: brightness(1.2);
+  opacity: 0.88;
+  transform: scale(0.96);
 }
 .qh-menu:disabled {
   opacity: 1;
@@ -355,7 +367,6 @@
   width: 18px;
   height: 18px;
   background: var(--qh-brass);
-  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6));
 }
 .qh .hud-stat:not(.hud-alert) + .hud-stat:not(.hud-alert)::before {
   content: "";
@@ -366,7 +377,7 @@
   height: 4px;
   rotate: 45deg;
   translate: 0 -50%;
-  background: rgb(241 211 149 / 0.35);
+  background: var(--qh-groove, rgb(241 211 149 / 0.35));
 }
 .qh .qh-rank {
   font-family: var(--font-tavern);
@@ -379,11 +390,14 @@
 }
 .qh .tag-satchel.empty,
 .qh .tag-lore.empty {
-  opacity: 0.55;
+  opacity: 0.65;
 }
 .qh .tag-lore.found .crawl-icon {
-  background: linear-gradient(180deg, #fff1c2, #f0a43a);
-  filter: drop-shadow(0 0 5px rgb(255 200 90 / 0.8));
+  background: linear-gradient(
+    180deg,
+    var(--qh-place-1, #fff1c2),
+    var(--qh-place-2, #f0a43a)
+  );
 }
 .qh .tag-rival {
   color: #ffd2c4;
@@ -401,7 +415,7 @@
   width: 1px;
   height: 16px;
   margin: 0 4px;
-  background: rgb(241 211 149 / 0.25);
+  background: var(--qh-groove, rgb(241 211 149 / 0.25));
 }
 .qh .hud-alert {
   padding: 0 7px;
@@ -410,17 +424,15 @@
 }
 .qh .tag-assist {
   color: #ffe08a;
-  background: rgb(250 204 21 / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(250 204 21 / 0.4);
+  background: rgb(250 204 21 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(250 204 21 / 0.5);
 }
 .qh .tag-assist .crawl-icon {
   background: #ffe08a;
 }
 .qh .tag-jinx {
   background: rgb(214 70 130 / 0.2);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 120 180 / 0.55),
-    0 0 14px rgb(214 70 130 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(255 120 180 / 0.6);
   animation: hud-breathe 2.8s ease-in-out infinite;
 }
 .qh .tag-jinx .crawl-icon {

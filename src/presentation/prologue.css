@@ -6,9 +6,9 @@
    `--pro-deep`); the Quest is candle and iron. Every loop pauses with the
    page (`.suspended`) and Reduced Motion ends them (style.css). */
 .prologue {
-  --pro-light: #f2c94c;
-  --pro-deep: #6a3a10;
-  --pro-ink: #fff4dc;
+  --pro-light: var(--ui-ink-heading, #f2c94c);
+  --pro-deep: var(--ui-chrome-1, #6a3a10);
+  --pro-ink: var(--ui-ink, #fff4dc);
   position: fixed;
   inset: 0;
   z-index: var(--z-dialog, 50);
@@ -22,8 +22,8 @@
   text-align: center;
 }
 .prologue-quest {
-  --pro-light: #ffc66a;
-  --pro-deep: #5a2a0c;
+  --pro-light: var(--ui-ink-heading, #ffc66a);
+  --pro-deep: var(--ui-chrome-1, #5a2a0c);
 }
 
 /* --- Backdrop ------------------------------------------------------------ */
@@ -79,7 +79,12 @@
       color-mix(in oklab, var(--pro-deep), black 35%),
       transparent 70%
     ),
-    linear-gradient(180deg, #0c1220 0%, #151a2c 46%, #20161a 100%);
+    linear-gradient(
+      180deg,
+      var(--chrome-edge, #0c1220) 0%,
+      var(--chrome, #151a2c) 46%,
+      var(--ui-chrome-2, #20161a) 100%
+    );
 }
 .prologue-quest .pro-backdrop {
   background:
@@ -88,7 +93,12 @@
       color-mix(in oklab, var(--pro-deep), black 20%),
       transparent 72%
     ),
-    linear-gradient(180deg, #0d0907 0%, #1a110b 55%, #24160c 100%);
+    linear-gradient(
+      180deg,
+      var(--chrome-edge, #0d0907) 0%,
+      var(--chrome, #1a110b) 55%,
+      var(--ui-chrome-2, #24160c) 100%
+    );
 }
 .pro-glow {
   background: radial-gradient(
@@ -191,9 +201,9 @@
   grid-column: 3;
   width: 44px;
   height: 44px;
-  color: rgb(255 244 220 / 0.7);
-  background: rgb(255 244 220 / 0.06);
-  border: 1px solid rgb(255 244 220 / 0.18);
+  color: color-mix(in srgb, var(--pro-ink) 78%, transparent);
+  background: var(--ui-surface-glass, rgb(255 244 220 / 0.06));
+  border: 1px solid var(--ui-chrome-border, rgb(255 244 220 / 0.18));
   border-radius: 50%;
   box-shadow: none;
 }
@@ -634,11 +644,15 @@
   border-radius: 16px;
   font: inherit;
   color: var(--pro-ink);
-  background: linear-gradient(170deg, #3a2a18, #1e140b);
+  background: linear-gradient(
+    170deg,
+    var(--ui-chrome-1, #3a2a18),
+    var(--ui-chrome-2, #1e140b)
+  );
   box-shadow:
-    inset 0 0 0 1px #c79a52,
-    inset 0 0 0 4px #1e140b,
-    inset 0 0 0 5px #6a4a24,
+    inset 0 0 0 1px var(--ui-chrome-border-hi, #c79a52),
+    inset 0 0 0 4px var(--chrome-edge, #1e140b),
+    inset 0 0 0 5px var(--ui-chrome-border, #6a4a24),
     0 8px 18px rgb(0 0 0 / 0.5);
   transition:
     transform 90ms ease-out,
@@ -651,7 +665,7 @@
 .pro-road-mark {
   width: 46px;
   height: 46px;
-  color: #ffd79a;
+  color: var(--ui-ink-heading, #ffd79a);
 }
 .pro-road strong {
   font: 700 1.3rem / 1.1 var(--font-tavern);

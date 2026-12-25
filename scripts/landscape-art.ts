@@ -497,7 +497,7 @@ async function buildLandscapeBack(
   const rw = 1152;
   const rh = 768;
   // Exact 90° CW image of portrait (cxP, cyP) in 1152x768 coordinates:
-  const cxR = 1151 - cyP;
+  const cxR = 1152 - cyP;
   const cyR = cxP;
   const feather = 10;
   const outBuf = Buffer.from(rotated);
@@ -554,7 +554,7 @@ async function buildLandscapeTable(srcPath: string, outPath: string) {
 }
 
 await mkdir("src/presentation/art/landscape", { recursive: true });
-await mkdir("public/art/landscape", { recursive: true });
+await mkdir("public/art/landscape/tables", { recursive: true });
 
 let totalFronts = 0;
 const fronts: [string, string][] = [
@@ -625,57 +625,57 @@ const maskBytes = await buildLandscapeEnamelMask(
   "src/presentation/art/landscape/title-enamel.webp",
 );
 
-// Exact measured medallion centers & inner opening radii (inside the hammered metal ring & rivets)
+// Exact centered medallion coordinates (384, 576) & inner opening radii (inside the hammered metal ring & rivets)
 let totalBacks = 0;
 const backs: [string, string, number, number, number][] = [
-  ["public/art/card-back.webp", "public/art/landscape/card-back.webp", 384, 554, 186],
+  ["public/art/card-back.webp", "public/art/landscape/card-back.webp", 384, 576, 186],
   [
     "public/art/card-back-speakeasy.webp",
     "public/art/landscape/card-back-speakeasy.webp",
-    386,
-    541,
+    384,
+    576,
     186,
   ],
   [
     "public/art/card-back-vip.webp",
     "public/art/landscape/card-back-vip.webp",
     384,
-    542,
+    576,
     186,
   ],
   [
     "public/art/card-back-cabin.webp",
     "public/art/landscape/card-back-cabin.webp",
-    385,
-    542,
+    384,
+    576,
     186,
   ],
   [
     "public/art/card-back-observatory.webp",
     "public/art/landscape/card-back-observatory.webp",
-    386,
-    541,
-    184,
+    384,
+    576,
+    187,
   ],
   [
     "public/art/card-back-quest.webp",
     "public/art/landscape/card-back-quest.webp",
-    386,
-    542,
+    384,
+    576,
     190,
   ],
   [
     "public/art/card-back-quest-heroic.webp",
     "public/art/landscape/card-back-quest-heroic.webp",
-    386,
-    542,
+    384,
+    576,
     190,
   ],
   [
     "public/art/card-back-league.webp",
     "public/art/landscape/card-back-league.webp",
     384,
-    554,
+    576,
     186,
   ],
 ];
@@ -684,21 +684,22 @@ for (const [src, out, cx, cy, r] of backs) {
   totalBacks += await buildLandscapeBack(src, out, cx, cy, r);
 }
 
+// Note: Night Theme 16:9 tabletops (`table-{speakeasy,vip,cabin,observatory}.webp`)
+// are synthesized directly at 1024x576 by `scripts/art-synth/night-tables.ts`.
 let totalTables = 0;
 const tables: [string, string][] = [
   ["public/art/table.webp", "public/art/landscape/table.webp"],
-  [
-    "public/art/table-speakeasy.webp",
-    "public/art/landscape/table-speakeasy.webp",
-  ],
-  ["public/art/table-vip.webp", "public/art/landscape/table-vip.webp"],
-  ["public/art/table-cabin.webp", "public/art/landscape/table-cabin.webp"],
-  [
-    "public/art/table-observatory.webp",
-    "public/art/landscape/table-observatory.webp",
-  ],
   ["public/art/table-quest.webp", "public/art/landscape/table-quest.webp"],
   ["public/art/table-league.webp", "public/art/landscape/table-league.webp"],
+  ["public/art/tables/biome-forest.webp", "public/art/landscape/tables/biome-forest.webp"],
+  ["public/art/tables/biome-mines.webp", "public/art/landscape/tables/biome-mines.webp"],
+  ["public/art/tables/biome-crypt.webp", "public/art/landscape/tables/biome-crypt.webp"],
+  ["public/art/tables/biome-tower.webp", "public/art/landscape/tables/biome-tower.webp"],
+  ["public/art/tables/biome-frost.webp", "public/art/landscape/tables/biome-frost.webp"],
+  ["public/art/tables/biome-fire.webp", "public/art/landscape/tables/biome-fire.webp"],
+  ["public/art/tables/biome-coast.webp", "public/art/landscape/tables/biome-coast.webp"],
+  ["public/art/tables/league-route.webp", "public/art/landscape/tables/league-route.webp"],
+  ["public/art/tables/league-champion.webp", "public/art/landscape/tables/league-champion.webp"],
 ];
 
 for (const [src, out] of tables) {
@@ -707,5 +708,5 @@ for (const [src, out] of tables) {
 
 const total = totalFronts + maskBytes + totalBacks + totalTables;
 console.log(
-  `\nPhase 11 complete: 28 landscape assets — fronts ${(totalFronts / 1024).toFixed(1)} KiB, mask ${(maskBytes / 1024).toFixed(1)} KiB, backs ${(totalBacks / 1024).toFixed(1)} KiB, tables ${(totalTables / 1024).toFixed(1)} KiB (total ${(total / 1024).toFixed(1)} KiB).`,
+  `\nLandscape pipeline complete: fronts ${(totalFronts / 1024).toFixed(1)} KiB, mask ${(maskBytes / 1024).toFixed(1)} KiB, backs ${(totalBacks / 1024).toFixed(1)} KiB, tables ${(totalTables / 1024).toFixed(1)} KiB (total ${(total / 1024).toFixed(1)} KiB).`,
 );
