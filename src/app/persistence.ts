@@ -147,14 +147,18 @@ const RETIRED_PACKS: Record<string, string> = {
 const currentPackIds = (ids: readonly string[]) => [
   ...new Set(ids.map((id) => RETIRED_PACKS[id] ?? id)),
 ];
-/** Keep only installed packs (plus any user-created House Rules packs); never
+const HIDDEN_SETUP_PACKS = new Set(["dealer"]);
+/** Keep only installed visible packs (plus any user-created House Rules packs); never
  * let a stale selection empty the deck. */
 const knownPackIds = (
   ids: readonly string[],
   extraIds: readonly string[] = [],
 ) => {
   const current = currentPackIds(ids);
-  const available = [...packs.map((pack) => pack.id), ...extraIds];
+  const available = [
+    ...packs.map((pack) => pack.id).filter((id) => !HIDDEN_SETUP_PACKS.has(id)),
+    ...extraIds,
+  ];
   const known = available.filter((id) => current.includes(id));
   return known.length ? known : [packs[0].id];
 };

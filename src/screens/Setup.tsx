@@ -51,6 +51,8 @@ function NoChronicle() {
 const QUEST_PACK = "dungeon";
 /** The Pokémon League's pack: its own page in the Chronicle. */
 const LEAGUE_PACK = "pokemon";
+/** Packs hidden from Setup's Pack Picker (kept in catalog so old saves still load). */
+const HIDDEN_PACKS = new Set(["dealer"]);
 
 export function Setup({
   prefs,
@@ -92,7 +94,8 @@ export function Setup({
   const earned = chronicle ? unlocks(chronicle) : new Set<string>();
   const [guideOpen, setGuideOpen] = useState(false);
   const [crestFailed, setCrestFailed] = useState(false);
-  const selected = packs.filter((pack) =>
+  const visiblePacks = packs.filter((pack) => !HIDDEN_PACKS.has(pack.id));
+  const selected = visiblePacks.filter((pack) =>
     prefs.config.packIds.includes(pack.id),
   );
   const cardCount = new Set(
@@ -386,7 +389,7 @@ export function Setup({
       {packsOpen && (
         <Modal title="Card packs" onClose={() => setPacksOpen(false)}>
           <div className="addon-list">
-            {packs.map((pack) => (
+            {visiblePacks.map((pack) => (
               <PackTile
                 key={pack.id}
                 pack={pack}

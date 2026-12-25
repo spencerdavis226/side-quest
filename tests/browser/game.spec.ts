@@ -134,10 +134,10 @@ test("two lengths and the quest modes appear, and every pack can be toggled", as
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Choose packs" }).click();
   const dialog = page.getByRole("dialog");
-  // Six packs since House and Cabin weekend joined Core (2026-10-24); seven
-  // with Never Have I Ever (2026-11-23); nine with Great Minds and Dealer's
-  // Choice (2026-11-24; Outbreak joined Secrets & surprises).
-  await expect(dialog.locator(".pack")).toHaveCount(9);
+  // Eight visible packs in Setup (Dealer's Choice is hidden from Setup while
+  // kept in the catalog so existing saved games still load).
+  await expect(dialog.locator(".pack")).toHaveCount(8);
+  await expect(dialog).not.toContainText("Dealer's Choice");
   await expect(dialog).not.toContainText("Always included");
   const core = dialog.getByRole("button", { name: /The Core deck/ });
   await core.click();

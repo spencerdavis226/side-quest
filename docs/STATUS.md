@@ -1,6 +1,28 @@
 # Current state and implementation plan
 
-Updated 2026-12-24. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2026-12-25. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2026-12-25: 15-Theme Full UI & Visual Overhaul + Pack Curation (Milestones 1–6)
+
+Shipped the complete **15-Theme Full UI Overhaul** across all 3 modes (portrait + 3:2 landscape + 16:9 widescreen tabletops), symmetric medallion & scrollwork card-back centering, mode-exclusive Setup Theme Studio, and Pack Curation:
+
+- **Milestone 1 (`43c2f85`) — Semantic UI Chrome Token Engine, Ambient Particles & Night Tabletops:**
+  - Built `src/presentation/theme-palettes.css` powering every screen, button, modal, HUD, and tray from semantic `--ui-*`, `--qh-*`, `--lh-*`, `--t-*`, `--qt-*`, and `--lg-*` CSS tokens per active theme.
+  - Upgraded `src/components/AmbientCanvas.tsx` with seasonal & mode-exclusive particle behaviors (`petals`, `sunbeams`, `leaves`, `frost`, `arcane`, `champion`, `sparks`) and rebuilt all 4 Night Theme tabletops via `scripts/art-synth/`.
+  - Raised `RUNTIME_LIMIT` in `scripts/check-budget.ts` to `18 MiB` (owner-authorized for modern iOS 26 devices) to precache all 15 portrait + landscape theme suites cleanly offline.
+- **Milestone 1B & 2 (`4d619fb`) — True Symmetric Card-Back Centering + 4 Seasonal Themes (`Spring`, `Summer`, `Autumn`, `Winter`):**
+  - Rewrote `scripts/fix-card-backs-center.ts` with a C1-smooth piecewise vertical warp inside the inner scrollwork field while keeping the outer wood/hardware frame and circular medallion 100% rigid, fixing bilateral scrollwork symmetry in both portrait (`768×1152`) and landscape (`960×640`). Verified by `scripts/audit-card-backs.ts` (`±2px` & `<= 500 KiB` across all 32 card backs).
+  - Generated 4 bespoke Nano Banana Seasonal card backs (`spring`, `summer`, `autumn`, `winter`), exact-matching painted card fronts (`scripts/deck-pairs-art.ts`), portrait/landscape twins (`scripts/landscape-art.ts`), 8 bespoke Seasonal tabletops (`scripts/art-synth/seasonal-tables.ts`), matched 3D dice, Canvas2D particles, and full UI palettes.
+- **Milestone 3 (`64b1007`) — The Quest Exclusive Themes (`Arcane Sanctum` & `Gilded Crusade` alongside `Dragonhold`):**
+  - Generated bespoke Nano Banana card backs, matched Quest sword-and-oak fronts, portrait/landscape tabletops (`scripts/art-synth/mode-tables.ts`), full Quest HUD/Tray palettes, matched 3D dice, and run-long theme continuity (`src/presentation/mode-themes.ts`, `prefs.questTheme`).
+- **Milestone 4 (`1a1dd6a`) — Pokémon League Exclusive Themes (`Championship Gold` & `Shadow Syndicate` alongside `Ancient Temple`):**
+  - Generated bespoke Nano Banana card backs, matched League fronts (preserving Legendary/Champion Relic frames & Type title enamels), portrait/landscape arena tabletops, full League HUD/Tray palettes, matched 3D dice, and run-long theme continuity (`prefs.leagueTheme`).
+- **Milestone 5 (`97b4228`) — Mode-Exclusive Setup Theme Studio & 15-Theme QA (`src/screens/Setup.tsx`, `tests/browser/night-themes.spec.ts`):**
+  - Standard/Infinite (9 themes + Auto), The Quest (3 exclusive themes + Auto), and Pokémon League (3 exclusive themes + Auto) each display their own live-previewing Theme Studio modal and persist their chosen theme independently.
+- **Milestone 6 — Pack Curation (Hide Dealer's Choice & Overhaul Great Minds):**
+  - Hid `dealer` (Dealer's Choice) from Setup's Pack Picker and default setup preferences (`src/screens/Setup.tsx`, `src/app/persistence.ts`) while keeping `src/content/dealer.ts` and loaders intact so every existing saved game and fixture loads cleanly.
+  - Overhauled all 65 `herd` prompts in `src/content/minds.ts` (preserving `minds.herd-001`..`065` IDs) to replace divergent lone-answer questions with high-convergence pop-culture, food, movie, game, and everyday-classic prompts (*Best Star Wars movie*, *Best Pop-Tart flavor*, *Best Pixar movie*, *Best Mario Kart character*, etc.).
+- **Next task:** Ready for new user requests.
 
 ## Done 2026-12-24: Bespoke Painted Card Back & Matching Card Front Pairs (`scripts/deck-pairs-art.ts`)
 
