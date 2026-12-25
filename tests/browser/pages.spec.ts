@@ -215,9 +215,8 @@ test("Core logo matches selection, card, pause legend and previous card", async 
     "data-seal",
     /art\/packs\/core.svg$/,
   );
-  await page
-    .getByRole("button", { name: "Previous card", exact: true })
-    .click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Show the last card" }).click();
   await expect(
     page.locator(".previous-card .card-pack-marks .pack-logo"),
   ).toHaveAttribute("data-seal", /art\/packs\/core.svg$/);

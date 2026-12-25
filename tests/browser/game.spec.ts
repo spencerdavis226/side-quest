@@ -95,8 +95,7 @@ test("@release legacy finite game, rapid taps, restore, previous card, replay an
   await expect(page.locator(".progress")).toContainText("1 / 2");
   await page.locator(".game-card").click();
   await ready(page);
-  await page.getByRole("button", { name: "Open game menu" }).click();
-  await page.getByRole("button", { name: "Previous card" }).click();
+  await page.getByRole("button", { name: "Show the last card" }).click();
   await expect(page.locator(".previous-card h2")).toHaveText(title);
   await expect(page.locator(".previous-card .study-face")).toBeVisible();
   await expect(page.locator(".previous-card")).toHaveCSS(
@@ -656,8 +655,8 @@ test("offline uses local Grenze and painted controls", async ({
   expect(
     await page
       .locator(".primary")
-      .evaluate((el) => getComputedStyle(el).borderImageSource),
-  ).toContain("button.webp");
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("linear-gradient");
   await page.getByRole("button", { name: "Choose packs" }).click();
   await expect(
     page

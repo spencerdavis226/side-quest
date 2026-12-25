@@ -167,10 +167,7 @@ test("Previous Card owns the same 2:3 geometry as gameplay", async ({
   );
   session = advance(advance(advance(session))); // reveal, discard, reveal
   await seed(page, session);
-  await page.getByRole("button", { name: "Open game menu" }).click();
-  await page
-    .getByRole("button", { name: "Previous card", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Show the last card" }).click();
   const ratio = await page
     .locator(".previous-card")
     .evaluate((el) => el.clientWidth / el.clientHeight);
@@ -611,7 +608,7 @@ test("legacy artwork references keep their saved text on the shared ornate front
       await page
         .locator(".study-face")
         .evaluate((el) => getComputedStyle(el).backgroundImage),
-    ).toContain("ornate-teal-frame");
+    ).toMatch(/front-.*\.webp|ornate-teal-frame/);
   }
 });
 

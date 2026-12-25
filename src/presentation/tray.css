@@ -635,28 +635,73 @@ dialog.tray.closing::backdrop {
   .tray-sheet {
     width: min(
       calc(100% - max(24px, var(--left-safe) + var(--right-safe))),
-      860px
+      900px
     );
     border-radius: 20px 20px 0 0;
   }
+  /* Adventure Tray Landscape Side-Dock: moves the bottom tab dock into a
+     vertical left rail, reclaiming ~65px of vertical reading space on phones. */
+  .tray-sheet:has(.tray-dock) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .tray-sheet:has(.tray-dock) .sheet-grab {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .tray-sheet:has(.tray-dock) .tray-dock {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 8px max(10px, var(--bottom-safe));
+    border-top: 0;
+    border-right: 1px solid var(--t-rim, rgb(255 255 255 / 0.14));
+    overflow-y: auto;
+  }
+  .tray-sheet:has(.tray-dock) .tray-head {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .tray-sheet:has(.tray-dock) .tray-body {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 0;
+  }
+  .tray-sheet:has(.tray-dock) .dock-tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 4px;
+  }
+  @media (min-height: 541px) {
+    .tray-sheet:has(.tray-dock) {
+      grid-template-columns: 132px minmax(0, 1fr);
+    }
+  }
+  /* Adventure Pause Menu: 2-column action grid in landscape so it never scrolls */
+  .menu-sheet .menu-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
   @media (max-height: 540px) {
     .sheet-grab {
-      height: 22px;
+      height: 18px;
     }
     .tray-head {
       padding: 0 var(--t-gutter) 6px;
     }
-    .tray-dock {
-      padding: 4px 10px max(6px, var(--bottom-safe));
-    }
     .dock-tab {
-      min-height: 44px;
+      min-height: 40px;
       padding: 4px 2px;
       gap: 2px;
     }
     .dock-icon {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
   }
 }

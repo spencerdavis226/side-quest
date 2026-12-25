@@ -163,10 +163,10 @@ test("Escape closes the menu and restores focus to its opener", async ({
 }) => {
   await seed(page, game());
   const opener = page.getByRole("button", { name: "Open game menu" });
-  // The menu is a brass stud cut from the painted bezel, like the counter.
+  // The menu is a themed circular stud with unified chrome across all themes.
   expect(
     await opener.evaluate((button) => getComputedStyle(button).backgroundImage),
-  ).toContain("bezel.webp");
+  ).toContain("linear-gradient");
   await opener.click();
   await expect(page.getByRole("dialog")).toContainText("Paused");
   await page.keyboard.press("Escape");
@@ -177,19 +177,28 @@ test("Escape closes the menu and restores focus to its opener", async ({
   ).toBe("none");
 });
 
-test("menu → Previous card → Close returns to play", async ({ page }) => {
+test("Previous card HUD stud → Close returns to play", async ({ page }) => {
   const session = withHistory();
   await seed(page, session);
-  await page.getByRole("button", { name: "Open game menu" }).click();
-  await page
-    .getByRole("button", { name: "Previous card", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Show the last card" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Previous card");
   await expect(page.locator(".previous-card .study-face")).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".game-card")).toBeVisible();
+});
+
+test("menu → Table & deck switches theme live mid-game", async ({ page }) => {
+  await seed(page, game());
+  await page.getByRole("button", { name: "Open game menu" }).click();
+  await page.getByRole("button", { name: /Table & deck/i }).click();
+  const dialog = page.getByRole("dialog", { name: "Table and deck" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /Winter/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-table", "winter");
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("cancelling End game keeps the active session", async ({ page }) => {

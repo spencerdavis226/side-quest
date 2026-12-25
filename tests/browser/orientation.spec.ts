@@ -148,9 +148,8 @@ test("rotation over the pause menu keeps it open and renders 3:2 Previous Card",
   await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.getByRole("dialog", { name: "Paused" })).toBeVisible();
-  await page
-    .getByRole("button", { name: "Previous card", exact: true })
-    .click();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Show the last card" }).click();
   const prevRatio = await page
     .locator(".previous-card")
     .evaluate((el) => el.clientWidth / el.clientHeight);

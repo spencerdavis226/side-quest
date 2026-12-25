@@ -14,6 +14,8 @@ import {
 import { QuestRecord } from "../components/QuestRecord";
 import { trayPageFor } from "../components/trayTabs";
 import { Guide } from "../components/Guide";
+import type { Preferences } from "../app/persistence";
+import { ThemeStudioModal } from "../components/ThemeStudioModal";
 import { CardFrame } from "../components/Cards";
 import { theme } from "../presentation/theme";
 import { reducedMotion } from "../presentation/motion";
@@ -43,6 +45,7 @@ export type DialogName =
   // The Quest's map, from the HUD's place (2026-11-16).
   | "map"
   | "guide"
+  | "theme"
   // The previous card opened from the header's stud.
   | "recap"
   | null;
@@ -54,6 +57,8 @@ export function GameDialogs({
   modal,
   setModal,
   session,
+  prefs,
+  onChangePrefs,
   offlineReady,
   onHideInstallHelp,
   onEnd,
@@ -64,6 +69,8 @@ export function GameDialogs({
   modal: DialogName;
   setModal: (modal: DialogName) => void;
   session: SessionState | null;
+  prefs: Preferences;
+  onChangePrefs: (prefs: Preferences) => void;
   offlineReady: boolean;
   onHideInstallHelp: () => void;
   onEnd: () => void;
@@ -140,6 +147,7 @@ export function GameDialogs({
             session.previousId ? () => setModal("previous") : undefined
           }
           onUndo={onUndo}
+          onTheme={() => setModal("theme")}
           onGuide={() => setModal("guide")}
           onAskEnd={() => setModal("end")}
           onBack={() => setModal("menu")}
@@ -147,49 +155,116 @@ export function GameDialogs({
         />
       </Suspense>
     );
-  if (displayed === "menu")
+  if (displayed === "theme") {
+    const q = session?.config.quest;
+    const mode = q === "dungeon" ? "quest" : q === "pokemon" ? "league" : "standard";
     return (
-      <Modal title="Paused" onClose={() => setModal(null)} exiting={exiting}>
-        {session?.previousId && (
-          <Button variant="menu-row" onClick={() => setModal("previous")}>
-            Previous card
-          </Button>
-        )}
-        {onUndo && (
-          <Button
-            variant="menu-row"
-            onClick={() => {
-              onUndo();
-              setModal(null);
-            }}
-          >
-            Undo last move
-          </Button>
-        )}
-        {session && (
-          // Marks only, so the legend never reads as more menu rows.
-          <div
-            className="active-pack-list"
-            role="group"
-            aria-label="Packs in this game"
-          >
-            {selectedPacks(session.config.packIds).map((pack) => (
-              <PackLogo key={pack.id} pack={pack} />
-            ))}
+      <ThemeStudioModal
+        mode={mode}
+        prefs={prefs}
+        exiting={exiting}
+        onChange={onChangePrefs}
+        onClose={() => setModal(null)}
+      />
+    );
+  }
+  if (displayed === "menu" || displayed === "end") {
+    const asking = displayed === "end";
+    const cardNum = session ? session.discarded + 1 : 0;
+    const limit = session?.config.limit;
+    return (
+      <Modal
+        title={asking ? "Call it a night?" : "Paused"}
+        onClose={() => setModal(asking ? "menu" : null)}
+        exiting={exiting}
+      >
+        {asking ? (
+          <div className="plain-menu-ask">
+            <p>End this game and return to setup? Your progress will be cleared.</p>
+            <div className="plain-menu-ask-actions">
+              <Button className="danger-primary" onClick={onEnd}>
+                End game
+              </Button>
+              <Button variant="text-button" onClick={() => setModal(null)}>
+                Keep playing
+              </Button>
+            </div>
           </div>
+        ) : (
+          <>
+            {session && (
+              <div className="plain-menu-meta">
+                <span className="plain-menu-count">
+                  {limit ? `Card ${cardNum} / ${limit}` : `Card ${cardNum} · Endless`}
+                </span>
+                <div
+                  className="active-pack-list"
+                  role="group"
+                  aria-label="Packs in this game"
+                >
+                  {selectedPacks(session.config.packIds).map((pack) => (
+                    <PackLogo key={pack.id} pack={pack} />
+                  ))}
+                </div>
+              </div>
+            )}
+            <nav className="plain-menu-grid" aria-label="Game menu">
+              {onUndo && (
+                <Button
+                  variant="menu-row"
+                  className="plain-menu-row"
+                  onClick={() => {
+                    onUndo();
+                    setModal(null);
+                  }}
+                >
+                  <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                  </svg>
+                  <span>Undo last move</span>
+                  <span className="chev" aria-hidden="true">›</span>
+                </Button>
+              )}
+              <Button
+                variant="menu-row"
+                className="plain-menu-row"
+                onClick={() => setModal("theme")}
+              >
+                <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <circle cx="12" cy="12" r="3.5" />
+                </svg>
+                <span>Table &amp; deck</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </Button>
+              <Button
+                variant="menu-row"
+                className="plain-menu-row"
+                onClick={() => setModal("guide")}
+              >
+                <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+                </svg>
+                <span>How to play</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </Button>
+              <Button
+                variant="menu-row"
+                className="plain-menu-row danger"
+                onClick={() => setModal("end")}
+              >
+                <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10 3H5v18h5M15 8l4 4-4 4M19 12H9" />
+                </svg>
+                <span>End game</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </Button>
+            </nav>
+          </>
         )}
-        <Button variant="menu-row" onClick={() => setModal("guide")}>
-          How to play
-        </Button>
-        <Button
-          variant="menu-row"
-          className="danger"
-          onClick={() => setModal("end")}
-        >
-          End game
-        </Button>
       </Modal>
     );
+  }
   if (
     (displayed === "previous" || displayed === "recap") &&
     session?.previousId
@@ -274,20 +349,6 @@ export function GameDialogs({
           record={record}
           league={session?.quest?.packId === "pokemon"}
         />
-      </Modal>
-    );
-  if (displayed === "end")
-    return (
-      <Modal
-        title="Call it a night?"
-        onClose={() => setModal("menu")}
-        exiting={exiting}
-      >
-        <p>End this game and return to setup? Your progress will be cleared.</p>
-        <Button onClick={onEnd}>End game</Button>
-        <Button variant="text-button" onClick={() => setModal(null)}>
-          Keep playing
-        </Button>
       </Modal>
     );
   return null;

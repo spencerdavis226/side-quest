@@ -8,23 +8,21 @@ import {
 } from "../app/persistence";
 import type { PackDefinition } from "../game/types";
 import { questRoute, unlocks, type Chronicle } from "../game/engine";
-import { Button, DeckChoices, Modal, PackTile } from "../components/UI";
+import { Button, DeckChoices, IconButton, Modal, PackTile } from "../components/UI";
 import { PackLogo, ModeMark } from "../components/PackMarks";
 import { asset } from "../presentation/theme";
 import { CrawlIcon } from "../components/Crawl";
 import { crawlTheme } from "../components/crawlTheme";
 import { Guide } from "../components/Guide";
+import { ThemeStudioModal } from "../components/ThemeStudioModal";
 import type { CustomPack } from "../app/custom-packs";
 import {
   getNightTheme,
-  NIGHT_THEMES,
   type NightThemeChoice,
 } from "../presentation/night-themes";
 import {
   getLeagueTheme,
   getQuestTheme,
-  LEAGUE_THEMES,
-  QUEST_THEMES,
   type LeagueThemeChoice,
   type QuestThemeChoice,
 } from "../presentation/mode-themes";
@@ -160,8 +158,32 @@ export function Setup({
       },
     });
   };
+  const activeModeTheme = theQuest
+    ? activeQuestThemeSpec
+    : league
+      ? activeLeagueThemeSpec
+      : activeThemeSpec;
+  const activeModeThemeLabel = activeModeTheme
+    ? activeModeTheme.label
+    : "Auto deck";
+  const themeStudioMode = theQuest ? "quest" : league ? "league" : "standard";
   return (
     <section className="setup">
+      <IconButton
+        className="setup-help"
+        label="How to play"
+        onClick={() => setGuideOpen(true)}
+      >
+        <svg
+          className="ui-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M9.2 9a3 3 0 0 1 5.6 1.4c0 2-2.8 2.4-2.8 4.2" />
+          <circle cx="12" cy="18.2" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+      </IconButton>
       <div className="intro">
         <h1>
           {crestFailed ? (
@@ -181,13 +203,8 @@ export function Setup({
         </h1>
       </div>
       <div className="setup-section">
-        {/* The one way into How to play before a game; in a game it is in
-            the pause menu. It explains the mode chosen. */}
         <div className="section-label">
-          <h2>How long?</h2>
-          <button className="guide-link" onClick={() => setGuideOpen(true)}>
-            How to play ›
-          </button>
+          <h2>Game mode</h2>
         </div>
         <DeckChoices value={prefs.choice} onChange={pickLength} />
         <div className="lengths quest-modes" role="group" aria-label="Modes">
@@ -223,101 +240,124 @@ export function Setup({
       {!crawl && (
         <div className="setup-section setup-packs">
           <div className="section-label">
-            <h2>Card packs</h2>
-            <button
-              type="button"
-              className="theme-link"
+            <h2>Deck &amp; table</h2>
+          </div>
+          <div className="setup-deck-row">
+            <Button
+              variant="menu-row"
+              className="pack-selector"
+              aria-label={`Choose packs. ${
+                selected.length
+                  ? `${selected.map((pack) => pack.title).join(", ")}, ${cardCount} cards`
+                  : "Pick at least one"
+              }`}
+              onClick={() => setPacksOpen(true)}
+            >
+              <span>
+                <strong>Choose packs</strong>
+                {/* Marks, not names: four pack titles never fit one phone row. */}
+                <small className={selected.length > 5 ? "many" : undefined}>
+                  {selected.map((pack) => (
+                    <PackLogo key={pack.id} pack={pack} decorative />
+                  ))}
+                  <span>
+                    {selected.length ? `${cardCount} cards` : "Pick at least one"}
+                  </span>
+                </small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </Button>
+            <Button
+              variant="menu-row"
+              className="theme-selector"
+              aria-label={`Theme: ${activeModeThemeLabel}`}
               onClick={() => setThemeOpen(true)}
             >
-              <span
-                className="theme-dot"
-                aria-hidden="true"
-                style={{
-                  background: activeThemeSpec
-                    ? `linear-gradient(135deg, ${activeThemeSpec.swatch[0]}, ${activeThemeSpec.swatch[1]})`
-                    : "conic-gradient(#1b4744, #6e1622, #3d184d, #17402c, #13224a, #1b4744)",
-                }}
-              />
-              <span>
-                {activeThemeSpec ? activeThemeSpec.label : "Auto deck"} ›
+              <span className="theme-selector-preview" aria-hidden="true">
+                {activeModeTheme ? (
+                  <img
+                    src={asset(activeModeTheme.cardBack)}
+                    alt=""
+                    width={30}
+                    height={45}
+                  />
+                ) : (
+                  <span className="theme-mini-auto">
+                    <span style={{ background: "#1b4744" }} />
+                    <span style={{ background: "#6e1622" }} />
+                    <span style={{ background: "#2d543c" }} />
+                    <span style={{ background: "#1a3254" }} />
+                  </span>
+                )}
               </span>
-            </button>
+              <span>
+                <strong>Theme</strong>
+                <small>{activeModeThemeLabel}</small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </Button>
           </div>
-          <Button
-            variant="menu-row"
-            className="pack-selector"
-            aria-label={`Choose packs. ${
-              selected.length
-                ? `${selected.map((pack) => pack.title).join(", ")}, ${cardCount} cards`
-                : "Pick at least one"
-            }`}
-            onClick={() => setPacksOpen(true)}
-          >
-            <span>
-              <strong>Choose packs</strong>
-              {/* Marks, not names: four pack titles never fit one phone row. */}
-              <small className={selected.length > 5 ? "many" : undefined}>
-                {selected.map((pack) => (
-                  <PackLogo key={pack.id} pack={pack} decorative />
-                ))}
-                <span>
-                  {selected.length ? `${cardCount} cards` : "Pick at least one"}
-                </span>
-              </small>
-            </span>
-            <span aria-hidden="true">›</span>
-          </Button>
         </div>
       )}
       {crawlPack && (
         <div className="setup-section setup-packs">
           <div className="section-label">
             <h2>{crawlLook.words.setupTitle}</h2>
+          </div>
+          <div className="setup-deck-row">
+            <div
+              className="crawl-brief"
+              role="img"
+              aria-label={`${crawlPack.title}: ${crawlLook.words.setupBrief(hearts, crawlFloors)}`}
+            >
+              <PackLogo pack={crawlPack} decorative />
+              <span>
+                <strong>{crawlPack.title}</strong>
+                <small>
+                  <CrawlIcon name="heart" theme={crawlLook} />
+                  {`${hearts} ${crawlLook.words.setupHearts} · ${crawlFloors} ${crawlLook.words.setupFloors}`}
+                </small>
+              </span>
+            </div>
             {(theQuest || league) && (
-              <button
-                type="button"
-                className="theme-link"
+              <Button
+                variant="menu-row"
+                className="theme-selector"
+                aria-label={`Theme: ${activeModeThemeLabel}`}
                 onClick={() => setThemeOpen(true)}
               >
-                <span
-                  className="theme-dot"
-                  aria-hidden="true"
-                  style={{
-                    background: theQuest
-                      ? activeQuestThemeSpec
-                        ? `linear-gradient(135deg, ${activeQuestThemeSpec.swatch[0]}, ${activeQuestThemeSpec.swatch[1]})`
-                        : "conic-gradient(#4a2c16, #2e1856, #6e1520, #4a2c16)"
-                      : activeLeagueThemeSpec
-                        ? `linear-gradient(135deg, ${activeLeagueThemeSpec.swatch[0]}, ${activeLeagueThemeSpec.swatch[1]})`
-                        : "conic-gradient(#18383c, #143678, #22222c, #18383c)",
-                  }}
-                />
-                <span>
-                  {theQuest
-                    ? activeQuestThemeSpec
-                      ? activeQuestThemeSpec.label
-                      : "Auto deck"
-                    : activeLeagueThemeSpec
-                      ? activeLeagueThemeSpec.label
-                      : "Auto deck"}{" "}
-                  ›
+                <span className="theme-selector-preview" aria-hidden="true">
+                  {activeModeTheme ? (
+                    <img
+                      src={asset(activeModeTheme.cardBack)}
+                      alt=""
+                      width={30}
+                      height={45}
+                    />
+                  ) : (
+                    <span className="theme-mini-auto">
+                      <span
+                        style={{ background: theQuest ? "#4a2c16" : "#18383c" }}
+                      />
+                      <span
+                        style={{ background: theQuest ? "#2e1856" : "#143678" }}
+                      />
+                      <span
+                        style={{ background: theQuest ? "#6e1520" : "#22222c" }}
+                      />
+                      <span
+                        style={{ background: theQuest ? "#d4a84e" : "#f4ca54" }}
+                      />
+                    </span>
+                  )}
                 </span>
-              </button>
+                <span>
+                  <strong>Theme</strong>
+                  <small>{activeModeThemeLabel}</small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Button>
             )}
-          </div>
-          <div
-            className="crawl-brief"
-            role="img"
-            aria-label={`${crawlPack.title}: ${crawlLook.words.setupBrief(hearts, crawlFloors)}`}
-          >
-            <PackLogo pack={crawlPack} decorative />
-            <span>
-              <strong>{crawlPack.title}</strong>
-              <small>
-                <CrawlIcon name="heart" theme={crawlLook} />
-                {`${hearts} ${crawlLook.words.setupHearts} · ${crawlFloors} ${crawlLook.words.setupFloors}`}
-              </small>
-            </span>
           </div>
           {(showHeroic || showChronicle) && (
             <div className="quest-extras">
@@ -388,150 +428,42 @@ export function Setup({
       </Button>
       {packsOpen && (
         <Modal title="Card packs" onClose={() => setPacksOpen(false)}>
-          <div className="addon-list">
-            {visiblePacks.map((pack) => (
-              <PackTile
-                key={pack.id}
-                pack={pack}
-                selected={selected.includes(pack)}
-                locked={pack.id === questPack}
-                onToggle={() => toggle(pack.id)}
-              />
-            ))}
+          <div className="modal-scroll">
+            <div className="addon-list">
+              {visiblePacks.map((pack) => (
+                <PackTile
+                  key={pack.id}
+                  pack={pack}
+                  selected={selected.includes(pack)}
+                  locked={pack.id === questPack}
+                  onToggle={() => toggle(pack.id)}
+                />
+              ))}
+            </div>
           </div>
-          {onSaveCustomPacks && (
-            <Button
-              variant="text-button"
-              onClick={() => {
-                setPacksOpen(false);
-                setHouseOpen(true);
-              }}
-            >
-              House Rules decks ›
-            </Button>
-          )}
-          <Button onClick={() => setPacksOpen(false)}>Done</Button>
+          <div className="modal-foot">
+            {onSaveCustomPacks && (
+              <Button
+                variant="text-button"
+                onClick={() => {
+                  setPacksOpen(false);
+                  setHouseOpen(true);
+                }}
+              >
+                House Rules decks ›
+              </Button>
+            )}
+            <Button onClick={() => setPacksOpen(false)}>Done</Button>
+          </div>
         </Modal>
       )}
-      {themeOpen && !crawl && (
-        <Modal title="Table and deck" onClose={() => setThemeOpen(false)}>
-          <div className="theme-gallery" role="group" aria-label="Table and deck">
-            <button
-              type="button"
-              className="theme-card"
-              aria-pressed={themeChoice === "auto"}
-              onClick={() => onChange({ ...prefs, theme: "auto" })}
-            >
-              <span className="theme-thumb-auto" aria-hidden="true">
-                <span style={{ background: "#1b4744" }} />
-                <span style={{ background: "#6e1622" }} />
-                <span style={{ background: "#2d543c" }} />
-                <span style={{ background: "#1a3254" }} />
-              </span>
-              <strong>Auto</strong>
-              <small>Fresh each game</small>
-            </button>
-            {NIGHT_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="theme-card"
-                aria-pressed={themeChoice === t.id}
-                onClick={() => onChange({ ...prefs, theme: t.id })}
-              >
-                <img
-                  className="theme-thumb"
-                  src={asset(t.cardBack)}
-                  alt=""
-                  width={66}
-                  height={99}
-                />
-                <strong>{t.label}</strong>
-              </button>
-            ))}
-          </div>
-          <Button onClick={() => setThemeOpen(false)}>Done</Button>
-        </Modal>
-      )}
-      {themeOpen && theQuest && (
-        <Modal title="Quest theme" onClose={() => setThemeOpen(false)}>
-          <div className="theme-gallery" role="group" aria-label="Quest theme">
-            <button
-              type="button"
-              className="theme-card"
-              aria-pressed={questThemeChoice === "auto"}
-              onClick={() => onChange({ ...prefs, questTheme: "auto" })}
-            >
-              <span className="theme-thumb-auto" aria-hidden="true">
-                <span style={{ background: "#4a2c16" }} />
-                <span style={{ background: "#2e1856" }} />
-                <span style={{ background: "#6e1520" }} />
-                <span style={{ background: "#d4a84e" }} />
-              </span>
-              <strong>Auto</strong>
-              <small>Fresh each run</small>
-            </button>
-            {QUEST_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="theme-card"
-                aria-pressed={questThemeChoice === t.id}
-                onClick={() => onChange({ ...prefs, questTheme: t.id })}
-              >
-                <img
-                  className="theme-thumb"
-                  src={asset(t.cardBack)}
-                  alt=""
-                  width={66}
-                  height={99}
-                />
-                <strong>{t.label}</strong>
-              </button>
-            ))}
-          </div>
-          <Button onClick={() => setThemeOpen(false)}>Done</Button>
-        </Modal>
-      )}
-      {themeOpen && league && (
-        <Modal title="League theme" onClose={() => setThemeOpen(false)}>
-          <div className="theme-gallery" role="group" aria-label="League theme">
-            <button
-              type="button"
-              className="theme-card"
-              aria-pressed={leagueThemeChoice === "auto"}
-              onClick={() => onChange({ ...prefs, leagueTheme: "auto" })}
-            >
-              <span className="theme-thumb-auto" aria-hidden="true">
-                <span style={{ background: "#18383c" }} />
-                <span style={{ background: "#143678" }} />
-                <span style={{ background: "#22222c" }} />
-                <span style={{ background: "#f4ca54" }} />
-              </span>
-              <strong>Auto</strong>
-              <small>Fresh each run</small>
-            </button>
-            {LEAGUE_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="theme-card"
-                aria-pressed={leagueThemeChoice === t.id}
-                onClick={() => onChange({ ...prefs, leagueTheme: t.id })}
-              >
-                <img
-                  className="theme-thumb"
-                  src={asset(t.cardBack)}
-                  alt=""
-                  width={66}
-                  height={99}
-                />
-                <strong>{t.label}</strong>
-              </button>
-            ))}
-          </div>
-          <Button onClick={() => setThemeOpen(false)}>Done</Button>
-        </Modal>
+      {themeOpen && (
+        <ThemeStudioModal
+          mode={themeStudioMode}
+          prefs={prefs}
+          onChange={onChange}
+          onClose={() => setThemeOpen(false)}
+        />
       )}
       {houseOpen && onSaveCustomPacks && (
         <Suspense fallback={null}>

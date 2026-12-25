@@ -63,6 +63,7 @@ const icon = (d: string) => (
 const ICONS = {
   previous: icon("M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"),
   undo: icon("M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"),
+  theme: icon("M4 4h16v16H4zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"),
   guide: icon(
     "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5",
   ),
@@ -76,6 +77,7 @@ export default function CrawlMenu({
   onClose,
   onPrevious,
   onUndo,
+  onTheme,
   onGuide,
   onAskEnd,
   onBack,
@@ -88,6 +90,7 @@ export default function CrawlMenu({
   onClose: () => void;
   onPrevious?: () => void;
   onUndo?: () => void;
+  onTheme?: () => void;
   onGuide: () => void;
   onAskEnd: () => void;
   onBack: () => void;
@@ -197,6 +200,13 @@ export default function CrawlMenu({
                     onUndo();
                     onClose();
                   }}
+                />
+              )}
+              {onTheme && (
+                <Row
+                  icon={ICONS.theme}
+                  label={league ? "League theme" : "Quest theme"}
+                  onClick={onTheme}
                 />
               )}
               <Row icon={ICONS.guide} label="How to play" onClick={onGuide} />

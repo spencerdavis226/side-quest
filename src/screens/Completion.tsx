@@ -190,99 +190,106 @@ export function Completion({
           if (e.target === e.currentTarget) onFinish();
         }}
       >
-        {crawl && record ? (
-          <>
-            <CrawlIcon
-              name={wiped ? "wiped" : "boss"}
-              theme={look}
-              className="crawl-end-mark"
-            />
-            <p className="hall-kicker">
-              {singleBlow ? "With a single blow" : mode}
-            </p>
-            <h1>
-              {end.title[0]}
-              <br />
-              <em>{end.title[1]}</em>
-            </h1>
-            <p className="crawl-verdict">{end.verdict}</p>
-            {ballad.length > 0 && (
-              // The run as a verse (M20, M21): written in line by line as
-              // the table arrives, read as it stands on a reload.
-              <p
-                className={`crawl-ballad${packId === "dungeon" ? " illuminated" : ""}`}
-                style={
-                  dragon ? (dragonStyle(dragon.id) as CSSProperties) : undefined
-                }
-              >
-                {ballad.map((line, i) => (
-                  <span key={i} style={{ "--i": i } as CSSProperties}>
-                    {line}
-                  </span>
-                ))}
+        <div className="complete-main">
+          {crawl && record ? (
+            <>
+              <CrawlIcon
+                name={wiped ? "wiped" : "boss"}
+                theme={look}
+                className="crawl-end-mark"
+              />
+              <p className="hall-kicker">
+                {singleBlow ? "With a single blow" : mode}
               </p>
-            )}
-            {newsLine.length > 0 && (
-              <p className="chronicle-news">
-                New in the Chronicle: {newsLine.join(" · ")}
-              </p>
-            )}
-            <CrawlRecord record={record} theme={look} />
-            {/* Rivals Phase 5: the run's rival, and how it ended. */}
-            {quest && <NemesisPanel quest={quest} won={!!record?.won} />}
-          </>
-        ) : record?.won ? (
-          <>
-            <p className="hall-kicker">{mode}</p>
-            <h1>
-              Hall of
-              <br />
-              <em>Fame.</em>
-            </h1>
-            <QuestRecord record={record} league={league} />
-          </>
-        ) : (
-          <>
-            <Artwork src={asset("art/side-quest-emblem.webp")} alt="" />
-            <p className="hall-kicker">Side quest complete</p>
-            <h1>
-              To good
-              <br />
-              <em>company.</em>
-            </h1>
-          </>
-        )}
-        <p className="cards-played">
-          {count} {count === 1 ? "card" : "cards"} played
-        </p>
-        <button
-          type="button"
-          className="ballad-share poster-share"
-          disabled={celebrate || sharing}
-          onClick={() => void sharePoster()}
-        >
-          {sharing ? "Making poster…" : "Share poster"}
-        </button>
-        <Button disabled={celebrate || starting} onClick={onReplay}>
-          {starting ? "Dealing…" : "Play again"}
-        </Button>
-        <Button
-          variant="text-button"
-          disabled={celebrate || starting}
-          onClick={onSetup}
-        >
-          Change deck
-        </Button>
-        {onUndo && (
-          <Button
-            variant="text-button"
-            className="undo-end"
-            disabled={celebrate || starting}
-            onClick={onUndo}
-          >
-            Undo last move
+              <h1>
+                {end.title[0]}
+                <br />
+                <em>{end.title[1]}</em>
+              </h1>
+              <p className="crawl-verdict">{end.verdict}</p>
+              {ballad.length > 0 && (
+                // The run as a verse (M20, M21): written in line by line as
+                // the table arrives, read as it stands on a reload.
+                <p
+                  className={`crawl-ballad${packId === "dungeon" ? " illuminated" : ""}`}
+                  style={
+                    dragon ? (dragonStyle(dragon.id) as CSSProperties) : undefined
+                  }
+                >
+                  {ballad.map((line, i) => (
+                    <span key={i} style={{ "--i": i } as CSSProperties}>
+                      {line}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {newsLine.length > 0 && (
+                <p className="chronicle-news">
+                  New in the Chronicle: {newsLine.join(" · ")}
+                </p>
+              )}
+              <CrawlRecord record={record} theme={look} />
+              {/* Rivals Phase 5: the run's rival, and how it ended. */}
+              {quest && <NemesisPanel quest={quest} won={!!record?.won} />}
+            </>
+          ) : record?.won ? (
+            <>
+              <p className="hall-kicker">{mode}</p>
+              <h1>
+                Hall of
+                <br />
+                <em>Fame.</em>
+              </h1>
+              <QuestRecord record={record} league={league} />
+            </>
+          ) : (
+            <>
+              <Artwork src={asset("art/side-quest-emblem.webp")} alt="" />
+              <p className="hall-kicker">Side quest complete</p>
+              <h1>
+                To good
+                <br />
+                <em>company.</em>
+              </h1>
+            </>
+          )}
+          <p className="cards-played">
+            {count} {count === 1 ? "card" : "cards"} played
+          </p>
+        </div>
+        <div className="complete-actions">
+          <Button disabled={celebrate || starting} onClick={onReplay}>
+            {starting ? "Dealing…" : "Play again"}
           </Button>
-        )}
+          <div className="complete-secondary">
+            <Button
+              variant="menu-row"
+              className="complete-setup-btn"
+              disabled={celebrate || starting}
+              onClick={onSetup}
+            >
+              Back to setup
+            </Button>
+            <button
+              type="button"
+              className="ballad-share poster-share"
+              disabled={celebrate || sharing}
+              onClick={() => void sharePoster()}
+            >
+              {sharing ? "Making poster…" : "Share poster"}
+            </button>
+          </div>
+          {onUndo && (
+            <Button
+              variant="text-button"
+              className="undo-end"
+              disabled={celebrate || starting}
+              onClick={onUndo}
+            >
+              Undo last move
+            </Button>
+          )}
+        </div>
       </section>
     </>
   );

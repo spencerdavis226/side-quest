@@ -899,9 +899,9 @@
     }
   }
 
-  /* --- 8. Completion & Hall of Fame: Widescreen Trophy Spread ------------- */
+  /* --- 8. Completion & Hall of Fame: 2-Column Widescreen Trophy Spread ---- */
   .app:has(.complete) {
-    width: min(100%, 980px);
+    width: min(100%, 1020px);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -912,102 +912,159 @@
       max(24px, var(--left-safe));
   }
   .complete {
-    width: min(100%, 820px);
+    width: min(100%, 920px);
     margin: 0 auto;
-    padding: clamp(8px, 2vh, 22px) 0;
+    padding: clamp(6px, 1.8vh, 20px) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    column-gap: clamp(18px, 3.2vw, 40px);
+    align-items: center;
   }
-  .complete > img {
-    width: min(26%, 124px);
+  .complete-main {
+    align-items: center;
+    text-align: center;
+  }
+  .complete-actions {
+    width: 100%;
+    max-width: 340px;
+    justify-self: center;
+  }
+  .complete-main > img {
+    width: min(26%, 116px);
     margin-bottom: 6px;
   }
   .complete h1 {
-    font-size: clamp(2.1rem, 8.2vh, 3.8rem);
-    margin-bottom: clamp(8px, 2vh, 20px);
+    font-size: clamp(2rem, 8vh, 3.6rem);
+    margin-bottom: clamp(6px, 1.6vh, 16px);
   }
-  .complete > p,
-  .hall-of-fame > p.cards-played {
-    font-size: clamp(1rem, 3.2vh, 1.35rem);
-    margin-bottom: clamp(8px, 2vh, 18px);
+  .complete-main > p,
+  .hall-of-fame .complete-main > p.cards-played {
+    font-size: clamp(0.95rem, 3vh, 1.3rem);
+    margin-bottom: clamp(6px, 1.4vh, 14px);
   }
   .complete .crawl-end-mark {
-    width: clamp(44px, 11vh, 72px);
-    height: clamp(44px, 11vh, 72px);
+    width: clamp(40px, 10vh, 68px);
+    height: clamp(40px, 10vh, 68px);
   }
   .complete .painted-badge-case {
-    max-width: 480px;
-    margin-inline: auto;
-  }
-  .complete .primary,
-  .complete .poster-share {
-    max-width: 380px;
+    max-width: 440px;
     margin-inline: auto;
   }
   .complete .primary {
     display: block;
-    min-height: clamp(50px, 12vh, 66px);
+    width: 100%;
+    min-height: clamp(48px, 12vh, 64px);
   }
   .complete .text-button {
-    min-height: 44px;
-    padding: 8px 12px;
-    margin-top: 4px;
+    min-height: 40px;
+    padding: 6px 12px;
+    margin-top: 2px;
   }
   .complete.crawl-end .crawl-record {
-    max-width: 680px;
+    max-width: 560px;
     margin-inline: auto;
   }
   @media (min-height: 541px) {
-    .complete > img {
-      width: min(30%, 200px);
+    .complete-main > img {
+      width: min(30%, 180px);
       margin-bottom: 12px;
     }
   }
 
-  /* --- 9. Widescreen Modals, Pack Picker, Theme Gallery & Banners --------- */
+  /* --- 9. Widescreen Modals, Pack Picker, 5x2 Theme Gallery & Banners ----- */
   dialog:not(.tray) {
-    width: min(calc(100% - 48px), 660px);
-    max-height: calc(var(--app-height) * 0.9);
+    width: min(calc(100% - 48px), 740px);
+    max-height: calc(var(--app-height) * 0.92);
   }
   .dialog-head {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .dialog-head h2 {
-    font-size: clamp(1.45rem, 4.6vh, 2rem);
+    font-size: clamp(1.35rem, 4.4vh, 1.9rem);
+  }
+  .modal-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 10px;
+    margin-top: 8px;
+  }
+  .modal-foot .primary {
+    min-width: 140px;
+    width: auto;
+    min-height: 46px;
+    font-size: 1.25rem;
+  }
+  .modal-foot .text-button {
+    margin: 0 auto 0 0;
+    min-height: 44px;
   }
   .addon-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  @media (min-width: 960px) {
+    .addon-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .addon-list .pack {
-    min-height: 64px;
-    padding: 8px 10px;
+    min-height: 54px;
+    padding: 6px 10px;
     gap: 8px;
   }
   .addon-list .pack .pack-logo {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .addon-list .pack-copy strong {
-    font-size: 1.25rem;
+    font-size: 1.12rem;
   }
-  .theme-gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 10-tile Standard/Seasonal gallery -> exact 5x2 grid (zero orphan, zero scroll!) */
+  .theme-gallery-10 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
+  }
+  /* 4-tile Quest/League gallery -> exact 4x1 row */
+  .theme-gallery-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 4px;
   }
   .theme-card {
-    padding: 6px 6px;
-    gap: 4px;
+    padding: 6px 4px;
+    gap: 3px;
   }
   .theme-card strong {
-    font-size: 1rem;
+    font-size: 0.92rem;
   }
   .theme-card small {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
   }
   .theme-thumb,
   .theme-thumb-auto {
-    width: clamp(36px, 10.5vh, 62px);
+    width: clamp(32px, 11vh, 60px);
+  }
+  .plain-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .plain-menu-row.menu-row {
+    min-height: 50px;
+    padding: 8px 12px;
+    font-size: 1.15rem;
+  }
+  .plain-menu-ask-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .plain-menu-ask-actions .primary {
+    flex: 1;
+    min-height: 48px;
   }
 
   /* Stage Banners, Timer Blast & Countdown scaled to height on widescreen */

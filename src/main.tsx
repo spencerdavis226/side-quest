@@ -642,6 +642,8 @@ function App() {
           modal={modal}
           setModal={setModal}
           session={session}
+          prefs={prefs}
+          onChangePrefs={setPrefs}
           offlineReady={offlineReady}
           onHideInstallHelp={() => {
             setInstallHelpDismissed(true);
