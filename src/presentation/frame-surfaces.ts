@@ -10,6 +10,15 @@ import cabinFront from "./art/cabin-front.webp";
 import cabinFrontLandscape from "./art/landscape/cabin-front.webp";
 import observatoryFront from "./art/observatory-front.webp";
 import observatoryFrontLandscape from "./art/landscape/observatory-front.webp";
+// Seasonal Theme matched card fronts (portrait + 3:2 landscape twins).
+import springFront from "./art/spring-front.webp";
+import springFrontLandscape from "./art/landscape/spring-front.webp";
+import summerFront from "./art/summer-front.webp";
+import summerFrontLandscape from "./art/landscape/summer-front.webp";
+import autumnFront from "./art/autumn-front.webp";
+import autumnFrontLandscape from "./art/landscape/autumn-front.webp";
+import winterFront from "./art/winter-front.webp";
+import winterFrontLandscape from "./art/landscape/winter-front.webp";
 // The Quest: matched carved-oak & bronze dragon-crest fronts (standard + Heroic).
 import questFront from "./art/quest-front.webp";
 import questFrontLandscape from "./art/landscape/quest-front.webp";
@@ -64,6 +73,14 @@ export function nightThemeFrontSurface(
       return landscape ? cabinFrontLandscape : cabinFront;
     case "observatory":
       return landscape ? observatoryFrontLandscape : observatoryFront;
+    case "spring":
+      return landscape ? springFrontLandscape : springFront;
+    case "summer":
+      return landscape ? summerFrontLandscape : summerFront;
+    case "autumn":
+      return landscape ? autumnFrontLandscape : autumnFront;
+    case "winter":
+      return landscape ? winterFrontLandscape : winterFront;
     default:
       return landscape ? continuousFrameLandscape : continuousFrame;
   }

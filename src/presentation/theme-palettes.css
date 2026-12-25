@@ -403,6 +403,282 @@ html[data-table="observatory"] {
 }
 
 /* ==========================================================================
+   Standard / Infinite Seasonal Themes (Spring, Summer, Autumn, Winter)
+   ========================================================================== */
+
+html[data-table="spring"] {
+  --table-art: url("/art/table-spring.webp");
+  --card-back-art: url("/art/card-back-spring.webp");
+
+  --chrome: #16241b;
+  --chrome-edge: #0e1812;
+  --ui-ink: #faf3e6;
+  --ui-ink-muted: #d6e4d4;
+  --ui-ink-heading: #fbd2de;
+  --ui-chrome-1: #284e38;
+  --ui-chrome-2: #173022;
+  --ui-chrome-pressed-1: #356649;
+  --ui-chrome-pressed-2: #20422f;
+  --ui-chrome-pressed-ink: #fff8f0;
+  --ui-chrome-border: #b88c66;
+  --ui-chrome-border-hi: #f5c6d4;
+  --ui-metal-hi: #ffe6ee;
+  --ui-metal-mid: #e6b2c2;
+  --ui-metal-lo: #a87686;
+  --ui-metal-ink: #1e281d;
+  --ui-modal-bg: #1c3828;
+  --ui-modal-border: #c99878;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #18302078, #08120ce8 72%), #08120ccc;
+  --ui-focus-ring: #fbd2de;
+  --ui-accent-glow: rgb(240 180 196 / 0.45);
+  --ui-danger-ink: #ffc0b8;
+  --ui-danger-border: #d95a52;
+  --ui-danger-1: #742422;
+  --ui-danger-2: #3d1010;
+  --ui-notice-bg: #274a35;
+  --ui-hint-bg: rgb(18 34 24 / 0.8);
+  --ui-divider: rgb(240 180 196 / 0.28);
+  --ui-surface-glass: rgb(255 240 245 / 0.09);
+  --ui-surface-well: rgb(10 20 14 / 0.42);
+  --ui-card-shadow-1: #3c5c44;
+  --ui-card-shadow-2: #122118;
+  --ui-table-vignette-a: #10201650;
+  --ui-table-vignette-b: #08120bcc;
+
+  --ui-primary-1: #f8ceda;
+  --ui-primary-2: #d696a8;
+  --ui-primary-border: #e6b0c0;
+  --ui-primary-ink: #1c241b;
+  --ui-primary-shadow: rgb(8 16 10 / 0.62);
+  --ui-stud-bg: linear-gradient(180deg, #2b543c, #173022);
+  --ui-stud-border: #d49ea8;
+  --ui-stud-ink: #fce0e8;
+  --ui-stud-muted: #c8dcc8;
+
+  --ui-card-action-1: #2f5e42;
+  --ui-card-action-2: #1a3827;
+  --ui-card-action-ink: #faf3e6;
+  --ui-card-skip-1: #484232;
+  --ui-card-skip-2: #2a261c;
+  --ui-card-skip-ink: #faf3e6;
+  --ui-card-lost-1: #822b32;
+  --ui-card-lost-2: #4a141a;
+  --ui-card-lost-ink: #faf3e6;
+  --ui-card-total-1: #f7d4de;
+  --ui-card-total-2: #cfa2b0;
+  --ui-card-total-ink: #1c241b;
+  --ui-banner-1: #fbdbe4;
+  --ui-banner-2: #e2a8ba;
+  --ui-banner-3: #c28296;
+  --ui-banner-ink: #1c241b;
+}
+
+html[data-table="summer"] {
+  --table-art: url("/art/table-summer.webp");
+  --card-back-art: url("/art/card-back-summer.webp");
+
+  --chrome: #0d2630;
+  --chrome-edge: #071920;
+  --ui-ink: #fbf6e8;
+  --ui-ink-muted: #c8e2ea;
+  --ui-ink-heading: #fae08e;
+  --ui-chrome-1: #165668;
+  --ui-chrome-2: #0d3642;
+  --ui-chrome-pressed-1: #1e7086;
+  --ui-chrome-pressed-2: #124858;
+  --ui-chrome-pressed-ink: #fffbe8;
+  --ui-chrome-border: #c69c42;
+  --ui-chrome-border-hi: #fae08e;
+  --ui-metal-hi: #fff2be;
+  --ui-metal-mid: #f2c652;
+  --ui-metal-lo: #b48622;
+  --ui-metal-ink: #1a1c0c;
+  --ui-modal-bg: #103c4a;
+  --ui-modal-border: #d4aa4e;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #0e384678, #041218e8 72%), #041218cc;
+  --ui-focus-ring: #fce496;
+  --ui-accent-glow: rgb(242 198 82 / 0.48);
+  --ui-danger-ink: #ffbeb2;
+  --ui-danger-border: #de5842;
+  --ui-danger-1: #7a261a;
+  --ui-danger-2: #42120b;
+  --ui-notice-bg: #164e5e;
+  --ui-hint-bg: rgb(10 34 44 / 0.8);
+  --ui-divider: rgb(242 198 82 / 0.3);
+  --ui-surface-glass: rgb(255 248 220 / 0.09);
+  --ui-surface-well: rgb(6 22 28 / 0.42);
+  --ui-card-shadow-1: #1f5c6e;
+  --ui-card-shadow-2: #082028;
+  --ui-table-vignette-a: #0a283250;
+  --ui-table-vignette-b: #04141acc;
+
+  --ui-primary-1: #fae08e;
+  --ui-primary-2: #d49e2c;
+  --ui-primary-border: #f0c452;
+  --ui-primary-ink: #1a1c0c;
+  --ui-primary-shadow: rgb(4 16 22 / 0.62);
+  --ui-stud-bg: linear-gradient(180deg, #185e72, #0d3642);
+  --ui-stud-border: #deb24c;
+  --ui-stud-ink: #fce69c;
+  --ui-stud-muted: #bce0ea;
+
+  --ui-card-action-1: #186276;
+  --ui-card-action-2: #0e3b48;
+  --ui-card-action-ink: #fbf6e8;
+  --ui-card-skip-1: #3b4646;
+  --ui-card-skip-2: #202828;
+  --ui-card-skip-ink: #fbf6e8;
+  --ui-card-lost-1: #8a2c20;
+  --ui-card-lost-2: #4e150e;
+  --ui-card-lost-ink: #fbf6e8;
+  --ui-card-total-1: #fae296;
+  --ui-card-total-2: #d8a83e;
+  --ui-card-total-ink: #1a1c0c;
+  --ui-banner-1: #fce8a2;
+  --ui-banner-2: #eab848;
+  --ui-banner-3: #c69026;
+  --ui-banner-ink: #1a1c0c;
+}
+
+html[data-table="autumn"] {
+  --table-art: url("/art/table-autumn.webp");
+  --card-back-art: url("/art/card-back-autumn.webp");
+
+  --chrome: #221008;
+  --chrome-edge: #150904;
+  --ui-ink: #faedd8;
+  --ui-ink-muted: #e4c49e;
+  --ui-ink-heading: #f8ca82;
+  --ui-chrome-1: #622814;
+  --ui-chrome-2: #3a1509;
+  --ui-chrome-pressed-1: #80361c;
+  --ui-chrome-pressed-2: #4e1d0d;
+  --ui-chrome-pressed-ink: #fff4e2;
+  --ui-chrome-border: #c27e3a;
+  --ui-chrome-border-hi: #f6c474;
+  --ui-metal-hi: #fce0a8;
+  --ui-metal-mid: #e09c46;
+  --ui-metal-lo: #9c5c1e;
+  --ui-metal-ink: #240e04;
+  --ui-modal-bg: #36160b;
+  --ui-modal-border: #cf8a42;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #2c120878, #0c0502e8 72%), #0c0502cc;
+  --ui-focus-ring: #fad086;
+  --ui-accent-glow: rgb(224 156 70 / 0.48);
+  --ui-danger-ink: #ffb8a4;
+  --ui-danger-border: #dc5238;
+  --ui-danger-1: #7e2214;
+  --ui-danger-2: #440f08;
+  --ui-notice-bg: #542212;
+  --ui-hint-bg: rgb(32 13 6 / 0.82);
+  --ui-divider: rgb(224 156 70 / 0.3);
+  --ui-surface-glass: rgb(255 232 196 / 0.09);
+  --ui-surface-well: rgb(16 6 2 / 0.46);
+  --ui-card-shadow-1: #683018;
+  --ui-card-shadow-2: #220d05;
+  --ui-table-vignette-a: #1e0c0555;
+  --ui-table-vignette-b: #0c0502cc;
+
+  --ui-primary-1: #f6c87a;
+  --ui-primary-2: #ca7e2c;
+  --ui-primary-border: #e29c46;
+  --ui-primary-ink: #240e04;
+  --ui-primary-shadow: rgb(12 4 2 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #642a15, #381408);
+  --ui-stud-border: #d48e44;
+  --ui-stud-ink: #f8ce88;
+  --ui-stud-muted: #dcb68c;
+
+  --ui-card-action-1: #722e16;
+  --ui-card-action-2: #44180a;
+  --ui-card-action-ink: #faedd8;
+  --ui-card-skip-1: #4e3222;
+  --ui-card-skip-2: #2c1a10;
+  --ui-card-skip-ink: #faedd8;
+  --ui-card-lost-1: #8c2418;
+  --ui-card-lost-2: #50100a;
+  --ui-card-lost-ink: #faedd8;
+  --ui-card-total-1: #f6cc84;
+  --ui-card-total-2: #d28a38;
+  --ui-card-total-ink: #240e04;
+  --ui-banner-1: #f8d492;
+  --ui-banner-2: #dc943c;
+  --ui-banner-3: #ba7024;
+  --ui-banner-ink: #240e04;
+}
+
+html[data-table="winter"] {
+  --table-art: url("/art/table-winter.webp");
+  --card-back-art: url("/art/card-back-winter.webp");
+
+  --chrome: #0d1828;
+  --chrome-edge: #070e18;
+  --ui-ink: #f0f7ff;
+  --ui-ink-muted: #c2d8ee;
+  --ui-ink-heading: #e0f0ff;
+  --ui-chrome-1: #1e3b5e;
+  --ui-chrome-2: #11233a;
+  --ui-chrome-pressed-1: #2a5280;
+  --ui-chrome-pressed-2: #183252;
+  --ui-chrome-pressed-ink: #f6fbff;
+  --ui-chrome-border: #84a6c8;
+  --ui-chrome-border-hi: #d8ecff;
+  --ui-metal-hi: #f2f9ff;
+  --ui-metal-mid: #c8ddf2;
+  --ui-metal-lo: #82a0be;
+  --ui-metal-ink: #0c192b;
+  --ui-modal-bg: #142842;
+  --ui-modal-border: #96b8d8;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #10243e78, #050c16e8 72%), #050c16cc;
+  --ui-focus-ring: #e0f0ff;
+  --ui-accent-glow: rgb(200 221 242 / 0.46);
+  --ui-danger-ink: #ffbac8;
+  --ui-danger-border: #d25672;
+  --ui-danger-1: #6e1e38;
+  --ui-danger-2: #3a0d1d;
+  --ui-notice-bg: #1e3d62;
+  --ui-hint-bg: rgb(10 22 38 / 0.8);
+  --ui-divider: rgb(200 221 242 / 0.3);
+  --ui-surface-glass: rgb(240 248 255 / 0.09);
+  --ui-surface-well: rgb(6 14 26 / 0.45);
+  --ui-card-shadow-1: #2d4c70;
+  --ui-card-shadow-2: #0c192a;
+  --ui-table-vignette-a: #0c1a2c55;
+  --ui-table-vignette-b: #050c16cc;
+
+  --ui-primary-1: #deeeff;
+  --ui-primary-2: #9ab9d8;
+  --ui-primary-border: #c4dcf2;
+  --ui-primary-ink: #0c192b;
+  --ui-primary-shadow: rgb(4 10 18 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #214168, #11233a);
+  --ui-stud-border: #98bada;
+  --ui-stud-ink: #e8f4ff;
+  --ui-stud-muted: #bcd4ec;
+
+  --ui-card-action-1: #244874;
+  --ui-card-action-2: #132844;
+  --ui-card-action-ink: #f0f7ff;
+  --ui-card-skip-1: #2a3a4e;
+  --ui-card-skip-2: #17212e;
+  --ui-card-skip-ink: #f0f7ff;
+  --ui-card-lost-1: #722444;
+  --ui-card-lost-2: #401226;
+  --ui-card-lost-ink: #f0f7ff;
+  --ui-card-total-1: #e2f0ff;
+  --ui-card-total-2: #aecae6;
+  --ui-card-total-ink: #0c192b;
+  --ui-banner-1: #ebf5ff;
+  --ui-banner-2: #c0d8f0;
+  --ui-banner-3: #96b6d6;
+  --ui-banner-ink: #0c192b;
+}
+
+/* ==========================================================================
    The Quest Exclusive Themes (dragonhold + legacy quest alias)
    ========================================================================== */
 

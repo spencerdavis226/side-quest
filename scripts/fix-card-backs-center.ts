@@ -1,27 +1,36 @@
 /**
- * R2 Medallion Centering Repair for all 8 existing portrait (768x1152) card backs.
+ * R2 True Symmetric Medallion & Scrollwork Centering for all portrait (768x1152)
+ * card backs.
  *
- * Reads from the lossless/high-res studio masters, measures each source's exact
- * medallion center (cx_src, cy_src), reconstructs the exposed upper crescent
- * using local upper-field lighting-matched pebbled leather synthesis (zero
- * horizontal brightness seam), optionally eases lower-fleur clearance where
- * the shifted bezel/spire reaches it (core, league, observatory), and composites
- * the full ornament envelope centered at exact (384, 576).
- *
- * Also regenerates `public/art/card-back-quest-heroic.webp` from the centered
- * Quest back so its obsidian-iron & crimson-gold dragon crest is centered at
- * exact (384, 576).
+ * Instead of sliding only the circular medallion into the bottom scrollwork
+ * (which left a gap on one side and crashed into the fleur-de-lis on the other),
+ * this applies a C1-smooth piecewise vertical warp inside the inner field
+ * (x = 68..700, y = 66..1086):
+ *   - Outer wood border, corner brackets, rivets, and mid-edge studs stay 100%
+ *     rigid and untouched.
+ *   - The circular medallion envelope (r <= rEnv around exact (384, 576)) moves
+ *     100% rigidly at 1:1 aspect ratio so the ring and emblem stay perfectly round.
+ *   - The top scrollwork [66 .. 576 - rEnv] and bottom scrollwork [576 + rEnv .. 1086]
+ *     ease smoothly (~±10%) so top and bottom scrollwork (and left/right in 3:2
+ *     landscape!) have equal, symmetric clearance around the dead-center bezel.
  *
  * Run with: npx tsx scripts/fix-card-backs-center.ts
  */
 import sharp from "sharp";
 import { stat } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { measureMedallionFromRaw } from "./audit-card-backs";
 
 const W = 768;
 const H = 1152;
 const CX_TARGET = W / 2; // 384
 const CY_TARGET = H / 2; // 576
+
+const INNER_X0 = 66;
+const INNER_X1 = W - 67; // 701
+const INNER_Y0 = 66;
+const INNER_Y1 = H - 67; // 1085
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -103,446 +112,170 @@ function sampleBilinear(
   return out;
 }
 
-interface BackJob {
+export interface BackJob {
   id: string;
   src: string;
   out: string;
   quality: number;
-  /** Envelope radius capturing the circular bezel & outer shadow. */
+  /** Rigid circular medallion radius (px) kept strictly 1:1 undistorted. */
   rEnv: number;
-  /** Include 4 cardinal diamond spires (observatory compass bezel). */
-  hasCardinalSpires?: boolean;
-  /** Shift lower central fleur-de-lis smoothly down (px) when bezel/spire reaches it. */
-  lowerFleurNudge?: number;
 }
 
 const ARTIFACT_DIR =
   "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109";
 
-const JOBS: BackJob[] = [
+export const BACK_JOBS: BackJob[] = [
   {
     id: "core",
     src: "assets/source/card-back-symmetric.png",
     out: "public/art/card-back.webp",
     quality: 78,
-    rEnv: 247,
-    lowerFleurNudge: 24,
+    rEnv: 242,
   },
   {
     id: "league",
     src: "assets/source/league-ancient-2026-10-06/back-v2.png",
     out: "public/art/card-back-league.webp",
     quality: 78,
-    rEnv: 247,
-    lowerFleurNudge: 24,
+    rEnv: 242,
   },
   {
     id: "quest",
     src: "assets/source/phase2/card-back-quest.jpg",
     out: "public/art/card-back-quest.webp",
     quality: 78,
-    rEnv: 247,
+    rEnv: 242,
   },
   {
     id: "speakeasy",
     src: `${ARTIFACT_DIR}/card_back_speakeasy_1798168237524.jpg`,
     out: "public/art/card-back-speakeasy.webp",
     quality: 82,
-    rEnv: 247,
+    rEnv: 242,
   },
   {
     id: "vip",
     src: `${ARTIFACT_DIR}/card_back_vip_1798168237878.jpg`,
     out: "public/art/card-back-vip.webp",
     quality: 82,
-    rEnv: 247,
+    rEnv: 242,
   },
   {
     id: "cabin",
     src: `${ARTIFACT_DIR}/card_back_cabin_1798168237519.jpg`,
     out: "public/art/card-back-cabin.webp",
     quality: 82,
-    rEnv: 247,
+    rEnv: 242,
   },
   {
     id: "observatory",
     src: `${ARTIFACT_DIR}/card_back_observatory_1798168239383.jpg`,
     out: "public/art/card-back-observatory.webp",
     quality: 82,
-    rEnv: 247,
-    hasCardinalSpires: true,
-    lowerFleurNudge: 30,
+    rEnv: 246,
+  },
+  {
+    id: "spring",
+    src: `${ARTIFACT_DIR}/card_back_spring_v3_1798172106233.jpg`,
+    out: "public/art/card-back-spring.webp",
+    quality: 82,
+    rEnv: 242,
+  },
+  {
+    id: "summer",
+    src: `${ARTIFACT_DIR}/card_back_summer_v2_1798172082620.jpg`,
+    out: "public/art/card-back-summer.webp",
+    quality: 82,
+    rEnv: 242,
+  },
+  {
+    id: "autumn",
+    src: `${ARTIFACT_DIR}/card_back_autumn_1798172299472.jpg`,
+    out: "public/art/card-back-autumn.webp",
+    quality: 82,
+    rEnv: 242,
+  },
+  {
+    id: "winter",
+    src: `${ARTIFACT_DIR}/card_back_winter_final_1798172247726.jpg`,
+    out: "public/art/card-back-winter.webp",
+    quality: 82,
+    rEnv: 242,
   },
 ];
 
-/**
- * Signed distance inside the ornament envelope relative to center (cx, cy).
- * Negative inside the envelope, positive outside.
- */
-function envelopeSdf(
-  x: number,
-  y: number,
-  cx: number,
-  cy: number,
-  rEnv: number,
-  hasCardinalSpires: boolean,
-): number {
-  const dx = x - cx;
-  const dy = y - cy;
-  const r = Math.hypot(dx, dy);
-  let sdf = r - rEnv;
-
-  if (hasCardinalSpires) {
-    // 4 cardinal diamond spires out to r = 295 (N/S/E/W)
-    const ax = Math.abs(dx);
-    const ay = Math.abs(dy);
-    const along = Math.max(ax, ay);
-    const perp = Math.min(ax, ay);
-    if (along >= rEnv - 14 && along <= 298) {
-      // Tapered spire half-width: ~15px at r=242 down to ~2px at r=295
-      const t = clamp01((along - (rEnv - 12)) / (295 - (rEnv - 12)));
-      const halfW = 15 * (1 - t) + 2;
-      const spireSdf = Math.max(perp - halfW, along - 295);
-      sdf = Math.min(sdf, spireSdf);
-    }
-    // 4 diagonal small spikes out to r = 266
-    const diagAlong = (ax + ay) / Math.SQRT2;
-    const diagPerp = Math.abs(ax - ay) / Math.SQRT2;
-    if (diagAlong >= rEnv - 10 && diagAlong <= 268) {
-      const t = clamp01((diagAlong - (rEnv - 8)) / (266 - (rEnv - 8)));
-      const halfW = 8 * (1 - t) + 2;
-      const diagSdf = Math.max(diagPerp - halfW, diagAlong - 266);
-      sdf = Math.min(sdf, diagSdf);
-    }
-  }
-  return sdf;
-}
-
-/**
- * Identifies pixels that represent dark pebbled leather background rather than
- * bright metallic filigree/rivets OR deep black drop-shadow crevices.
- */
-function buildLeatherLookup(buf: Buffer): {
-  isLeather: Uint8Array;
-  localMeanRgb: Float32Array;
-} {
-  const lum = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    const p = i * 4;
-    lum[i] = 0.299 * buf[p] + 0.587 * buf[p + 1] + 0.114 * buf[p + 2];
-  }
-
-  // Estimate leather luminance band dynamically from interior pixels
-  const samples: number[] = [];
-  for (let y = 140; y < H - 140; y += 6) {
-    for (let x = 140; x < W - 140; x += 6) {
-      samples.push(lum[y * W + x]);
-    }
-  }
-  samples.sort((a, b) => a - b);
-  const p15 = samples[Math.floor(samples.length * 0.15)];
-  const p45 = samples[Math.floor(samples.length * 0.45)];
-  const leatherMinLum = Math.max(18, p15 - 3);
-  const leatherMaxLum = Math.min(78, Math.max(60, p45 + 18));
-
-  const isLeather = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    if (lum[i] >= leatherMinLum && lum[i] <= leatherMaxLum) isLeather[i] = 1;
-  }
-
-  // Compute local smoothed RGB mean of leather pixels (25x25 neighborhood)
-  const localMeanRgb = new Float32Array(W * H * 3);
-  const rad = 12;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      let sr = 0,
-        sg = 0,
-        sb = 0,
-        cnt = 0;
-      const y0 = Math.max(0, y - rad);
-      const y1 = Math.min(H - 1, y + rad);
-      const x0 = Math.max(0, x - rad);
-      const x1 = Math.min(W - 1, x + rad);
-      for (let yy = y0; yy <= y1; yy += 3) {
-        for (let xx = x0; xx <= x1; xx += 3) {
-          const idx = yy * W + xx;
-          if (!isLeather[idx]) continue;
-          const p = idx * 4;
-          sr += buf[p];
-          sg += buf[p + 1];
-          sb += buf[p + 2];
-          cnt++;
-        }
-      }
-      const o = (y * W + x) * 3;
-      if (cnt > 0) {
-        localMeanRgb[o] = sr / cnt;
-        localMeanRgb[o + 1] = sg / cnt;
-        localMeanRgb[o + 2] = sb / cnt;
-      } else {
-        const p = (y * W + x) * 4;
-        localMeanRgb[o] = buf[p];
-        localMeanRgb[o + 1] = buf[p + 1];
-        localMeanRgb[o + 2] = buf[p + 2];
-      }
-    }
-  }
-  return { isLeather, localMeanRgb };
-}
-
-function pingPong(coord: number, span: number): number {
-  const m = ((coord % (2 * span)) + 2 * span) % (2 * span);
-  return m < span ? m : 2 * span - 1 - m;
-}
-
-/**
- * Reconstructs clean pebbled leather inside `holeMask` using:
- *   1. Smooth RGB lighting field interpolated from intact surrounding leather pixels
- *   2. Symmetric lower-half detail where clean, blended seamlessly with a 2D
- *      ping-pong clean-leather texture patch (zero stripes, zero scrollwork ghosting)
- */
-function fillLeatherHoles(
-  work: Buffer,
-  src: Buffer,
-  holeMask: Float32Array,
-  cxSrc: number,
-  cySrc: number,
-  rEnv: number,
-  hasSpires: boolean,
-) {
-  const { isLeather, localMeanRgb } = buildLeatherLookup(src);
-
-  // Clean leather anchor samples strictly outside the old medallion + drop shadow
-  interface Anchor {
-    x: number;
-    y: number;
-    r: number;
-    g: number;
-    b: number;
-  }
-  const anchors: Anchor[] = [];
-  for (let y = 180; y < 960; y += 6) {
-    for (let x = 100; x < 668; x += 6) {
-      const idx = y * W + x;
-      if (holeMask[idx] > 0.02) continue;
-      if (!isLeather[idx]) continue;
-      if (envelopeSdf(x, y, cxSrc, cySrc, rEnv, hasSpires) < 12) continue;
-      // Ensure anchor isn't right on a bright gold edge
-      if (
-        !isLeather[idx - 2] ||
-        !isLeather[idx + 2] ||
-        !isLeather[(y - 2) * W + x] ||
-        !isLeather[(y + 2) * W + x]
-      ) {
-        continue;
-      }
-      const o = idx * 3;
-      anchors.push({
-        x,
-        y,
-        r: localMeanRgb[o],
-        g: localMeanRgb[o + 1],
-        b: localMeanRgb[o + 2],
-      });
-    }
-  }
-
-  // Locate the cleanest contiguous 44x22 leather donor rectangle outside the medallion
-  let patchX = 240;
-  let patchY = 804;
-  let patchW = 44;
-  let patchH = 22;
-  let bestCleanRatio = -1;
-  for (const [tw, th] of [
-    [48, 24],
-    [36, 18],
-    [28, 14],
-  ]) {
-    for (let py = 780; py <= 960; py += 4) {
-      for (let px = 150; px <= 618 - tw; px += 6) {
-        let clean = 0;
-        const total = tw * th;
-        let blocked = false;
-        for (let dy = 0; dy < th && !blocked; dy++) {
-          for (let dx = 0; dx < tw; dx++) {
-            const x = px + dx;
-            const y = py + dy;
-            if (envelopeSdf(x, y, cxSrc, cySrc, rEnv, hasSpires) < 12) {
-              blocked = true;
-              break;
-            }
-            if (isLeather[y * W + x]) clean++;
-          }
-        }
-        if (blocked) continue;
-        const ratio = clean / total;
-        if (ratio > bestCleanRatio) {
-          bestCleanRatio = ratio;
-          patchX = px;
-          patchY = py;
-          patchW = tw;
-          patchH = th;
-        }
-      }
-    }
-    if (bestCleanRatio >= 0.96) break;
-  }
-
-  const isCleanPixel = (x: number, y: number): boolean => {
-    if (x < 96 || x >= W - 96 || y < 120 || y >= H - 120) return false;
-    if (envelopeSdf(x, y, cxSrc, cySrc, rEnv, hasSpires) < 12) return false;
-    for (let dy = -3; dy <= 3; dy += 3) {
-      for (let dx = -3; dx <= 3; dx += 3) {
-        if (!isLeather[(y + dy) * W + (x + dx)]) return false;
-      }
-    }
-    return true;
-  };
-
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const idx = y * W + x;
-      const m = holeMask[idx];
-      if (m <= 0.004) continue;
-
-      // 1. Interpolate smooth upper-field RGB lighting from intact surrounding leather anchors
-      let wr = 0,
-        wg = 0,
-        wb = 0,
-        wSum = 0;
-      for (let a = 0; a < anchors.length; a++) {
-        const an = anchors[a];
-        const dist2 = (x - an.x) * (x - an.x) + (y - an.y) * (y - an.y);
-        if (dist2 > 130 * 130) continue;
-        const w = 1 / (dist2 + 180);
-        wr += an.r * w;
-        wg += an.g * w;
-        wb += an.b * w;
-        wSum += w;
-      }
-      const envR = wSum > 0 ? wr / wSum : 42;
-      const envG = wSum > 0 ? wg / wSum : 35;
-      const envB = wSum > 0 ? wb / wSum : 32;
-
-      // 2. High-frequency pebble detail: continuous 2D ping-pong clean-leather patch,
-      // blended with symmetric lower-half detail where (x, H-1-y) is clean leather
-      const tx = patchX + pingPong(x, patchW);
-      const ty = patchY + pingPong(y, patchH);
-      const tIdx = ty * W + tx;
-      let dR = src[tIdx * 4] - localMeanRgb[tIdx * 3];
-      let dG = src[tIdx * 4 + 1] - localMeanRgb[tIdx * 3 + 1];
-      let dB = src[tIdx * 4 + 2] - localMeanRgb[tIdx * 3 + 2];
-
-      const symY = H - 1 - y;
-      if (isCleanPixel(x, symY)) {
-        const sIdx = symY * W + x;
-        const sdR = src[sIdx * 4] - localMeanRgb[sIdx * 3];
-        const sdG = src[sIdx * 4 + 1] - localMeanRgb[sIdx * 3 + 1];
-        const sdB = src[sIdx * 4 + 2] - localMeanRgb[sIdx * 3 + 2];
-        dR = dR * 0.35 + sdR * 0.65;
-        dG = dG * 0.35 + sdG * 0.65;
-        dB = dB * 0.35 + sdB * 0.65;
-      }
-
-      const synthR = clamp(Math.round(envR + dR * 0.85), 0, 255);
-      const synthG = clamp(Math.round(envG + dG * 0.85), 0, 255);
-      const synthB = clamp(Math.round(envB + dB * 0.85), 0, 255);
-
-      const p = idx * 4;
-      work[p] = Math.round(work[p] * (1 - m) + synthR * m);
-      work[p + 1] = Math.round(work[p + 1] * (1 - m) + synthG * m);
-      work[p + 2] = Math.round(work[p + 2] * (1 - m) + synthB * m);
-    }
-  }
-}
-
-async function repairCardBack(job: BackJob): Promise<Buffer> {
+export async function repairCardBack(job: BackJob): Promise<Buffer> {
   const src = await sharp(job.src)
-    .resize(W, H, { fit: "fill", kernel: sharp.kernel.lanczos3 })
+    .resize(W, H, { fit: "fill" })
     .ensureAlpha()
     .raw()
     .toBuffer();
 
-  const measured = measureMedallionFromRaw(src, W, H, 150, 240);
-  const cxSrc = measured.cx;
-  const cySrc = measured.cy;
-  const hasSpires = Boolean(job.hasCardinalSpires);
-
-  console.log(
-    `[${job.id}] source center = (${cxSrc.toFixed(2)}, ${cySrc.toFixed(2)}), r=${measured.r.toFixed(1)}, shift=(${(CX_TARGET - cxSrc).toFixed(2)}, ${(CY_TARGET - cySrc).toFixed(2)})`,
-  );
-
-  // Start with a copy of source
-  const work = Buffer.from(src);
-
-  // Optional gentle lower central fleur-de-lis clearance nudge (core, league, observatory)
-  // Moves y in [790..1040] around center |x - 384| < 185 smoothly downward so the
-  // bottom bezel/spire never collides with the bottom fleur-de-lis tip.
-  if (job.lowerFleurNudge && job.lowerFleurNudge > 0) {
-    const nudge = job.lowerFleurNudge;
-    const preNudge = Buffer.from(work);
-    const fleurHole = new Float32Array(W * H);
-    for (let y = 785; y < 1045; y++) {
-      // Horizontal weight: 1 in central |dx| <= 115, feathering to 0 by |dx| = 195
-      // Vertical displacement: full `nudge` at y = 805..875, tapering smoothly to 0 at y = 1040
-      const vy =
-        smoothstep(785, 815, y) * (1 - smoothstep(890, 1038, y));
-      if (vy <= 0.001) continue;
-      for (let x = 180; x <= W - 180; x++) {
-        const hx = 1 - smoothstep(110, 195, Math.abs(x - CX_TARGET));
-        const shiftY = nudge * vy * hx;
-        if (shiftY <= 0.05) continue;
-        const srcY = y - shiftY;
-        if (srcY < 792) {
-          // Exposed top band just above nudged fleur-de-lis -> mark for leather fill
-          fleurHole[y * W + x] = clamp01(hx * smoothstep(785, 800, y));
-        } else {
-          const [r, g, b] = sampleBilinear(preNudge, x, srcY);
-          const p = (y * W + x) * 4;
-          work[p] = Math.round(r);
-          work[p + 1] = Math.round(g);
-          work[p + 2] = Math.round(b);
-        }
-      }
-    }
-    fillLeatherHoles(work, src, fleurHole, cxSrc, cySrc, job.rEnv, hasSpires);
-  }
-
-  // Step 1: Build exposed-crescent hole mask (old ornament envelope minus new envelope)
-  const holeMask = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const sdfOld = envelopeSdf(x, y, cxSrc, cySrc, job.rEnv, hasSpires);
-      const sdfNew = envelopeSdf(x, y, CX_TARGET, CY_TARGET, job.rEnv, hasSpires);
-      if (sdfOld < 5 && sdfNew > -5) {
-        const inOld = 1 - smoothstep(-2, 4, sdfOld);
-        const outNew = smoothstep(-5, 3, sdfNew);
-        holeMask[y * W + x] = inOld * outNew;
-      }
-    }
-  }
-
-  // Step 2: Fill exposed upper crescent with lighting-matched pebbled leather
-  fillLeatherHoles(work, src, holeMask, cxSrc, cySrc, job.rEnv, hasSpires);
-
-  // Step 3: Composite the extracted ornament envelope centered at exact (384, 576)
+  const m = measureMedallionFromRaw(src, W, H, 150, 240);
+  const cxSrc = m.cx;
+  const cySrc = m.cy;
   const dxShift = CX_TARGET - cxSrc;
   const dyShift = CY_TARGET - cySrc;
 
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const sdfNew = envelopeSdf(x, y, CX_TARGET, CY_TARGET, job.rEnv, hasSpires);
-      if (sdfNew > 5) continue;
-      const alpha = 1 - smoothstep(-4, 4, sdfNew);
-      if (alpha <= 0.004) continue;
-      const sx = x - dxShift;
-      const sy = y - dyShift;
-      const [sr, sg, sb] = sampleBilinear(src, sx, sy);
-      const p = (y * W + x) * 4;
-      work[p] = Math.round(work[p] * (1 - alpha) + sr * alpha);
-      work[p + 1] = Math.round(work[p + 1] * (1 - alpha) + sg * alpha);
-      work[p + 2] = Math.round(work[p + 2] * (1 - alpha) + sb * alpha);
-      work[p + 3] = 255;
+  console.log(
+    `[${job.id}] source center = (${cxSrc.toFixed(2)}, ${cySrc.toFixed(2)}), r=${m.r.toFixed(1)}, shift=(${dxShift.toFixed(2)}, ${dyShift.toFixed(2)})`,
+  );
+
+  // If already centered within 1.5px, skip warping completely to preserve 100% raw sharpness!
+  const work = Buffer.alloc(W * H * 4);
+  if (Math.abs(dxShift) <= 1.5 && Math.abs(dyShift) <= 1.5) {
+    src.copy(work);
+  } else {
+    const rRigid = job.rEnv;
+    const topBandEnd = CY_TARGET - rRigid; // ~334
+    const botBandStart = CY_TARGET + rRigid; // ~818
+
+    for (let y = 0; y < H; y++) {
+      // Smooth vertical shift dy(y) that equals dyShift across the entire rigid
+      // medallion band [topBandEnd .. botBandStart], and eases linearly to 0 at
+      // INNER_Y0 (66) and INNER_Y1 (1085) so top & bottom scrollwork stay balanced!
+      const dyField =
+        y <= INNER_Y0 || y >= INNER_Y1
+          ? 0
+          : y < topBandEnd
+            ? dyShift * ((y - INNER_Y0) / (topBandEnd - INNER_Y0))
+            : y > botBandStart
+              ? dyShift * ((INNER_Y1 - y) / (INNER_Y1 - botBandStart))
+              : dyShift;
+
+      for (let x = 0; x < W; x++) {
+        const p = (y * W + x) * 4;
+        // Keep outer wood frame, corner brackets, rivets, and side studs rigid
+        const fx =
+          smoothstep(INNER_X0 - 6, INNER_X0 + 14, x) *
+          (1 - smoothstep(INNER_X1 - 14, INNER_X1 + 6, x));
+        const fy =
+          smoothstep(INNER_Y0 - 6, INNER_Y0 + 12, y) *
+          (1 - smoothstep(INNER_Y1 - 12, INNER_Y1 + 6, y));
+        // Keep the 4 corner bracket diagonal notches rigid too
+        const dTL = x + y;
+        const dTR = W - 1 - x + y;
+        const dBL = x + (H - 1 - y);
+        const dBR = W - 1 - x + (H - 1 - y);
+        const fCorner =
+          smoothstep(172, 202, dTL) *
+          smoothstep(172, 202, dTR) *
+          smoothstep(172, 202, dBL) *
+          smoothstep(172, 202, dBR);
+        // Inside the rigid medallion circle, always apply 100% exact rigid shift
+        const dist = Math.hypot(x - CX_TARGET, y - CY_TARGET);
+        const inMedallion = 1 - smoothstep(rRigid - 6, rRigid + 12, dist);
+
+        const fieldWeight = Math.max(inMedallion, fx * fy * fCorner);
+        const sx = x - dxShift * fieldWeight;
+        const sy = y - (inMedallion * dyShift + (1 - inMedallion) * dyField * fieldWeight);
+
+        const [r, g, b] = sampleBilinear(src, sx, sy);
+        work[p] = Math.round(r);
+        work[p + 1] = Math.round(g);
+        work[p + 2] = Math.round(b);
+        work[p + 3] = 255;
+      }
     }
   }
 
@@ -562,8 +295,7 @@ async function repairCardBack(job: BackJob): Promise<Buffer> {
 
 /**
  * Generates Heroic Quest back (`public/art/card-back-quest-heroic.webp`) from the
- * already-centered Quest RGBA buffer using the Phase 6 obsidian-iron & crimson-gold
- * shader centered at exact (0.5, 0.5).
+ * already-centered Quest RGBA buffer using the obsidian-iron & crimson-gold shader.
  */
 async function buildHeroicFromCenteredQuest(questBuf: Buffer) {
   const outBuf = Buffer.from(questBuf);
@@ -618,7 +350,7 @@ async function buildHeroicFromCenteredQuest(questBuf: Buffer) {
 
 export async function fixAllCardBacksCenter() {
   let questBuf: Buffer | null = null;
-  for (const job of JOBS) {
+  for (const job of BACK_JOBS) {
     const buf = await repairCardBack(job);
     if (job.id === "quest") questBuf = buf;
   }
@@ -626,9 +358,6 @@ export async function fixAllCardBacksCenter() {
     await buildHeroicFromCenteredQuest(questBuf);
   }
 }
-
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 if (resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   fixAllCardBacksCenter().catch((err) => {

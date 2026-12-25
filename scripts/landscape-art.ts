@@ -579,6 +579,22 @@ const fronts: [string, string][] = [
     "src/presentation/art/landscape/observatory-front.webp",
   ],
   [
+    "src/presentation/art/spring-front.webp",
+    "src/presentation/art/landscape/spring-front.webp",
+  ],
+  [
+    "src/presentation/art/summer-front.webp",
+    "src/presentation/art/landscape/summer-front.webp",
+  ],
+  [
+    "src/presentation/art/autumn-front.webp",
+    "src/presentation/art/landscape/autumn-front.webp",
+  ],
+  [
+    "src/presentation/art/winter-front.webp",
+    "src/presentation/art/landscape/winter-front.webp",
+  ],
+  [
     "src/presentation/art/dealer-front.webp",
     "src/presentation/art/landscape/dealer-front.webp",
   ],
@@ -656,6 +672,34 @@ const backs: [string, string, number, number, number][] = [
     384,
     576,
     187,
+  ],
+  [
+    "public/art/card-back-spring.webp",
+    "public/art/landscape/card-back-spring.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-summer.webp",
+    "public/art/landscape/card-back-summer.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-autumn.webp",
+    "public/art/landscape/card-back-autumn.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-winter.webp",
+    "public/art/landscape/card-back-winter.webp",
+    384,
+    576,
+    186,
   ],
   [
     "public/art/card-back-quest.webp",

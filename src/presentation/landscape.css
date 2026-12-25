@@ -38,6 +38,22 @@
     --table-art: url("/art/landscape/table-observatory.webp");
     --card-back-art: url("/art/landscape/card-back-observatory.webp");
   }
+  html[data-table="spring"] {
+    --table-art: url("/art/landscape/table-spring.webp");
+    --card-back-art: url("/art/landscape/card-back-spring.webp");
+  }
+  html[data-table="summer"] {
+    --table-art: url("/art/landscape/table-summer.webp");
+    --card-back-art: url("/art/landscape/card-back-summer.webp");
+  }
+  html[data-table="autumn"] {
+    --table-art: url("/art/landscape/table-autumn.webp");
+    --card-back-art: url("/art/landscape/card-back-autumn.webp");
+  }
+  html[data-table="winter"] {
+    --table-art: url("/art/landscape/table-winter.webp");
+    --card-back-art: url("/art/landscape/card-back-winter.webp");
+  }
   html.standalone .status-edge {
     /* iOS hides the status bar in phone landscape (--top-safe: 0px); only paint
        the edge strip when a top inset is actually present (e.g. iPad landscape). */
@@ -134,6 +150,26 @@
     background-image:
       url("./art/landscape/observatory-front.webp"),
       linear-gradient(to bottom, #112046 28%, #f4dfb4 28%);
+  }
+  html[data-table="spring"] .study-face {
+    background-image:
+      url("./art/landscape/spring-front.webp"),
+      linear-gradient(to bottom, #244632 28%, #f4dfb4 28%);
+  }
+  html[data-table="summer"] .study-face {
+    background-image:
+      url("./art/landscape/summer-front.webp"),
+      linear-gradient(to bottom, #125868 28%, #f4dfb4 28%);
+  }
+  html[data-table="autumn"] .study-face {
+    background-image:
+      url("./art/landscape/autumn-front.webp"),
+      linear-gradient(to bottom, #542210 28%, #f4dfb4 28%);
+  }
+  html[data-table="winter"] .study-face {
+    background-image:
+      url("./art/landscape/winter-front.webp"),
+      linear-gradient(to bottom, #162e4d 28%, #f4dfb4 28%);
   }
   html .study-face[data-front="dealer"] {
     background-image:

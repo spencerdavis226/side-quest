@@ -7,7 +7,11 @@ export type NightThemeId =
   | "speakeasy"
   | "vip"
   | "cabin"
-  | "observatory";
+  | "observatory"
+  | "spring"
+  | "summer"
+  | "autumn"
+  | "winter";
 
 /** Stored user preference: `"auto"` picks a fresh theme per new game
  * deterministically from the shuffled deck order so reloads stay consistent. */
@@ -70,6 +74,42 @@ export const NIGHT_THEMES: readonly NightThemeSpec[] = [
     cardBack: "art/card-back-observatory.webp",
     dice: { primary: "#152552", secondary: "#c0cde0" },
     scene: "observatory",
+  },
+  {
+    id: "spring",
+    label: "Spring",
+    swatch: ["#2d543c", "#f0b4c4"],
+    tableArt: "art/table-spring.webp",
+    cardBack: "art/card-back-spring.webp",
+    dice: { primary: "#2e5c40", secondary: "#f0b8c8" },
+    scene: "spring",
+  },
+  {
+    id: "summer",
+    label: "Summer",
+    swatch: ["#156a7c", "#f2c652"],
+    tableArt: "art/table-summer.webp",
+    cardBack: "art/card-back-summer.webp",
+    dice: { primary: "#146e82", secondary: "#f4ca58" },
+    scene: "summer",
+  },
+  {
+    id: "autumn",
+    label: "Autumn",
+    swatch: ["#6e2c14", "#e09c46"],
+    tableArt: "art/table-autumn.webp",
+    cardBack: "art/card-back-autumn.webp",
+    dice: { primary: "#742e14", secondary: "#e4a04a" },
+    scene: "autumn",
+  },
+  {
+    id: "winter",
+    label: "Winter",
+    swatch: ["#1a3254", "#c8ddf2"],
+    tableArt: "art/table-winter.webp",
+    cardBack: "art/card-back-winter.webp",
+    dice: { primary: "#1b365c", secondary: "#d0e4f8" },
+    scene: "winter",
   },
 ] as const;
 

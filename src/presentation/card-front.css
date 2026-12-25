@@ -897,6 +897,26 @@ html[data-table="observatory"] .study-face {
     url("./art/observatory-front.webp"),
     linear-gradient(to bottom, #112046 28%, #f4dfb4 28%);
 }
+html[data-table="spring"] .study-face {
+  background-image:
+    url("./art/spring-front.webp"),
+    linear-gradient(to bottom, #244632 28%, #f4dfb4 28%);
+}
+html[data-table="summer"] .study-face {
+  background-image:
+    url("./art/summer-front.webp"),
+    linear-gradient(to bottom, #125868 28%, #f4dfb4 28%);
+}
+html[data-table="autumn"] .study-face {
+  background-image:
+    url("./art/autumn-front.webp"),
+    linear-gradient(to bottom, #542210 28%, #f4dfb4 28%);
+}
+html[data-table="winter"] .study-face {
+  background-image:
+    url("./art/winter-front.webp"),
+    linear-gradient(to bottom, #162e4d 28%, #f4dfb4 28%);
+}
 
 /* Rare / special cards stand out above any Night Theme deck: live Pot cards
    and the Last Call closing card. */

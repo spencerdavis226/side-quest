@@ -425,6 +425,38 @@ const frontSpecs: FrontSpec[] = [
     metal: { targetHue: 24, hueMix: 0.65, satScale: 1.18, lumScale: 0.88, lumBias: -0.02 },
     useBackCornerOrnaments: false,
   },
+  {
+    out: "src/presentation/art/spring-front.webp",
+    backSrc: "public/art/card-back-spring.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 142, sat: 0.34, lumScale: 1.0, lumBias: 0.01 },
+    metal: { targetHue: 36, hueMix: 0.45, satScale: 1.05, lumScale: 1.02, lumBias: 0.01 },
+    useBackCornerOrnaments: true,
+  },
+  {
+    out: "src/presentation/art/summer-front.webp",
+    backSrc: "public/art/card-back-summer.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 194, sat: 0.56, lumScale: 1.06, lumBias: 0.015 },
+    metal: { targetHue: 42, hueMix: 0.55, satScale: 1.12, lumScale: 1.04, lumBias: 0.01 },
+    useBackCornerOrnaments: true,
+  },
+  {
+    out: "src/presentation/art/autumn-front.webp",
+    backSrc: "public/art/card-back-autumn.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 22, sat: 0.52, lumScale: 0.96, lumBias: 0.01 },
+    metal: { targetHue: 28, hueMix: 0.55, satScale: 1.12, lumScale: 0.99, lumBias: 0 },
+    useBackCornerOrnaments: true,
+  },
+  {
+    out: "src/presentation/art/winter-front.webp",
+    backSrc: "public/art/card-back-winter.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 214, sat: 0.48, lumScale: 1.06, lumBias: 0.02 },
+    metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
+    useBackCornerOrnaments: true,
+  },
 ];
 
 for (const spec of frontSpecs) {
