@@ -184,6 +184,9 @@ test("iPad landscape, Apple TV 16:9, Quest Prologue and League HUD render cleanl
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
     expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+    expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThanOrEqual(
+      3,
+    );
     await ctx.close();
   }
 
@@ -356,7 +359,22 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   expect(setupMetrics.setupRight).toBeLessThanOrEqual(852 - 58);
   expect(setupMetrics.playBottom).toBeLessThanOrEqual(393 - 20);
 
-  // League crawl on iPhone 15 Pro standalone landscape: roomy 184px HUD rail + full 3:2 card clear of insets.
+  // Plain game on iPhone 15 Pro standalone landscape: card stays dead-center horizontally.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.locator(".game-card")).toBeVisible();
+  const plainCenter = await page.evaluate(() => {
+    const hud = document.querySelector(".topbar")!.getBoundingClientRect();
+    const card = document.querySelector(".game-card")!.getBoundingClientRect();
+    return {
+      hudRight: hud.right,
+      cardLeft: card.left,
+      cardCenterX: card.left + card.width / 2,
+    };
+  });
+  expect(plainCenter.hudRight).toBeLessThanOrEqual(plainCenter.cardLeft + 2);
+  expect(Math.abs(plainCenter.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
+
+  // League crawl on iPhone 15 Pro standalone landscape: left HUD rail + horizontally centered 3:2 card clear of insets.
   const leagueSave = readFileSync(
     "tests/fixtures/saves/2026-10-18-league-gym-mid-fight.json",
     "utf8",
@@ -374,25 +392,25 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
     const rules = document.querySelector(".study-rules")!;
     return {
       hudLeft: hud.left,
-      hudWidth: hud.width,
       hudRight: hud.right,
       cardLeft: card.left,
       cardRight: card.right,
       cardWidth: card.width,
       cardHeight: card.height,
       cardBottom: card.bottom,
+      cardCenterX: card.left + card.width / 2,
       rulesOverflow: rules.scrollHeight - rules.clientHeight,
     };
   });
   expect(playMetrics.hudLeft).toBeGreaterThanOrEqual(58);
-  expect(playMetrics.hudWidth).toBeGreaterThanOrEqual(180);
   expect(playMetrics.hudRight).toBeLessThanOrEqual(playMetrics.cardLeft + 2);
   expect(playMetrics.cardRight).toBeLessThanOrEqual(852 - 58);
   expect(playMetrics.cardBottom).toBeLessThanOrEqual(393 - 20);
+  expect(Math.abs(playMetrics.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
   expect(playMetrics.cardWidth / playMetrics.cardHeight).toBeCloseTo(3 / 2, 1);
   expect(playMetrics.rulesOverflow).toBeLessThanOrEqual(2);
 
-  // Short Safari toolbar viewport (852x320) still keeps HUD & 3:2 card cleanly inside without scroll.
+  // Short Safari toolbar viewport (852x320) still keeps HUD & centered 3:2 card cleanly inside without scroll.
   await poseSafe({ top: 0, right: 59, bottom: 0, left: 59 }, false);
   await resizeTo(page, { width: 852, height: 320 }, ".game-card");
   const safariMetrics = await page.evaluate(() => {
@@ -402,11 +420,13 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
       rootScroll: root.scrollHeight - root.clientHeight,
       cardRight: card.right,
       cardBottom: card.bottom,
+      cardCenterX: card.left + card.width / 2,
       cardRatio: card.width / card.height,
     };
   });
   expect(safariMetrics.rootScroll).toBe(0);
   expect(safariMetrics.cardRight).toBeLessThanOrEqual(852 - 58);
   expect(safariMetrics.cardBottom).toBeLessThanOrEqual(320);
+  expect(Math.abs(safariMetrics.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
   expect(safariMetrics.cardRatio).toBeCloseTo(3 / 2, 1);
 });

@@ -134,34 +134,36 @@
       no-repeat;
   }
 
-  /* --- 3. Two-Column Widescreen Play Stage -------------------------------- */
+  /* --- 3. Symmetric 3-Column Widescreen Play Stage (Centered Card) -------- */
   .app.playing {
     width: min(100%, 1280px);
     height: var(--app-height);
     min-height: var(--app-height);
     display: grid;
-    grid-template-columns: var(--land-rail, 124px) minmax(0, 1fr);
+    grid-template-columns:
+      var(--land-rail, 96px) minmax(0, 1fr) var(--land-rail, 96px);
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
-    column-gap: clamp(12px, 2vw, 28px);
+    column-gap: clamp(10px, 1.5vw, 24px);
+    --land-pad-x: max(16px, var(--left-safe), var(--right-safe));
     padding:
       max(10px, var(--top-safe))
-      max(18px, var(--right-safe))
+      var(--land-pad-x)
       max(12px, var(--bottom-safe))
-      max(16px, var(--left-safe));
+      var(--land-pad-x);
     --land-pad-y: calc(
       max(10px, var(--top-safe)) + max(12px, var(--bottom-safe)) + 16px
     );
-    --land-rail: 124px;
+    --land-rail: 96px;
   }
   .app.playing.crawl-deck {
-    --land-rail: 162px;
+    --land-rail: 142px;
   }
-  /* iPhone 15 / 15 Pro / 16 Pro / Pro Max landscape (844-932px wide): room for
-     a slightly wider crawl HUD rail while the 3:2 card stays at full height. */
-  @media (min-width: 820px) and (max-height: 540px) {
+  /* Pro Max phones in landscape (900px+ wide) have room for a slightly wider
+     crawl HUD rail while keeping the 3:2 card dead-center and generous. */
+  @media (min-width: 900px) and (max-height: 540px) {
     .app.playing.crawl-deck {
-      --land-rail: 184px;
+      --land-rail: 152px;
     }
   }
   .app.playing > .notice {
@@ -211,8 +213,8 @@
     order: 2;
     width: 100%;
     height: auto;
-    min-height: 68px;
-    padding: 10px 8px;
+    min-height: 60px;
+    padding: 8px 6px;
     border-radius: 14px;
     gap: 4px;
   }
@@ -222,10 +224,10 @@
     justify-self: center;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
-    font-size: 22px;
+    font-size: 20px;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
-    font-size: 14px;
+    font-size: 13px;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-bar {
     width: 84%;
@@ -247,22 +249,22 @@
     row-gap: 6px;
     column-gap: 4px;
     height: auto;
-    padding: 8px 7px;
+    padding: 7px 6px;
     border-radius: 16px;
   }
   .app.playing .qh-hp {
     grid-column: 1;
     grid-row: 1;
     height: 44px;
-    padding: 0 4px;
-    gap: 5px;
+    padding: 0 2px;
+    gap: 4px;
   }
   .app.playing .qh-vial {
-    width: 28px;
-    height: 26px;
+    width: 24px;
+    height: 22px;
   }
   .app.playing .qh-hp-num b {
-    font-size: 21px;
+    font-size: 19px;
   }
   .app.playing .qh-menu {
     grid-column: 2;
@@ -275,25 +277,29 @@
     grid-column: 1 / -1;
     grid-row: 2;
     height: auto;
-    min-height: 40px;
-    padding: 4px 4px 2px;
-    gap: 5px;
+    min-height: 36px;
+    padding: 4px 3px 2px;
+    gap: 4px;
     border-top: 1px solid rgb(241 211 149 / 0.14);
     border-radius: 0 0 10px 10px;
   }
   .app.playing .qh-place-name {
-    font-size: 16px;
+    font-size: 14.5px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
   .app.playing .qh-status {
     flex-wrap: wrap;
     height: auto;
-    gap: 6px 2px;
+    gap: 5px 2px;
     padding: 2px 0;
   }
   .app.playing .qh .hud-stat {
-    height: 30px;
-    padding: 0 8px;
-    font-size: 15px;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 13.5px;
   }
   .app.playing .qh .hud-stat:not(.hud-alert) + .hud-stat:not(.hud-alert)::before {
     display: none;
@@ -309,7 +315,7 @@
     row-gap: 6px;
     column-gap: 4px;
     height: auto;
-    padding: 8px 7px;
+    padding: 7px 6px;
     border-radius: 20px;
   }
   .app.playing .lh-bar::before {
@@ -319,18 +325,18 @@
     grid-column: 1;
     grid-row: 1;
     height: 44px;
-    padding: 0 8px 0 2px;
-    gap: 5px;
+    padding: 0 5px 0 2px;
+    gap: 4px;
   }
   .app.playing .lh-gauge {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .app.playing .lh-gauge .lh-lead.type-mark {
-    --mark-size: 26px;
+    --mark-size: 23px;
   }
   .app.playing .lh-hp-num b {
-    font-size: 19px;
+    font-size: 17.5px;
   }
   .app.playing .lh-menu {
     grid-column: 2;
@@ -341,24 +347,28 @@
   .app.playing .lh-place {
     grid-column: 1 / -1;
     grid-row: 2;
-    padding: 5px 4px 2px;
-    gap: 5px;
+    padding: 5px 3px 2px;
+    gap: 4px;
     border-top: 1px solid rgb(255 255 255 / 0.1);
   }
   .app.playing .lh-place-name {
-    font-size: 11px;
-    letter-spacing: 0.11em;
+    font-size: 10.5px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
   .app.playing .lh-status {
     flex-wrap: wrap;
     height: auto;
-    gap: 6px 2px;
+    gap: 5px 2px;
     padding: 2px 0;
   }
   .app.playing .lh .hud-stat {
-    height: 30px;
-    padding: 0 8px;
-    font-size: 14px;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 13px;
   }
   .app.playing .lh-rule {
     display: none;
@@ -584,48 +594,56 @@
       --stud-size: 62px;
     }
     .app.playing {
+      --land-pad-x: max(24px, var(--left-safe), var(--right-safe));
       padding:
         max(20px, var(--top-safe))
-        max(28px, var(--right-safe))
+        var(--land-pad-x)
         max(22px, var(--bottom-safe))
-        max(26px, var(--left-safe));
+        var(--land-pad-x);
       --land-pad-y: calc(
         max(20px, var(--top-safe)) + max(22px, var(--bottom-safe)) + 28px
       );
-      --land-rail: 164px;
+      --land-rail: 136px;
     }
     .app.playing.crawl-deck {
-      --land-rail: 214px;
+      --land-rail: 184px;
     }
     .app.playing .topbar:not(.crawl-hud) .hud-plaque {
-      padding: 14px 12px;
+      padding: 12px 10px;
       border-radius: 18px;
       gap: 6px;
     }
     .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
-      font-size: 28px;
+      font-size: 26px;
     }
     .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
-      font-size: 18px;
+      font-size: 16px;
     }
     .app.playing .qh-bar,
     .app.playing .lh-bar {
-      padding: 12px 10px;
+      padding: 10px 9px;
       row-gap: 10px;
     }
     .app.playing .qh-vial {
-      width: 36px;
-      height: 34px;
+      width: 34px;
+      height: 32px;
+    }
+    .app.playing .lh-gauge {
+      width: 38px;
+      height: 38px;
+    }
+    .app.playing .lh-gauge .lh-lead.type-mark {
+      --mark-size: 28px;
     }
     .app.playing .qh-hp-num b,
     .app.playing .lh-hp-num b {
-      font-size: 26px;
+      font-size: 24px;
     }
     .app.playing .qh-place-name {
-      font-size: 20px;
+      font-size: 18px;
     }
     .app.playing .lh-place-name {
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .app.playing .qh-menu,
     .app.playing .lh-menu {
