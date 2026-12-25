@@ -635,6 +635,14 @@ const fronts: [string, string][] = [
     "src/presentation/art/landscape/gilded-crusade-front.webp",
   ],
   [
+    "src/presentation/art/championship-gold-front.webp",
+    "src/presentation/art/landscape/championship-gold-front.webp",
+  ],
+  [
+    "src/presentation/art/shadow-syndicate-front.webp",
+    "src/presentation/art/landscape/shadow-syndicate-front.webp",
+  ],
+  [
     "src/presentation/art/league-relic-frame.webp",
     "src/presentation/art/landscape/league-relic-frame.webp",
   ],
@@ -740,6 +748,20 @@ const backs: [string, string, number, number, number][] = [
   [
     "public/art/card-back-league.webp",
     "public/art/landscape/card-back-league.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-championship-gold.webp",
+    "public/art/landscape/card-back-championship-gold.webp",
+    384,
+    576,
+    186,
+  ],
+  [
+    "public/art/card-back-shadow-syndicate.webp",
+    "public/art/landscape/card-back-shadow-syndicate.webp",
     384,
     576,
     186,

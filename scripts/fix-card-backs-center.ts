@@ -216,6 +216,20 @@ export const BACK_JOBS: BackJob[] = [
     quality: 82,
     rEnv: 242,
   },
+  {
+    id: "championship-gold",
+    src: `${ARTIFACT_DIR}/championship_gold_card_back_1798204170371.jpg`,
+    out: "public/art/card-back-championship-gold.webp",
+    quality: 82,
+    rEnv: 242,
+  },
+  {
+    id: "shadow-syndicate",
+    src: `${ARTIFACT_DIR}/shadow_syndicate_card_back_1798204233901.jpg`,
+    out: "public/art/card-back-shadow-syndicate.webp",
+    quality: 82,
+    rEnv: 242,
+  },
 ];
 
 export async function repairCardBack(job: BackJob): Promise<Buffer> {

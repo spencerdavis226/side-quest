@@ -27,7 +27,9 @@ import {
   type NightThemeChoice,
 } from "../presentation/night-themes";
 import {
+  isLeagueThemeChoice,
   isQuestThemeChoice,
+  type LeagueThemeChoice,
   type QuestThemeChoice,
 } from "../presentation/mode-themes";
 import { renameIds } from "./renamed-ids";
@@ -78,6 +80,8 @@ export interface Preferences {
   theme?: NightThemeChoice;
   /** The Quest exclusive visual theme (`"auto"` rotates per run). */
   questTheme?: QuestThemeChoice;
+  /** Pokémon League exclusive visual theme (`"auto"` rotates per run). */
+  leagueTheme?: LeagueThemeChoice;
 }
 export const defaults: Preferences = {
   config: { version: 1, packIds: ["core"], limit: 50 },
@@ -101,6 +105,7 @@ export function chooseLength(
     config: { ...dropAdded(prefs), limit: MODE_LIMITS[choice] },
     ...(prefs.theme ? { theme: prefs.theme } : {}),
     ...(prefs.questTheme ? { questTheme: prefs.questTheme } : {}),
+    ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
   };
 }
 /** Choose pack `id`'s quest mode: it plays its own pack, plus whatever else
@@ -126,6 +131,7 @@ export function chooseQuest(
     ...(added ? { added: id } : {}),
     ...(prefs.theme ? { theme: prefs.theme } : {}),
     ...(prefs.questTheme ? { questTheme: prefs.questTheme } : {}),
+    ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
   };
 }
 /** Packs folded into another since they shipped (2026-10-24: the House sheet
@@ -768,6 +774,10 @@ export function loadPreferences(
         p.questTheme !== undefined && isQuestThemeChoice(p.questTheme)
           ? p.questTheme
           : undefined;
+      const savedLeagueTheme =
+        p.leagueTheme !== undefined && isLeagueThemeChoice(p.leagueTheme)
+          ? p.leagueTheme
+          : undefined;
       if (
         p.choice === "quest" &&
         packs.some((pack) => pack.id === quest && pack.quest)
@@ -781,6 +791,7 @@ export function loadPreferences(
             : {}),
           ...(savedTheme ? { theme: savedTheme } : {}),
           ...(savedQuestTheme ? { questTheme: savedQuestTheme } : {}),
+          ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
         };
       } else if (p.choice === "infinite" || p.choice === "endless") {
         choice = "infinite";
@@ -804,6 +815,7 @@ export function loadPreferences(
         choice,
         ...(savedTheme ? { theme: savedTheme } : {}),
         ...(savedQuestTheme ? { questTheme: savedQuestTheme } : {}),
+        ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
       };
     }
   } catch {

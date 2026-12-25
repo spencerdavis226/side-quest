@@ -43,7 +43,10 @@ import { haptic } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
 import { resolveNightTheme } from "./presentation/night-themes";
-import { resolveQuestTheme } from "./presentation/mode-themes";
+import {
+  resolveLeagueTheme,
+  resolveQuestTheme,
+} from "./presentation/mode-themes";
 import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
@@ -226,13 +229,14 @@ function App() {
   const realms =
     (prefs.choice === "quest" && prefs.config.quest === REALMS_QUEST) ||
     display?.config.quest === REALMS_QUEST;
-  useEffect(() => {
-    if (league) for (const src of leagueSurfaces()) void preloadUrl(src);
-  }, [league]);
   // Mode-specific painted tabletop surface: stone flagstones or exclusive Quest
-  // theme in The Quest, League theme in Pokémon League, or Night Theme elsewhere.
+  // theme in The Quest, exclusive League theme in Pokémon League, or Night Theme elsewhere.
   const nightTheme = resolveNightTheme(prefs.theme, display);
   const questTheme = resolveQuestTheme(prefs.questTheme, display);
+  const leagueTheme = resolveLeagueTheme(prefs.leagueTheme, display);
+  useEffect(() => {
+    if (league) for (const src of leagueSurfaces(leagueTheme.id)) void preloadUrl(src);
+  }, [league, leagueTheme.id]);
   useEffect(() => {
     if (realms) for (const src of questSurfaces(questTheme.id)) void preloadUrl(src);
   }, [realms, questTheme.id]);
@@ -245,7 +249,7 @@ function App() {
     activeQuest === REALMS_QUEST
       ? questTheme.id
       : activeQuest === LEAGUE_QUEST
-        ? "league"
+        ? leagueTheme.id
         : nightTheme.id === "tavern"
           ? null
           : nightTheme.id;
@@ -417,8 +421,10 @@ function App() {
         scene={
           activeQuest === REALMS_QUEST && questTheme.scene
             ? questTheme.scene
-            : (crawlScene(display) ??
-              (activeQuest ? undefined : nightTheme.scene))
+            : activeQuest === LEAGUE_QUEST && leagueTheme.scene
+              ? leagueTheme.scene
+              : (crawlScene(display) ??
+                (activeQuest ? undefined : nightTheme.scene))
         }
         lair={lair}
       />
@@ -603,9 +609,11 @@ function App() {
               nightDice={
                 display.config.quest === REALMS_QUEST
                   ? questTheme.dice
-                  : display.config.quest
-                    ? undefined
-                    : nightTheme.dice
+                  : display.config.quest === LEAGUE_QUEST
+                    ? leagueTheme.dice
+                    : display.config.quest
+                      ? undefined
+                      : nightTheme.dice
               }
             />
             <StageBanner session={display} />

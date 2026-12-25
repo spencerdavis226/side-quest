@@ -959,11 +959,21 @@ html[data-table="gilded-crusade"] .quest-deck .study-face {
     url("./art/gilded-crusade-front.webp"),
     linear-gradient(to bottom, #54121c 28%, #f4dfb4 28%);
 }
-/* Pokémon League: the matching Ancient Mew front, same title and body boxes. */
+/* Pokémon League: the matching Ancient Mew front + exclusive League themes. */
 html .league-deck .study-face {
   background-image:
     url("./art/league-front.webp"),
     linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
+}
+html[data-table="championship-gold"] .league-deck .study-face {
+  background-image:
+    url("./art/championship-gold-front.webp"),
+    linear-gradient(to bottom, #14326e 28%, #f4dfb4 28%);
+}
+html[data-table="shadow-syndicate"] .league-deck .study-face {
+  background-image:
+    url("./art/shadow-syndicate-front.webp"),
+    linear-gradient(to bottom, #1e1e26 28%, #f4dfb4 28%);
 }
 /* Pokémon League Legendaries & Champions: hammered gold & iridescent opal
    Relic frame so big encounters feel like pulling a secret-rare trophy card. */

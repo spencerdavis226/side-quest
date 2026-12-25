@@ -125,7 +125,6 @@
   --lg-case-3: #12061a;
   --lg-case-rim: #d9b45a;
 }
-
 /* ==========================================================================
    Standard / Infinite Night Themes
    ========================================================================== */
@@ -1084,4 +1083,206 @@ html[data-table="ancient-temple"] {
   --lg-case-2: #1e0a2a;
   --lg-case-3: #12061a;
   --lg-case-rim: #d9b45a;
+}
+
+html[data-table="championship-gold"] {
+  --table-art: url("/art/table-championship-gold.webp");
+  --card-back-art: url("/art/card-back-championship-gold.webp");
+
+  --chrome: #0a1836;
+  --chrome-edge: #050d20;
+  --ui-ink: #f6f9ff;
+  --ui-ink-muted: #c6d8f6;
+  --ui-ink-heading: #fae08c;
+  --ui-chrome-1: #163a78;
+  --ui-chrome-2: #0d234a;
+  --ui-chrome-pressed-1: #1e4ea0;
+  --ui-chrome-pressed-2: #133268;
+  --ui-chrome-pressed-ink: #ffffff;
+  --ui-chrome-border: #cfa03e;
+  --ui-chrome-border-hi: #fce496;
+  --ui-metal-hi: #fff4c2;
+  --ui-metal-mid: #f4ca54;
+  --ui-metal-lo: #a87e1c;
+  --ui-metal-ink: #141a2e;
+  --ui-modal-bg: #0f2854;
+  --ui-modal-border: #deb048;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #0d244e80, #040b1ae8 72%), #040b1acc;
+  --ui-focus-ring: #fce496;
+  --ui-accent-glow: rgb(244 202 84 / 0.48);
+  --ui-danger-ink: #ffbab6;
+  --ui-danger-border: #e04c4c;
+  --ui-danger-1: #7a1c22;
+  --ui-danger-2: #420c10;
+  --ui-notice-bg: #153874;
+  --ui-hint-bg: rgb(10 24 54 / 0.82);
+  --ui-divider: rgb(244 202 84 / 0.3);
+  --ui-surface-glass: rgb(246 250 255 / 0.09);
+  --ui-surface-well: rgb(5 12 28 / 0.48);
+  --ui-card-shadow-1: #1e4280;
+  --ui-card-shadow-2: #081530;
+  --ui-table-vignette-a: #0a1a3a55;
+  --ui-table-vignette-b: #040a18cc;
+
+  --ui-primary-1: #fce492;
+  --ui-primary-2: #d6a028;
+  --ui-primary-border: #f4ca54;
+  --ui-primary-ink: #141a2e;
+  --ui-primary-shadow: rgb(4 10 24 / 0.65);
+  --ui-stud-bg: linear-gradient(180deg, #184084, #0d234a);
+  --ui-stud-border: #e2b64e;
+  --ui-stud-ink: #fce69a;
+  --ui-stud-muted: #c2d6f4;
+
+  --ui-card-action-1: #1a4690;
+  --ui-card-action-2: #0e2856;
+  --ui-card-action-ink: #f6f9ff;
+  --ui-card-skip-1: #2a3a54;
+  --ui-card-skip-2: #162032;
+  --ui-card-skip-ink: #f6f9ff;
+  --ui-card-lost-1: #862228;
+  --ui-card-lost-2: #4c1014;
+  --ui-card-lost-ink: #f6f9ff;
+  --ui-card-total-1: #fce494;
+  --ui-card-total-2: #d8a638;
+  --ui-card-total-ink: #141a2e;
+  --ui-banner-1: #fff0b4;
+  --ui-banner-2: #ecc04c;
+  --ui-banner-3: #c49222;
+  --ui-banner-ink: #141a2e;
+
+  --lh-bar-1: rgb(18 46 98 / 0.95);
+  --lh-bar-2: rgb(9 22 48 / 0.97);
+  --lh-ink: #f6f9ff;
+  --lh-dim: #c6d8f6;
+  --lh-glass: rgb(255 244 196 / 0.1);
+  --lh-border: rgb(244 202 84 / 0.28);
+  --lh-rim-glow: rgb(244 202 84 / 0.62);
+
+  --t-shell: linear-gradient(
+    180deg,
+    #1f4fa3 0%,
+    #143678 24%,
+    #0e2554 65%,
+    #081736 100%
+  );
+  --t-rim: #f4ca54;
+  --t-grab: rgb(255 240 190 / 0.55);
+  --t-close: linear-gradient(180deg, #e8be4c, #b4841c);
+  --t-close-edge: #6a4a08;
+  --t-close-ink: #141a2e;
+  --t-tab: #d6e4fa;
+  --t-tab-on: #ffffff;
+  --t-count: #f4ca54;
+  --t-count-ink: #141a2e;
+  --lg-screen: #081834;
+  --lg-glow: #ffd864;
+  --lg-panel: rgb(255 216 100 / 0.08);
+  --lg-line: rgb(255 216 100 / 0.26);
+  --lg-case-1: #163670;
+  --lg-case-2: #0c2046;
+  --lg-case-3: #061228;
+  --lg-case-rim: #f4ca54;
+}
+
+html[data-table="shadow-syndicate"] {
+  --table-art: url("/art/table-shadow-syndicate.webp");
+  --card-back-art: url("/art/card-back-shadow-syndicate.webp");
+
+  --chrome: #121218;
+  --chrome-edge: #0a0a0e;
+  --ui-ink: #f2f4f8;
+  --ui-ink-muted: #c2c8d6;
+  --ui-ink-heading: #ff7a92;
+  --ui-chrome-1: #2a2a36;
+  --ui-chrome-2: #181820;
+  --ui-chrome-pressed-1: #3b2230;
+  --ui-chrome-pressed-2: #24121c;
+  --ui-chrome-pressed-ink: #ffffff;
+  --ui-chrome-border: #8a3448;
+  --ui-chrome-border-hi: #ff6280;
+  --ui-metal-hi: #eef2f8;
+  --ui-metal-mid: #b8c0ce;
+  --ui-metal-lo: #6c7484;
+  --ui-metal-ink: #14141c;
+  --ui-modal-bg: #1a1a22;
+  --ui-modal-border: #a83850;
+  --ui-modal-backdrop:
+    radial-gradient(ellipse at 50% 28%, #1e121a80, #06060ae8 72%), #06060acc;
+  --ui-focus-ring: #ff6a86;
+  --ui-accent-glow: rgb(230 44 80 / 0.48);
+  --ui-danger-ink: #ffb6c2;
+  --ui-danger-border: #f03858;
+  --ui-danger-1: #821428;
+  --ui-danger-2: #460814;
+  --ui-notice-bg: #2e1824;
+  --ui-hint-bg: rgb(16 16 22 / 0.84);
+  --ui-divider: rgb(230 44 80 / 0.3);
+  --ui-surface-glass: rgb(242 244 248 / 0.07);
+  --ui-surface-well: rgb(6 6 10 / 0.52);
+  --ui-card-shadow-1: #3a2430;
+  --ui-card-shadow-2: #0c0c12;
+  --ui-table-vignette-a: #120c1455;
+  --ui-table-vignette-b: #06060acc;
+
+  --ui-primary-1: #f03c5e;
+  --ui-primary-2: #b41838;
+  --ui-primary-border: #ff6c88;
+  --ui-primary-ink: #ffffff;
+  --ui-primary-shadow: rgb(6 2 4 / 0.7);
+  --ui-stud-bg: linear-gradient(180deg, #2e2e3a, #181820);
+  --ui-stud-border: #b83a54;
+  --ui-stud-ink: #f6f8fc;
+  --ui-stud-muted: #c2c8d6;
+
+  --ui-card-action-1: #343444;
+  --ui-card-action-2: #1c1c26;
+  --ui-card-action-ink: #f2f4f8;
+  --ui-card-skip-1: #322830;
+  --ui-card-skip-2: #1c161c;
+  --ui-card-skip-ink: #f2f4f8;
+  --ui-card-lost-1: #8c182c;
+  --ui-card-lost-2: #4e0a16;
+  --ui-card-lost-ink: #f2f4f8;
+  --ui-card-total-1: #e4e8f0;
+  --ui-card-total-2: #b0b8c8;
+  --ui-card-total-ink: #14141c;
+  --ui-banner-1: #f04868;
+  --ui-banner-2: #c01e3e;
+  --ui-banner-3: #8c1028;
+  --ui-banner-ink: #ffffff;
+
+  --lh-bar-1: rgb(32 30 40 / 0.96);
+  --lh-bar-2: rgb(14 14 20 / 0.98);
+  --lh-ink: #f4f6fa;
+  --lh-dim: #c4cad8;
+  --lh-glass: rgb(255 96 128 / 0.09);
+  --lh-border: rgb(230 44 80 / 0.32);
+  --lh-rim-glow: rgb(230 44 80 / 0.6);
+
+  --t-shell: linear-gradient(
+    180deg,
+    #2e2e3a 0%,
+    #20202a 24%,
+    #16161e 65%,
+    #0e0e14 100%
+  );
+  --t-rim: #e62c50;
+  --t-grab: rgb(255 120 144 / 0.5);
+  --t-close: linear-gradient(180deg, #d82448, #8c1028);
+  --t-close-edge: #ff7a92;
+  --t-close-ink: #ffffff;
+  --t-tab: #d0d6e2;
+  --t-tab-on: #ffffff;
+  --t-count: #e62c50;
+  --t-count-ink: #ffffff;
+  --lg-screen: #120c14;
+  --lg-glow: #ff4a6e;
+  --lg-panel: rgb(255 74 110 / 0.08);
+  --lg-line: rgb(255 74 110 / 0.26);
+  --lg-case-1: #2a1824;
+  --lg-case-2: #180e16;
+  --lg-case-3: #0e080e;
+  --lg-case-rim: #e62c50;
 }

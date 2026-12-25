@@ -30,6 +30,14 @@
     --table-art: url("/art/landscape/table-league.webp");
     --card-back-art: url("/art/landscape/card-back-league.webp");
   }
+  html[data-table="championship-gold"] {
+    --table-art: url("/art/landscape/table-championship-gold.webp");
+    --card-back-art: url("/art/landscape/card-back-championship-gold.webp");
+  }
+  html[data-table="shadow-syndicate"] {
+    --table-art: url("/art/landscape/table-shadow-syndicate.webp");
+    --card-back-art: url("/art/landscape/card-back-shadow-syndicate.webp");
+  }
   html[data-table="speakeasy"] {
     --table-art: url("/art/landscape/table-speakeasy.webp");
     --card-back-art: url("/art/landscape/card-back-speakeasy.webp");
@@ -219,6 +227,16 @@
     background-image:
       url("./art/landscape/league-front.webp"),
       linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
+  }
+  html[data-table="championship-gold"] .league-deck .study-face {
+    background-image:
+      url("./art/landscape/championship-gold-front.webp"),
+      linear-gradient(to bottom, #14326e 28%, #f4dfb4 28%);
+  }
+  html[data-table="shadow-syndicate"] .league-deck .study-face {
+    background-image:
+      url("./art/landscape/shadow-syndicate-front.webp"),
+      linear-gradient(to bottom, #1e1e26 28%, #f4dfb4 28%);
   }
   html .league-deck .study-face.foil-gold {
     background-image:

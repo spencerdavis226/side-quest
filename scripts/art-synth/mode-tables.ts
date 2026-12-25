@@ -48,8 +48,50 @@ export const QUEST_MODE_TABLE_STYLES: TabletopStyle[] = [
   },
 ];
 
+export const LEAGUE_MODE_TABLE_STYLES: TabletopStyle[] = [
+  {
+    id: "championship-gold",
+    material: "custom",
+    customBase: "slate",
+    ornament: "speakeasy-deco",
+    seed: 271.8,
+    centerBase: [0.042, 0.088, 0.215], // royal-cobalt championship stadium marble
+    centerHighlight: [0.085, 0.175, 0.375],
+    railBase: [0.095, 0.068, 0.028], // polished ebony & 24k gold arena rail
+    railAccent: [0.38, 0.27, 0.09],
+    rimGlowColor: [1.0, 0.84, 0.36], // bright championship gold spotlight rim
+    rimGlowStrength: 0.5,
+    metalHi: "#fff4be",
+    metalMid: "#edc04c",
+    metalLo: "#825c14",
+    metalAccent: "#3a78e8",
+  },
+  {
+    id: "shadow-syndicate",
+    material: "custom",
+    customBase: "slate",
+    ornament: "observatory-astrolabe",
+    seed: 303.6,
+    centerBase: [0.055, 0.052, 0.068], // brushed charcoal-obsidian syndicate steel
+    centerHighlight: [0.125, 0.115, 0.145],
+    railBase: [0.042, 0.038, 0.048], // dark gunmetal & crimson alloy rail
+    railAccent: [0.28, 0.065, 0.115],
+    rimGlowColor: [0.96, 0.18, 0.34], // razor crimson-ruby neon rim glow
+    rimGlowStrength: 0.46,
+    metalHi: "#e8eef6",
+    metalMid: "#8c96a8",
+    metalLo: "#343946",
+    metalAccent: "#e0284a",
+  },
+];
+
+export const ALL_MODE_TABLE_STYLES: TabletopStyle[] = [
+  ...QUEST_MODE_TABLE_STYLES,
+  ...LEAGUE_MODE_TABLE_STYLES,
+];
+
 export async function generateModeTables(
-  styles: TabletopStyle[] = QUEST_MODE_TABLE_STYLES,
+  styles: TabletopStyle[] = ALL_MODE_TABLE_STYLES,
 ): Promise<number> {
   let total = 0;
   await withSynthBrowser(async (ctx) => {

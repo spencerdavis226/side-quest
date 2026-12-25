@@ -473,6 +473,22 @@ const frontSpecs: FrontSpec[] = [
     metal: { targetHue: 42, hueMix: 0.65, satScale: 1.15, lumScale: 1.05, lumBias: 0.015 },
     useBackCornerOrnaments: false,
   },
+  {
+    out: "src/presentation/art/championship-gold-front.webp",
+    backSrc: "public/art/card-back-championship-gold.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 222, sat: 0.56, lumScale: 1.04, lumBias: 0.015 },
+    metal: { targetHue: 43, hueMix: 0.72, satScale: 1.18, lumScale: 1.06, lumBias: 0.015 },
+    useBackCornerOrnaments: false,
+  },
+  {
+    out: "src/presentation/art/shadow-syndicate-front.webp",
+    backSrc: "public/art/card-back-shadow-syndicate.webp",
+    templateSrc: "src/presentation/art/ornate-teal-frame.webp",
+    leather: { hue: 348, sat: 0.16, lumScale: 0.56, lumBias: 0.0 },
+    metal: { targetHue: 220, hueMix: 0.85, satScale: 0.06, lumScale: 0.84, lumBias: 0.0 },
+    useBackCornerOrnaments: false,
+  },
 ];
 
 for (const spec of frontSpecs) {

@@ -33,8 +33,12 @@ import leagueFront from "./art/league-front.webp";
 import leagueFrontLandscape from "./art/landscape/league-front.webp";
 import leagueRelicFrame from "./art/league-relic-frame.webp";
 import leagueRelicFrameLandscape from "./art/landscape/league-relic-frame.webp";
+import championshipGoldFront from "./art/championship-gold-front.webp";
+import championshipGoldFrontLandscape from "./art/landscape/championship-gold-front.webp";
+import shadowSyndicateFront from "./art/shadow-syndicate-front.webp";
+import shadowSyndicateFrontLandscape from "./art/landscape/shadow-syndicate-front.webp";
 import type { NightThemeId } from "./night-themes";
-import type { QuestThemeId } from "./mode-themes";
+import type { LeagueThemeId, QuestThemeId } from "./mode-themes";
 
 /** Matches the CSS landscape tabletop breakpoint (`landscape.css`). */
 export const LANDSCAPE_QUERY =
@@ -140,8 +144,39 @@ export const questHeroicSurfaces = () =>
       ] as const)
     : ([questHeroicFront, "art/card-back-quest-heroic.webp"] as const);
 
-export const leagueSurfaces = () =>
-  isLandscapeViewport()
+export const leagueSurfaces = (id: LeagueThemeId = "ancient-temple") => {
+  const landscape = isLandscapeViewport();
+  if (id === "championship-gold") {
+    return landscape
+      ? ([
+          championshipGoldFrontLandscape,
+          leagueRelicFrameLandscape,
+          "art/landscape/card-back-championship-gold.webp",
+          "art/landscape/table-championship-gold.webp",
+        ] as const)
+      : ([
+          championshipGoldFront,
+          leagueRelicFrame,
+          "art/card-back-championship-gold.webp",
+          "art/table-championship-gold.webp",
+        ] as const);
+  }
+  if (id === "shadow-syndicate") {
+    return landscape
+      ? ([
+          shadowSyndicateFrontLandscape,
+          leagueRelicFrameLandscape,
+          "art/landscape/card-back-shadow-syndicate.webp",
+          "art/landscape/table-shadow-syndicate.webp",
+        ] as const)
+      : ([
+          shadowSyndicateFront,
+          leagueRelicFrame,
+          "art/card-back-shadow-syndicate.webp",
+          "art/table-shadow-syndicate.webp",
+        ] as const);
+  }
+  return landscape
     ? ([
         leagueFrontLandscape,
         leagueRelicFrameLandscape,
@@ -154,6 +189,7 @@ export const leagueSurfaces = () =>
         "art/card-back-league.webp",
         "art/table-league.webp",
       ] as const);
+};
 
 /** The quest whose games use the League pair. */
 export const LEAGUE_QUEST = "pokemon";

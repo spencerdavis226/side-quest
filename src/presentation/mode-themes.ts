@@ -81,3 +81,65 @@ export function resolveQuestTheme(
   const index = hashSeed(`quest:${sample}`) % QUEST_THEMES.length;
   return QUEST_THEMES[index];
 }
+
+/** Exclusive visual themes for Pokémon League. */
+export type LeagueThemeId =
+  | "ancient-temple"
+  | "championship-gold"
+  | "shadow-syndicate";
+export type LeagueThemeChoice = "auto" | LeagueThemeId;
+
+export const LEAGUE_THEMES: readonly ModeThemeSpec<LeagueThemeId>[] = [
+  {
+    id: "ancient-temple",
+    label: "Ancient Temple",
+    swatch: ["#18383c", "#d6ac65"],
+    tableArt: "art/table-league.webp",
+    cardBack: "art/card-back-league.webp",
+  },
+  {
+    id: "championship-gold",
+    label: "Championship Gold",
+    swatch: ["#143678", "#f4ca54"],
+    tableArt: "art/table-championship-gold.webp",
+    cardBack: "art/card-back-championship-gold.webp",
+    dice: { primary: "#163b82", secondary: "#f6ce5c" },
+    scene: "championship-gold",
+  },
+  {
+    id: "shadow-syndicate",
+    label: "Shadow Syndicate",
+    swatch: ["#22222c", "#e62c50"],
+    tableArt: "art/table-shadow-syndicate.webp",
+    cardBack: "art/card-back-shadow-syndicate.webp",
+    dice: { primary: "#24242e", secondary: "#eb3458" },
+    scene: "shadow-syndicate",
+  },
+] as const;
+
+export const LEAGUE_THEME_IDS: readonly LeagueThemeId[] = LEAGUE_THEMES.map(
+  (t) => t.id,
+);
+
+export function isLeagueThemeChoice(value: unknown): value is LeagueThemeChoice {
+  return (
+    value === "auto" ||
+    (typeof value === "string" &&
+      LEAGUE_THEME_IDS.includes(value as LeagueThemeId))
+  );
+}
+
+export function getLeagueTheme(id: LeagueThemeId): ModeThemeSpec<LeagueThemeId> {
+  return LEAGUE_THEMES.find((t) => t.id === id) ?? LEAGUE_THEMES[0];
+}
+
+export function resolveLeagueTheme(
+  choice: LeagueThemeChoice | undefined,
+  session: SessionState | null | undefined,
+): ModeThemeSpec<LeagueThemeId> {
+  if (choice && choice !== "auto") return getLeagueTheme(choice);
+  if (!session || session.config.quest !== "pokemon") return LEAGUE_THEMES[0];
+  const sample = session.quest?.finale.slice(0, 4).join("|") || session.order.slice(0, 4).join("|");
+  const index = hashSeed(`league:${sample}`) % LEAGUE_THEMES.length;
+  return LEAGUE_THEMES[index];
+}
