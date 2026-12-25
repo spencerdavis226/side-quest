@@ -549,7 +549,11 @@ function detectPortraitMedallion(
  *      upright circular inner artwork disc strictly inside `rIn - 3` (feather 4px) so ZERO
  *      rotated inner art ever leaks out and ZERO unrotated art touches the metal bezel!
  */
-async function buildLandscapeBack(srcPath: string, outPath: string) {
+async function buildLandscapeBack(
+  srcPath: string,
+  outPath: string,
+  innerRadiusOverride?: number,
+) {
   const portrait = await sharp(srcPath)
     .resize(768, 1152, { fit: "fill" })
     .ensureAlpha()
@@ -559,7 +563,7 @@ async function buildLandscapeBack(srcPath: string, outPath: string) {
   const det = detectPortraitMedallion(portrait);
   const cxP = det.cx;
   const cyP = det.cy;
-  const innerRadius = det.rIn - 3;
+  const innerRadius = innerRadiusOverride ?? det.rIn - 3;
 
   const rotated = await sharp(portrait, {
     raw: { width: 768, height: 1152, channels: 4 },
@@ -819,7 +823,7 @@ const backs: [string, string, number, number, number][] = [
     "public/art/landscape/card-back-gilded-crusade.webp",
     384,
     576,
-    206,
+    160,
   ],
   [
     "public/art/card-back-league.webp",
@@ -844,8 +848,12 @@ const backs: [string, string, number, number, number][] = [
   ],
 ];
 
-for (const [src, out] of backs) {
-  totalBacks += await buildLandscapeBack(src, out);
+for (const [src, out, , , rOverride] of backs) {
+  totalBacks += await buildLandscapeBack(
+    src,
+    out,
+    src.includes("gilded-crusade") ? rOverride : undefined,
+  );
 }
 
 // Note: Night Theme 16:9 tabletops (`table-{speakeasy,vip,cabin,observatory}.webp`)

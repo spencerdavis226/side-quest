@@ -91,6 +91,8 @@ await fixAllCardBacksCenter();
 interface FrontSpec {
   out: string;
   backSrc: string;
+  /** Optional 100% from-scratch Nano Banana painted front (trims outer 6px for crisp full-bleed corners). */
+  bespokeFrontSrc?: string;
   /** Template front providing exact curved arch + clean parchment geometry. */
   templateSrc: string;
   /** Target leather color for the curved title recess [hue°, sat, lumScale, lumBias]. */
@@ -396,6 +398,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/speakeasy-front.webp",
     backSrc: "public/art/card-back-speakeasy.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/speakeasy_card_front_1798227555670.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 351, sat: 0.48, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 36, hueMix: 0.45, satScale: 1.06, lumScale: 1.0, lumBias: 0.005 },
@@ -500,5 +504,25 @@ const frontSpecs: FrontSpec[] = [
 ];
 
 for (const spec of frontSpecs) {
-  await buildMatchingFront(spec);
+  if (spec.bespokeFrontSrc) {
+    const meta = await sharp(spec.bespokeFrontSrc).metadata();
+    const bw = meta.width ?? W;
+    const bh = meta.height ?? H;
+    const trim = 8;
+    await sharp(spec.bespokeFrontSrc)
+      .extract({
+        left: trim,
+        top: trim,
+        width: bw - trim * 2,
+        height: bh - trim * 2,
+      })
+      .resize(W, H, { fit: "fill" })
+      .webp({ quality: 82, effort: 6 })
+      .toFile(spec.out);
+    const bytes = (await stat(spec.out)).size;
+    if (bytes > 500 * 1024) throw Error(`${spec.out} exceeds 500 KiB (${bytes})`);
+    console.log(`${spec.out}: ${W}x${H} (bespoke) — ${(bytes / 1024).toFixed(1)} KiB`);
+  } else {
+    await buildMatchingFront(spec);
+  }
 }
