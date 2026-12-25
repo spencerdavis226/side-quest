@@ -358,19 +358,23 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   expect(setupMetrics.setupRight).toBeLessThanOrEqual(852 - 58);
   expect(setupMetrics.playBottom).toBeLessThanOrEqual(393 - 20);
 
-  // Plain game on iPhone 15 Pro standalone landscape: card stays dead-center horizontally.
+  // Plain game on iPhone 15 Pro standalone landscape: corner HUD stays clear of the centered card.
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.locator(".game-card")).toBeVisible();
   const plainCenter = await page.evaluate(() => {
-    const hud = document.querySelector(".topbar")!.getBoundingClientRect();
+    const counter = document.querySelector(".hud-plaque")!.getBoundingClientRect();
+    const menu = document.querySelector(".menu-button")!.getBoundingClientRect();
     const card = document.querySelector(".game-card")!.getBoundingClientRect();
     return {
-      hudRight: hud.right,
+      counterRight: counter.right,
+      menuLeft: menu.left,
       cardLeft: card.left,
+      cardRight: card.right,
       cardCenterX: card.left + card.width / 2,
     };
   });
-  expect(plainCenter.hudRight).toBeLessThanOrEqual(plainCenter.cardLeft + 2);
+  expect(plainCenter.counterRight).toBeLessThanOrEqual(plainCenter.cardLeft + 2);
+  expect(plainCenter.menuLeft).toBeGreaterThanOrEqual(plainCenter.cardRight - 2);
   expect(Math.abs(plainCenter.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
 
   // League crawl on iPhone 15 Pro standalone landscape: left HUD rail + horizontally centered 3:2 card clear of insets.

@@ -280,7 +280,7 @@
     --land-pad-y: calc(
       max(10px, var(--top-safe)) + max(12px, var(--bottom-safe)) + 16px
     );
-    --land-rail: 96px;
+    --land-rail: 76px;
   }
   .app.playing.crawl-deck {
     --land-rail: 142px;
@@ -321,42 +321,59 @@
     display: none;
   }
 
-  /* --- 4. Left Tabletop HUD Rails (Plain, Quest, League) ------------------ */
-  /* Plain Standard / Infinite rail: Menu top, Counter middle, Previous bottom */
+  /* --- 4. Corner-Anchored Plain HUD & Left Crawl HUD Rails ---------------- */
+  /* Plain Standard / Infinite: Option 1 Corner-Anchored Invisible HUD
+     - Top-left: frameless luminous typographic counter + hairline progress bar
+     - Top-right: quiet smoked-glass circular Menu stud
+     - Bottom-left: quiet smoked-glass Previous stud (hidden on Card 1)
+     Leaves the entire horizontal band around the centered card 100% open. */
   .app.playing .topbar:not(.crawl-hud) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(10px, 3vh, 22px);
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: block;
     min-height: 0;
-    width: 100%;
+    margin: 0;
+    pointer-events: none;
   }
-  .app.playing .topbar:not(.crawl-hud) .menu-button {
-    order: 1;
+  .app.playing .topbar:not(.crawl-hud) > * {
+    pointer-events: auto;
   }
   .app.playing .topbar:not(.crawl-hud) .hud-plaque {
-    order: 2;
-    width: 100%;
+    position: fixed;
+    top: max(14px, var(--top-safe));
+    left: max(18px, var(--left-safe));
+    width: auto;
     height: auto;
-    min-height: 60px;
-    padding: 8px 6px;
-    border-radius: 14px;
-    gap: 4px;
+    justify-items: start;
+    padding: 2px 4px;
+    gap: 5px;
+  }
+  .app.playing .topbar:not(.crawl-hud) .menu-button {
+    position: fixed;
+    top: max(12px, var(--top-safe));
+    right: max(16px, var(--right-safe));
+    width: 44px;
+    height: 44px;
   }
   .app.playing .topbar:not(.crawl-hud) .hud-stud,
   .app.playing .topbar:not(.crawl-hud) .quest-meters {
-    order: 3;
-    justify-self: center;
+    position: fixed;
+    bottom: max(12px, var(--bottom-safe));
+    left: max(16px, var(--left-safe));
+  }
+  .app.playing .topbar:not(.crawl-hud) .hud-stud {
+    width: 44px;
+    height: 44px;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
-    font-size: 20px;
+    font-size: 23px;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
-    font-size: 13px;
+    font-size: 14px;
   }
   .app.playing .topbar:not(.crawl-hud) .plaque-bar {
-    width: 84%;
+    width: 58px;
   }
 
   /* Crawl HUD Rails (Quest & League): vertical console + 2-column status marks */
@@ -729,21 +746,39 @@
       --land-pad-y: calc(
         max(20px, var(--top-safe)) + max(22px, var(--bottom-safe)) + 28px
       );
-      --land-rail: 136px;
+      --land-rail: 96px;
     }
     .app.playing.crawl-deck {
       --land-rail: 184px;
     }
     .app.playing .topbar:not(.crawl-hud) .hud-plaque {
-      padding: 12px 10px;
-      border-radius: 18px;
+      top: max(22px, var(--top-safe));
+      left: max(26px, var(--left-safe));
       gap: 6px;
     }
+    .app.playing .topbar:not(.crawl-hud) .menu-button {
+      top: max(20px, var(--top-safe));
+      right: max(24px, var(--right-safe));
+      width: 48px;
+      height: 48px;
+    }
+    .app.playing .topbar:not(.crawl-hud) .hud-stud,
+    .app.playing .topbar:not(.crawl-hud) .quest-meters {
+      bottom: max(20px, var(--bottom-safe));
+      left: max(24px, var(--left-safe));
+    }
+    .app.playing .topbar:not(.crawl-hud) .hud-stud {
+      width: 48px;
+      height: 48px;
+    }
     .app.playing .topbar:not(.crawl-hud) .plaque-count strong {
-      font-size: 26px;
+      font-size: 28px;
     }
     .app.playing .topbar:not(.crawl-hud) .plaque-count .muted {
       font-size: 16px;
+    }
+    .app.playing .topbar:not(.crawl-hud) .plaque-bar {
+      width: 72px;
     }
     .app.playing .qh-bar,
     .app.playing .lh-bar {
