@@ -214,16 +214,26 @@ test("iPad landscape, Apple TV 16:9, Quest Prologue and League HUD render cleanl
   await p.reload();
   await expect(p.locator(".lh")).toBeVisible();
   const leagueLayout = await p.evaluate(() => {
-    const hud = document.querySelector(".lh")!.getBoundingClientRect();
+    const hp = document.querySelector(".lh-hp")!.getBoundingClientRect();
+    const place = document.querySelector(".lh-place")!.getBoundingClientRect();
+    const menu = document.querySelector(".lh-menu")!.getBoundingClientRect();
+    const status = document.querySelector(".lh-status")!.getBoundingClientRect();
     const card = document.querySelector(".game-card")!.getBoundingClientRect();
     return {
-      hudRight: hud.right,
+      hpRight: hp.right,
+      placeRight: place.right,
+      menuLeft: menu.left,
+      statusLeft: status.left,
       cardLeft: card.left,
+      cardRight: card.right,
       cardRatio: card.width / card.height,
       cardBottom: card.bottom,
     };
   });
-  expect(leagueLayout.hudRight).toBeLessThanOrEqual(leagueLayout.cardLeft + 2);
+  expect(leagueLayout.hpRight).toBeLessThanOrEqual(leagueLayout.cardLeft + 2);
+  expect(leagueLayout.placeRight).toBeLessThanOrEqual(leagueLayout.cardLeft + 2);
+  expect(leagueLayout.menuLeft).toBeGreaterThanOrEqual(leagueLayout.cardRight - 2);
+  expect(leagueLayout.statusLeft).toBeGreaterThanOrEqual(leagueLayout.cardRight - 2);
   expect(leagueLayout.cardRatio).toBeCloseTo(3 / 2, 1);
   expect(leagueLayout.cardBottom).toBeLessThanOrEqual(390);
   await phone.close();
@@ -377,7 +387,7 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   expect(plainCenter.menuLeft).toBeGreaterThanOrEqual(plainCenter.cardRight - 2);
   expect(Math.abs(plainCenter.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
 
-  // League crawl on iPhone 15 Pro standalone landscape: left HUD rail + horizontally centered 3:2 card clear of insets.
+  // League crawl on iPhone 15 Pro standalone landscape: 4-corner HUD + horizontally centered 3:2 card clear of insets.
   const leagueSave = readFileSync(
     "tests/fixtures/saves/2026-10-18-league-gym-mid-fight.json",
     "utf8",
@@ -390,12 +400,18 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   await expect(page.locator(".lh")).toBeVisible();
   await poseSafe({ top: 0, right: 59, bottom: 21, left: 59 }, true);
   const playMetrics = await page.evaluate(() => {
-    const hud = document.querySelector(".lh")!.getBoundingClientRect();
+    const hp = document.querySelector(".lh-hp")!.getBoundingClientRect();
+    const menu = document.querySelector(".lh-menu")!.getBoundingClientRect();
+    const place = document.querySelector(".lh-place")!.getBoundingClientRect();
+    const status = document.querySelector(".lh-status")!.getBoundingClientRect();
     const card = document.querySelector(".game-card")!.getBoundingClientRect();
     const rules = document.querySelector(".study-rules")!;
     return {
-      hudLeft: hud.left,
-      hudRight: hud.right,
+      hpLeft: hp.left,
+      hpRight: hp.right,
+      placeRight: place.right,
+      menuLeft: menu.left,
+      statusLeft: status.left,
       cardLeft: card.left,
       cardRight: card.right,
       cardWidth: card.width,
@@ -405,8 +421,11 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
       rulesOverflow: rules.scrollHeight - rules.clientHeight,
     };
   });
-  expect(playMetrics.hudLeft).toBeGreaterThanOrEqual(58);
-  expect(playMetrics.hudRight).toBeLessThanOrEqual(playMetrics.cardLeft + 2);
+  expect(playMetrics.hpLeft).toBeGreaterThanOrEqual(58);
+  expect(playMetrics.hpRight).toBeLessThanOrEqual(playMetrics.cardLeft + 2);
+  expect(playMetrics.placeRight).toBeLessThanOrEqual(playMetrics.cardLeft + 2);
+  expect(playMetrics.menuLeft).toBeGreaterThanOrEqual(playMetrics.cardRight - 2);
+  expect(playMetrics.statusLeft).toBeGreaterThanOrEqual(playMetrics.cardRight - 2);
   expect(playMetrics.cardRight).toBeLessThanOrEqual(852 - 58);
   expect(playMetrics.cardBottom).toBeLessThanOrEqual(393 - 20);
   expect(Math.abs(playMetrics.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);

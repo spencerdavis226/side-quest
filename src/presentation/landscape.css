@@ -283,13 +283,13 @@
     --land-rail: 76px;
   }
   .app.playing.crawl-deck {
-    --land-rail: 142px;
+    --land-rail: 108px;
   }
   /* Pro Max phones in landscape (900px+ wide) have room for a slightly wider
-     crawl HUD rail while keeping the 3:2 card dead-center and generous. */
+     corner clearance while keeping the 3:2 card dead-center and generous. */
   @media (min-width: 900px) and (max-height: 540px) {
     .app.playing.crawl-deck {
-      --land-rail: 152px;
+      --land-rail: 116px;
     }
   }
   .app.playing > .notice {
@@ -376,143 +376,202 @@
     width: 58px;
   }
 
-  /* Crawl HUD Rails (Quest & League): vertical console + 2-column status marks */
+  /* Adventure Modes (The Quest & Pokémon League): 4-Corner Invisible Landscape HUD
+     - Top-Left: frameless luminous HP vial/ring + counter
+     - Top-Right: quiet smoked-glass circular Menu stud (matches Plain mode)
+     - Bottom-Left: frameless Route / Floor label + progress pips / dragon scales
+     - Bottom-Right: quiet right-aligned Gear / Team / Bag / Badges chips
+     Leaves the entire horizontal band around the centered card 100% open tabletop. */
   .app.playing .crawl-hud.topbar {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: stretch;
-    gap: 10px;
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: block;
     min-height: 0;
-    width: 100%;
+    width: auto;
+    margin: 0;
+    pointer-events: none;
   }
-  .app.playing .qh-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    row-gap: 6px;
-    column-gap: 4px;
+  .app.playing .qh-bar,
+  .app.playing .lh-bar {
+    display: contents;
+  }
+  .app.playing .qh-bar::before,
+  .app.playing .qh-bar::after,
+  .app.playing .lh-bar::before,
+  .app.playing .lh-bar::after {
+    display: none;
+  }
+  /* Top-Left: HP gauge + counter (frameless, glowing on the tabletop) */
+  .app.playing .qh-hp,
+  .app.playing .lh-hp {
+    position: fixed;
+    top: max(10px, var(--top-safe));
+    left: max(14px, var(--left-safe));
+    z-index: 9;
+    pointer-events: auto;
     height: auto;
-    padding: 7px 6px;
-    border-radius: 16px;
+    min-height: 44px;
+    padding: 2px 4px;
+    gap: 6px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    box-shadow: none;
+    opacity: 0.9;
+    text-shadow:
+      0 2px 10px rgb(0 0 0 / 0.8),
+      0 1px 2px #000d;
+    transition: opacity 180ms ease;
   }
-  .app.playing .qh-hp {
-    grid-column: 1;
-    grid-row: 1;
-    height: 44px;
-    padding: 0 2px;
-    gap: 4px;
+  .app.playing .qh-hp:hover,
+  .app.playing .qh-hp:focus-visible,
+  .app.playing .lh-hp:hover,
+  .app.playing .lh-hp:focus-visible {
+    opacity: 1;
   }
   .app.playing .qh-vial {
-    width: 24px;
-    height: 22px;
+    width: 28px;
+    height: 26px;
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
   }
   .app.playing .qh-hp-num b {
-    font-size: 19px;
+    font-size: 21px;
   }
-  .app.playing .qh-menu {
-    grid-column: 2;
-    grid-row: 1;
+  .app.playing .lh-gauge {
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.6));
+  }
+  .app.playing .lh-gauge .lh-lead.type-mark {
+    --mark-size: 24px;
+  }
+  .app.playing .lh-hp-num b {
+    font-size: 20px;
+  }
+
+  /* Top-Right: Smoked-glass circular Menu stud (identical to Plain mode) */
+  .app.playing .qh-menu,
+  .app.playing .lh-menu {
+    position: fixed;
+    top: max(12px, var(--top-safe));
+    right: max(16px, var(--right-safe));
+    z-index: 9;
+    pointer-events: auto;
     width: 44px;
     height: 44px;
-    margin-right: 0;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--ui-stud-border, #b89454) 55%, transparent);
+    border-radius: 50%;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 55%),
+      color-mix(in srgb, var(--ui-modal-bg, #101d22) 56%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 0.16),
+      0 4px 14px rgb(0 0 0 / 0.36);
+    opacity: 0.78;
+    transition:
+      opacity 180ms ease,
+      border-color 180ms ease,
+      transform 150ms ease;
   }
-  .app.playing .qh-place {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  .app.playing .qh-menu:hover,
+  .app.playing .qh-menu:focus-visible,
+  .app.playing .lh-menu:hover,
+  .app.playing .lh-menu:focus-visible {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--ui-stud-border, #d8b46e) 88%, transparent);
+  }
+  .app.playing .qh-menu::before,
+  .app.playing .lh-menu::before {
+    display: none;
+  }
+
+  /* Bottom-Left: Frameless Route / Floor label + pips / dragon scales */
+  .app.playing .qh-place,
+  .app.playing .lh-place {
+    position: fixed;
+    bottom: max(12px, var(--bottom-safe));
+    left: max(16px, var(--left-safe));
+    z-index: 9;
+    pointer-events: auto;
+    max-width: calc(var(--land-rail, 108px) - 8px);
     height: auto;
-    min-height: 36px;
-    padding: 4px 3px 2px;
-    gap: 4px;
-    border-top: 1px solid var(--qh-groove, rgb(241 211 149 / 0.14));
-    border-radius: 0 0 10px 10px;
+    min-height: 0;
+    padding: 2px 4px;
+    gap: 5px;
+    align-items: flex-start;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: none;
+    opacity: 0.86;
+    text-shadow:
+      0 2px 10px rgb(0 0 0 / 0.8),
+      0 1px 2px #000d;
   }
   .app.playing .qh-place-name {
-    font-size: 14.5px;
+    font-size: 13.5px;
     line-height: 1.15;
     white-space: normal;
-    text-align: center;
+    text-align: left;
     text-wrap: balance;
   }
-  .app.playing .qh-status {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 5px 2px;
-    padding: 2px 0;
+  .app.playing .lh-place-name {
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.09em;
+    white-space: normal;
+    text-align: left;
+    text-wrap: balance;
   }
-  .app.playing .qh .hud-stat {
+  .app.playing .qh-place .hud-track,
+  .app.playing .lh-place .hud-track,
+  .app.playing .qh-scales {
+    justify-content: flex-start;
+  }
+
+  /* Bottom-Right: Quiet right-aligned Gear / Team / Bag / Badges chips */
+  .app.playing .qh-status,
+  .app.playing .lh-status {
+    position: fixed;
+    bottom: max(10px, var(--bottom-safe));
+    right: max(14px, var(--right-safe));
+    z-index: 9;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    max-width: calc(var(--land-rail, 108px) - 6px);
+    height: auto;
+    gap: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .app.playing .qh .hud-stat,
+  .app.playing .lh .hud-stat {
     height: 28px;
     padding: 0 6px;
     font-size: 13.5px;
+    opacity: 0.86;
+    text-shadow:
+      0 2px 8px rgb(0 0 0 / 0.8),
+      0 1px 2px #000d;
+  }
+  .app.playing .qh .hud-stat:hover,
+  .app.playing .lh .hud-stat:hover {
+    opacity: 1;
   }
   .app.playing .qh .hud-stat:not(.hud-alert) + .hud-stat:not(.hud-alert)::before {
     display: none;
   }
-  .app.playing .qh-rule {
-    display: none;
-  }
-
-  /* League Glass Rail */
-  .app.playing .lh-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    row-gap: 6px;
-    column-gap: 4px;
-    height: auto;
-    padding: 7px 6px;
-    border-radius: 20px;
-  }
-  .app.playing .lh-bar::before {
-    inset: 0 18px auto;
-  }
-  .app.playing .lh-hp {
-    grid-column: 1;
-    grid-row: 1;
-    height: 44px;
-    padding: 0 5px 0 2px;
-    gap: 4px;
-  }
-  .app.playing .lh-gauge {
-    width: 32px;
-    height: 32px;
-  }
-  .app.playing .lh-gauge .lh-lead.type-mark {
-    --mark-size: 23px;
-  }
-  .app.playing .lh-hp-num b {
-    font-size: 17.5px;
-  }
-  .app.playing .lh-menu {
-    grid-column: 2;
-    grid-row: 1;
-    width: 44px;
-    height: 44px;
-  }
-  .app.playing .lh-place {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    padding: 5px 3px 2px;
-    gap: 4px;
-    border-top: 1px solid var(--lh-border, rgb(255 255 255 / 0.1));
-  }
-  .app.playing .lh-place-name {
-    font-size: 10.5px;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
-    white-space: normal;
-    text-align: center;
-    text-wrap: balance;
-  }
-  .app.playing .lh-status {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 5px 2px;
-    padding: 2px 0;
-  }
-  .app.playing .lh .hud-stat {
-    height: 28px;
-    padding: 0 6px;
-    font-size: 13px;
-  }
+  .app.playing .qh-rule,
   .app.playing .lh-rule {
     display: none;
   }
@@ -749,23 +808,42 @@
       --land-rail: 96px;
     }
     .app.playing.crawl-deck {
-      --land-rail: 184px;
+      --land-rail: 132px;
     }
     .app.playing .topbar:not(.crawl-hud) .hud-plaque {
       top: max(22px, var(--top-safe));
       left: max(26px, var(--left-safe));
       gap: 6px;
     }
-    .app.playing .topbar:not(.crawl-hud) .menu-button {
+    .app.playing .topbar:not(.crawl-hud) .menu-button,
+    .app.playing .qh-menu,
+    .app.playing .lh-menu {
       top: max(20px, var(--top-safe));
       right: max(24px, var(--right-safe));
       width: 48px;
       height: 48px;
     }
     .app.playing .topbar:not(.crawl-hud) .hud-stud,
-    .app.playing .topbar:not(.crawl-hud) .quest-meters {
+    .app.playing .topbar:not(.crawl-hud) .quest-meters,
+    .app.playing .qh-place,
+    .app.playing .lh-place {
       bottom: max(20px, var(--bottom-safe));
       left: max(24px, var(--left-safe));
+    }
+    .app.playing .qh-hp,
+    .app.playing .lh-hp {
+      top: max(18px, var(--top-safe));
+      left: max(22px, var(--left-safe));
+    }
+    .app.playing .qh-status,
+    .app.playing .lh-status {
+      bottom: max(18px, var(--bottom-safe));
+      right: max(22px, var(--right-safe));
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 240px;
+      gap: 6px;
     }
     .app.playing .topbar:not(.crawl-hud) .hud-stud {
       width: 48px;
@@ -780,18 +858,13 @@
     .app.playing .topbar:not(.crawl-hud) .plaque-bar {
       width: 72px;
     }
-    .app.playing .qh-bar,
-    .app.playing .lh-bar {
-      padding: 10px 9px;
-      row-gap: 10px;
-    }
     .app.playing .qh-vial {
       width: 34px;
       height: 32px;
     }
     .app.playing .lh-gauge {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
     }
     .app.playing .lh-gauge .lh-lead.type-mark {
       --mark-size: 28px;

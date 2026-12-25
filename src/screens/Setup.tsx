@@ -256,13 +256,12 @@ export function Setup({
               <span>
                 <strong>Choose packs</strong>
                 {/* Marks, not names: four pack titles never fit one phone row. */}
-                <small className={selected.length > 5 ? "many" : undefined}>
+                <small className={selected.length > 4 ? "many" : undefined}>
                   {selected.map((pack) => (
                     <PackLogo key={pack.id} pack={pack} decorative />
                   ))}
-                  <span>
-                    {selected.length ? `${cardCount} cards` : "Pick at least one"}
-                  </span>
+                  {selected.length === 0 && <span>Pick at least one</span>}
+                  {selected.length === 1 && <span>{selected[0].title}</span>}
                 </small>
               </span>
               <span aria-hidden="true">›</span>
