@@ -2,6 +2,19 @@
 
 Updated 2026-12-24. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-24: Bespoke Painted Card Back & Matching Card Front Pairs (`scripts/deck-pairs-art.ts`)
+
+- **4 brand-new Nano Banana painted Night Theme card backs (no more HSL-tinted green tankard backs!):**
+  - **Speakeasy** (`card-back-speakeasy.webp` + 3:2 landscape twin): dark mahogany wood, hammered antique brass, deep oxblood-burgundy crushed leather, Art Deco fan filigree, and a crystal coupe cocktail glass medallion.
+  - **VIP** (`card-back-vip.webp` + 3:2 landscape twin): dark walnut wood, antique gold acanthus & star filigree, velvet-plum royal amethyst leather, and an amethyst-studded royal crown medallion.
+  - **Cabin** (`card-back-cabin.webp` + 3:2 landscape twin): rustic cedar wood, hammered antique copper pinecones & pine needles, deep evergreen spruce leather, and a warm glowing cabin lantern medallion.
+  - **Starlight / Observatory** (`card-back-observatory.webp` + 3:2 landscape twin): weathered dark charcoal-ash wood, moonlit pewter-silver celestial filigree with gold four-point stars, midnight-sapphire leather, and a crescent moon & brass astrolabe medallion.
+- **5 exact-matching painted card fronts (portrait `768×1152` + 3:2 landscape `960×640` twins):**
+  - `speakeasy-front.webp`, `vip-front.webp`, `cabin-front.webp`, `observatory-front.webp`, and `quest-heroic-front.webp` (charred ironwood & molten bronze matching `card-back-quest-heroic.webp`). Each front shares its deck back's exact wood border, corner brackets, rivets, hardware patina, and leather palette while keeping the locked parchment reading field untouched.
+- **Deck-matched front wiring + rare card exceptions (`src/presentation/card-front.css`, `src/presentation/landscape.css`, `src/components/cardAccent.ts`, `src/presentation/frame-surfaces.ts`, `src/main.tsx`):**
+  - Every normal plain-mode card now flips from its Night Theme's card back into the exact matching card front (preloaded per orientation alongside the table and back). Only genuinely rare/special cards override the deck front: **Last Call** (`last-call-front.webp`), high-stakes **Pot** cards (`dealer-front.webp`), **Dragon Lairs** (`lair-*.webp`), and **Pokémon League Legendaries/Champions** (`league-relic-frame.webp`); **Heroic Quest** flips onto `quest-heroic-front.webp`. Removed unused `secrets-front.webp` / `house-front.webp` and plain-mode `PACK_ACCENTS` overrides so deck flips never clash.
+- **Checked:** `npm run typecheck`, `npm run lint`, `npm test` (**64/64 files, 855/855 tests**), `BASE_PATH=/side-quest/ npm run build` (**9,367 KiB runtime** under 12 MiB cap; 192.5 KiB gzip initial; 561.9 KiB gzip lazy), `night-themes.spec.ts` + `orientation.spec.ts` Chromium + WebKit (**14/14**), `test:release` Chromium + WebKit (**28/28**), plus live Playwright visual QA of portrait & landscape back/front pairs.
+
 ## Done 2026-12-24: Landscape & AirPlay Tabletop Mode (Phases 11–15)
 
 Owner authorized full autonomous implementation (`/goal`) of native **Landscape & AirPlay Tabletop Mode** across iPhone landscape (SE / 15 / 16 / Pro Max, Safari toolbar & standalone), AirPlay mirrored to Apple TV (16:9), iPad landscape, and desktop, with bespoke 3:2 horizontal card art, widescreen tabletops, and purpose-built menus across every screen:

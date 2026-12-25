@@ -563,28 +563,36 @@ const fronts: [string, string][] = [
     "src/presentation/art/landscape/ornate-teal-frame.webp",
   ],
   [
-    "src/presentation/art/dealer-front.webp",
-    "src/presentation/art/landscape/dealer-front.webp",
+    "src/presentation/art/speakeasy-front.webp",
+    "src/presentation/art/landscape/speakeasy-front.webp",
   ],
   [
     "src/presentation/art/vip-front.webp",
     "src/presentation/art/landscape/vip-front.webp",
   ],
   [
-    "src/presentation/art/secrets-front.webp",
-    "src/presentation/art/landscape/secrets-front.webp",
+    "src/presentation/art/cabin-front.webp",
+    "src/presentation/art/landscape/cabin-front.webp",
+  ],
+  [
+    "src/presentation/art/observatory-front.webp",
+    "src/presentation/art/landscape/observatory-front.webp",
+  ],
+  [
+    "src/presentation/art/dealer-front.webp",
+    "src/presentation/art/landscape/dealer-front.webp",
   ],
   [
     "src/presentation/art/last-call-front.webp",
     "src/presentation/art/landscape/last-call-front.webp",
   ],
   [
-    "src/presentation/art/house-front.webp",
-    "src/presentation/art/landscape/house-front.webp",
-  ],
-  [
     "src/presentation/art/quest-front.webp",
     "src/presentation/art/landscape/quest-front.webp",
+  ],
+  [
+    "src/presentation/art/quest-heroic-front.webp",
+    "src/presentation/art/landscape/quest-heroic-front.webp",
   ],
   [
     "src/presentation/art/lair-fire.webp",
@@ -617,37 +625,37 @@ const maskBytes = await buildLandscapeEnamelMask(
   "src/presentation/art/landscape/title-enamel.webp",
 );
 
-// Exact measured medallion centers & inner opening radii (inside the hammered gold ring & rivets)
+// Exact measured medallion centers & inner opening radii (inside the hammered metal ring & rivets)
 let totalBacks = 0;
 const backs: [string, string, number, number, number][] = [
   ["public/art/card-back.webp", "public/art/landscape/card-back.webp", 384, 554, 186],
   [
     "public/art/card-back-speakeasy.webp",
     "public/art/landscape/card-back-speakeasy.webp",
-    384,
-    554,
+    386,
+    541,
     186,
   ],
   [
     "public/art/card-back-vip.webp",
     "public/art/landscape/card-back-vip.webp",
     384,
-    554,
+    542,
     186,
   ],
   [
     "public/art/card-back-cabin.webp",
     "public/art/landscape/card-back-cabin.webp",
-    384,
-    554,
+    385,
+    542,
     186,
   ],
   [
     "public/art/card-back-observatory.webp",
     "public/art/landscape/card-back-observatory.webp",
-    384,
-    554,
-    186,
+    386,
+    541,
+    184,
   ],
   [
     "public/art/card-back-quest.webp",

@@ -42,60 +42,34 @@ const accent = (
   source: string,
 ): Accent => ({ light, deep, source });
 
-/** Bespoke painted front frame for plain-mode packs and special cards (Phase 7).
- * Crawl decks (The Quest and Pokémon League) override with their own mode frames. */
-export type CardFrontKind = "last-call" | "dealer" | "vip" | "secrets" | "house";
+/** Special / rare painted front frames that stand out above the active Night
+ * Theme's deck-matched card front (Last Call closing card and high-stakes Pot
+ * cards). Normal plain-mode cards return `null` so their front always matches
+ * their card back; crawl decks override with their own mode frames. */
+export type CardFrontKind = "last-call" | "dealer";
 
 export function cardFrontKind(card: CardDefinition): CardFrontKind | null {
   if (card.lastCall) return "last-call";
-  if (card.id.startsWith("dealer.") || card.pot) return "dealer";
-  if (card.id.startsWith("vip.")) return "vip";
-  if (card.id.startsWith("secrets.") || card.id.startsWith("outbreak."))
-    return "secrets";
-  if (card.id.startsWith("house-")) return "house";
+  if (card.pot) return "dealer";
   return null;
 }
 
-/** Per-pack jewel title enamels for plain-mode packs that share the classic
- * walnut frame (Phase 7). Core keeps the house teal (no entry). Packs with
- * bespoke painted fronts (dealer, vip, secrets, house, last-call) shine on
- * their own native leather headers without double-tinting. */
-export const PACK_ACCENTS: Readonly<Record<string, [string, string]>> = {
-  never: ["#78b8ff", "#1c4a8a"],
-  likely: ["#f2b366", "#7e3d12"],
-  minds: ["#6ee0a4", "#175e42"],
-  pokemon: ["#74c8ff", "#1a4d82"],
-  dungeon: ["#d8bc6c", "#523d14"],
-};
-
-function packPrefix(id: string): string {
-  const dot = id.indexOf(".");
-  return dot > 0 ? id.slice(0, dot) : "";
-}
-
-function packAccent(card: CardDefinition): Accent | null {
-  if (cardFrontKind(card)) return null;
-  const prefix = packPrefix(card.id);
-  const colors = PACK_ACCENTS[prefix];
-  return colors ? accent(colors, `pack-${prefix}`) : null;
-}
-
-/** The accent a card wears on its own: a League type, a dragon, or its plain
- * pack enamel. Previous Card reads this alone, since a put-aside card has no
- * place in play. */
+/** The accent a card wears on its own: a League type or a dragon. Plain-mode
+ * cards stay on their Night Theme's matching painted front without clashing
+ * title-band overrides. Previous Card reads this alone, since a put-aside card
+ * has no place in play. */
 export function ownAccent(card: CardDefinition): Accent | null {
   if (card.lairFight) return accent(dragonColors(card.id), "dragon");
   if (card.type) {
     const t = pokemonTypes[card.type];
     return accent([t.light, t.deep], `type-${card.type}`);
   }
-  return packAccent(card);
+  return null;
 }
 
 /** The accent of the card in play: its own first (a typed fight, the
- * dragon), then the rival when they are on it, then the place in the run,
- * or the pack's jewel enamel in plain modes. Core and the King's Road keep
- * the frame's teal (null). */
+ * dragon), then the rival when they are on it, then the place in the run.
+ * Plain-mode cards and the King's Road keep their deck's painted front (null). */
 export function cardAccent(
   session: SessionState,
   card: CardDefinition,
@@ -106,7 +80,7 @@ export function cardAccent(
     return accent([t.light, t.deep], `type-${card.type}`);
   }
   const quest = session.quest;
-  if (!quest?.party || !quest.due) return packAccent(card);
+  if (!quest?.party || !quest.due) return null;
   const rival = quest.party.rival;
   const scene = crawlScene(session);
   if (rival && (rival.cut || scene === "rival")) {

@@ -1,24 +1,42 @@
 // One continuous painted surface: no independently stretched frame sections.
 import continuousFrame from "./art/ornate-teal-frame.webp";
 import continuousFrameLandscape from "./art/landscape/ornate-teal-frame.webp";
-// The Quest: matched carved-oak & hammered-bronze dragon-crest front and back.
+// Night Theme matched card fronts (portrait + 3:2 landscape twins).
+import speakeasyFront from "./art/speakeasy-front.webp";
+import speakeasyFrontLandscape from "./art/landscape/speakeasy-front.webp";
+import vipFront from "./art/vip-front.webp";
+import vipFrontLandscape from "./art/landscape/vip-front.webp";
+import cabinFront from "./art/cabin-front.webp";
+import cabinFrontLandscape from "./art/landscape/cabin-front.webp";
+import observatoryFront from "./art/observatory-front.webp";
+import observatoryFrontLandscape from "./art/landscape/observatory-front.webp";
+// The Quest: matched carved-oak & bronze dragon-crest fronts (standard + Heroic).
 import questFront from "./art/quest-front.webp";
 import questFrontLandscape from "./art/landscape/quest-front.webp";
+import questHeroicFront from "./art/quest-heroic-front.webp";
+import questHeroicFrontLandscape from "./art/landscape/quest-heroic-front.webp";
 // The Ancient Mew pair + Legendary/Champion Relic frame for Pokémon League.
 import leagueFront from "./art/league-front.webp";
 import leagueFrontLandscape from "./art/landscape/league-front.webp";
 import leagueRelicFrame from "./art/league-relic-frame.webp";
 import leagueRelicFrameLandscape from "./art/landscape/league-relic-frame.webp";
+import type { NightThemeId } from "./night-themes";
 
 /** Matches the CSS landscape tabletop breakpoint (`landscape.css`). */
-export const LANDSCAPE_QUERY = "(orientation: landscape) and (min-aspect-ratio: 6 / 5)";
+export const LANDSCAPE_QUERY =
+  "(orientation: landscape) and (min-aspect-ratio: 6 / 5)";
 
 export function isLandscapeViewport(): boolean {
-  return typeof matchMedia === "function" && matchMedia(LANDSCAPE_QUERY).matches;
+  return (
+    typeof matchMedia === "function" && matchMedia(LANDSCAPE_QUERY).matches
+  );
 }
 
 /** Maps a public `art/<name>` path to its landscape twin when in landscape mode. */
-export function orientedArt(path: string, landscape = isLandscapeViewport()): string {
+export function orientedArt(
+  path: string,
+  landscape = isLandscapeViewport(),
+): string {
   if (!landscape) return path;
   if (path.startsWith("art/card-back") || path.startsWith("art/table"))
     return path.replace(/^art\//, "art/landscape/");
@@ -27,6 +45,25 @@ export function orientedArt(path: string, landscape = isLandscapeViewport()): st
 
 export const coreFrameSurfaces = () =>
   [isLandscapeViewport() ? continuousFrameLandscape : continuousFrame] as const;
+
+/** Matching painted card front for a Night Theme (portrait or landscape). */
+export function nightThemeFrontSurface(
+  id: NightThemeId,
+  landscape = isLandscapeViewport(),
+): string {
+  switch (id) {
+    case "speakeasy":
+      return landscape ? speakeasyFrontLandscape : speakeasyFront;
+    case "vip":
+      return landscape ? vipFrontLandscape : vipFront;
+    case "cabin":
+      return landscape ? cabinFrontLandscape : cabinFront;
+    case "observatory":
+      return landscape ? observatoryFrontLandscape : observatoryFront;
+    default:
+      return landscape ? continuousFrameLandscape : continuousFrame;
+  }
+}
 
 export const questSurfaces = () =>
   isLandscapeViewport()
@@ -40,6 +77,14 @@ export const questSurfaces = () =>
         "art/card-back-quest.webp",
         "art/table-quest.webp",
       ] as const);
+
+export const questHeroicSurfaces = () =>
+  isLandscapeViewport()
+    ? ([
+        questHeroicFrontLandscape,
+        "art/landscape/card-back-quest-heroic.webp",
+      ] as const)
+    : ([questHeroicFront, "art/card-back-quest-heroic.webp"] as const);
 
 export const leagueSurfaces = () =>
   isLandscapeViewport()

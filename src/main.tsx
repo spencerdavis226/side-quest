@@ -47,7 +47,9 @@ import {
   coreFrameSurfaces,
   LEAGUE_QUEST,
   leagueSurfaces,
+  nightThemeFrontSurface,
   orientedArt,
+  questHeroicSurfaces,
   questSurfaces,
   REALMS_QUEST,
 } from "./presentation/frame-surfaces";
@@ -243,11 +245,12 @@ function App() {
     if (nightTheme.id !== "tavern") {
       void preloadUrl(orientedArt(nightTheme.tableArt));
       void preloadUrl(orientedArt(nightTheme.cardBack));
+      void preloadUrl(nightThemeFrontSurface(nightTheme.id));
     }
   }, [nightTheme.id, nightTheme.tableArt, nightTheme.cardBack]);
   useEffect(() => {
     if (display?.config.heroic)
-      void preloadUrl(orientedArt("art/card-back-quest-heroic.webp"));
+      for (const src of questHeroicSurfaces()) void preloadUrl(src);
   }, [display?.config.heroic]);
   useEffect(() => {
     const root = document.documentElement;

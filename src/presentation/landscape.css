@@ -77,42 +77,52 @@
       url("./art/landscape/ornate-teal-frame.webp") center / 100% 100% no-repeat,
       linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
   }
-  .study-face[data-front="dealer"] {
+  html[data-table="speakeasy"] .study-face {
     background-image:
-      url("./art/landscape/dealer-front.webp"),
-      linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+      url("./art/landscape/speakeasy-front.webp"),
+      linear-gradient(to bottom, #451018 28%, #f4dfb4 28%);
   }
-  .study-face[data-front="vip"] {
+  html[data-table="vip"] .study-face {
     background-image:
       url("./art/landscape/vip-front.webp"),
       linear-gradient(to bottom, #30123d 28%, #f4dfb4 28%);
   }
-  .study-face[data-front="secrets"] {
+  html[data-table="cabin"] .study-face {
     background-image:
-      url("./art/landscape/secrets-front.webp"),
-      linear-gradient(to bottom, #111c42 28%, #f4dfb4 28%);
+      url("./art/landscape/cabin-front.webp"),
+      linear-gradient(to bottom, #133528 28%, #f4dfb4 28%);
   }
-  .study-face[data-front="last-call"] {
+  html[data-table="observatory"] .study-face {
+    background-image:
+      url("./art/landscape/observatory-front.webp"),
+      linear-gradient(to bottom, #112046 28%, #f4dfb4 28%);
+  }
+  html .study-face[data-front="dealer"] {
+    background-image:
+      url("./art/landscape/dealer-front.webp"),
+      linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+  }
+  html .study-face[data-front="last-call"] {
     background-image:
       url("./art/landscape/last-call-front.webp"),
       linear-gradient(to bottom, #4b1020 28%, #f4dfb4 28%);
   }
-  .study-face[data-front="house"] {
-    background-image:
-      url("./art/landscape/house-front.webp"),
-      linear-gradient(to bottom, #143624 28%, #f4dfb4 28%);
-  }
-  .quest-deck .study-face {
+  html .quest-deck .study-face {
     background-image:
       url("./art/landscape/quest-front.webp"),
       linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
   }
-  .league-deck .study-face {
+  html .quest-deck.heroic-deck .study-face {
+    background-image:
+      url("./art/landscape/quest-heroic-front.webp"),
+      linear-gradient(to bottom, #261412 28%, #f4dfb4 28%);
+  }
+  html .league-deck .study-face {
     background-image:
       url("./art/landscape/league-front.webp"),
       linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
   }
-  .league-deck .study-face.foil-gold {
+  html .league-deck .study-face.foil-gold {
     background-image:
       url("./art/landscape/league-relic-frame.webp"),
       linear-gradient(to bottom, #201a38 28%, #f6e4bc 28%);

@@ -11,7 +11,6 @@ import {
   cardAccent,
   cardFrontKind,
   ownAccent,
-  PACK_ACCENTS,
   SCENE_ACCENTS,
 } from "../src/components/cardAccent";
 import { cardFinish } from "../src/components/moments/detect";
@@ -53,7 +52,7 @@ describe("card accents", () => {
     expect(ownAccent(card("dungeon.dragon-emberfang"))?.source).toBe("dragon");
   });
 
-  it("leaves a plain Core game's cards on the frame's teal, and gives other packs bespoke fronts or enamels", () => {
+  it("keeps normal plain-mode cards matched to the deck theme and elevates rare cards only", () => {
     const s = createSession(
       { version: 1, packIds: ["core"], limit: 50 },
       cards,
@@ -63,38 +62,34 @@ describe("card accents", () => {
     expect(cardAccent(s, currentCard(s))).toBeNull();
     expect(cardFrontKind(currentCard(s))).toBeNull();
 
-    // Bespoke painted fronts (no enamel overlay needed)
-    const dealer = cards.find((c) => c.id.startsWith("dealer.") && c.pot)!;
-    const vip = cards.find((c) => c.id.startsWith("vip."))!;
-    const secret = cards.find((c) => c.id.startsWith("secrets."))!;
-    const closer = cards.find((c) => c.lastCall)!;
-    const callback = cards.find((c) => c.planted)!;
-    expect(cardFrontKind(dealer)).toBe("dealer");
-    expect(cardFrontKind(vip)).toBe("vip");
-    expect(cardFrontKind(secret)).toBe("secrets");
-    expect(cardFrontKind(closer)).toBe("last-call");
-    expect(
-      cardFrontKind({ ...dealer, id: "house-custom.card-1", pot: undefined }),
-    ).toBe("house");
-    expect(cardAccent(s, dealer)).toBeNull();
-
-    // Per-pack enamels for packs sharing the walnut frame
-    for (const prefix of Object.keys(PACK_ACCENTS)) {
+    // Normal cards from every plain pack stay matched to the active deck back/front
+    for (const prefix of ["never", "likely", "minds", "vip", "secrets"]) {
       const sample = cards.find(
         (c) =>
           c.id.startsWith(`${prefix}.`) &&
           !c.lastCall &&
+          !c.pot &&
           !c.type &&
           !c.lairFight,
       );
-      if (!sample) continue;
-      expect(cardAccent(s, sample)?.source).toBe(`pack-${prefix}`);
+      expect(sample, prefix).toBeTruthy();
+      expect(cardFrontKind(sample!), prefix).toBeNull();
+      expect(cardAccent(s, sample!), prefix).toBeNull();
     }
+
+    // Rare / special cards stand out above the deck theme
+    const potCard = cards.find((c) => c.id.startsWith("dealer.") && c.pot)!;
+    const closer = cards.find((c) => c.lastCall)!;
+    const callback = cards.find((c) => c.planted)!;
+    expect(cardFrontKind(potCard)).toBe("dealer");
+    expect(cardFrontKind(closer)).toBe("last-call");
+    expect(cardAccent(s, potCard)).toBeNull();
+    expect(cardAccent(s, closer)).toBeNull();
 
     // Plain-mode special finishes
     expect(cardFinish(s, closer)).toBe("gold");
-    expect(cardFinish(s, dealer)).toBe("silver");
-    expect(cardFinish({ ...s, press: 2 }, dealer)).toBe("gold");
+    expect(cardFinish(s, potCard)).toBe("silver");
+    expect(cardFinish({ ...s, press: 2 }, potCard)).toBe("gold");
     expect(cardFinish(s, callback)).toBe("prism");
   });
 

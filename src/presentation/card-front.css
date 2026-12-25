@@ -838,49 +838,63 @@
   }
 }
 
-/* Pack-distinct & special-card painted fronts for Standard / Infinite (Phase 7).
-   Placed before .quest-deck / .league-deck so crawl modes keep their own fronts. */
-.study-face[data-front="dealer"] {
+/* Night Theme deck-matched painted fronts: every card back flips to its exact
+   matching wood, hardware, and leather card front. */
+html[data-table="speakeasy"] .study-face {
   background-image:
-    url("./art/dealer-front.webp"),
-    linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+    url("./art/speakeasy-front.webp"),
+    linear-gradient(to bottom, #451018 28%, #f4dfb4 28%);
 }
-.study-face[data-front="vip"] {
+html[data-table="vip"] .study-face {
   background-image:
     url("./art/vip-front.webp"),
     linear-gradient(to bottom, #30123d 28%, #f4dfb4 28%);
 }
-.study-face[data-front="secrets"] {
+html[data-table="cabin"] .study-face {
   background-image:
-    url("./art/secrets-front.webp"),
-    linear-gradient(to bottom, #111c42 28%, #f4dfb4 28%);
+    url("./art/cabin-front.webp"),
+    linear-gradient(to bottom, #133528 28%, #f4dfb4 28%);
 }
-.study-face[data-front="last-call"] {
+html[data-table="observatory"] .study-face {
+  background-image:
+    url("./art/observatory-front.webp"),
+    linear-gradient(to bottom, #112046 28%, #f4dfb4 28%);
+}
+
+/* Rare / special cards stand out above any Night Theme deck: live Pot cards
+   and the Last Call closing card. */
+html .study-face[data-front="dealer"] {
+  background-image:
+    url("./art/dealer-front.webp"),
+    linear-gradient(to bottom, #4a1018 28%, #f4dfb4 28%);
+}
+html .study-face[data-front="last-call"] {
   background-image:
     url("./art/last-call-front.webp"),
     linear-gradient(to bottom, #4b1020 28%, #f4dfb4 28%);
 }
-.study-face[data-front="house"] {
-  background-image:
-    url("./art/house-front.webp"),
-    linear-gradient(to bottom, #143624 28%, #f4dfb4 28%);
-}
 
-/* The Quest: matched carved-oak & bronze dragon-quest front. */
-.quest-deck .study-face {
+/* The Quest: matched carved-oak & bronze dragon-quest front (and charred
+   ironwood & molten bronze for Heroic runs). */
+html .quest-deck .study-face {
   background-image:
     url("./art/quest-front.webp"),
     linear-gradient(to bottom, #3a1a1c 28%, #f4dfb4 28%);
 }
+html .quest-deck.heroic-deck .study-face {
+  background-image:
+    url("./art/quest-heroic-front.webp"),
+    linear-gradient(to bottom, #261412 28%, #f4dfb4 28%);
+}
 /* Pokémon League: the matching Ancient Mew front, same title and body boxes. */
-.league-deck .study-face {
+html .league-deck .study-face {
   background-image:
     url("./art/league-front.webp"),
     linear-gradient(to bottom, #213b39 28%, #f4dfb4 28%);
 }
 /* Pokémon League Legendaries & Champions: hammered gold & iridescent opal
    Relic frame so big encounters feel like pulling a secret-rare trophy card. */
-.league-deck .study-face.foil-gold {
+html .league-deck .study-face.foil-gold {
   background-image:
     url("./art/league-relic-frame.webp"),
     linear-gradient(to bottom, #201a38 28%, #f6e4bc 28%);
