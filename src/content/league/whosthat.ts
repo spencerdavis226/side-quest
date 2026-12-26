@@ -1,8 +1,9 @@
-// Who's That Pokémon? (2026-10-31): the answers a quiz card can hold. Every
-// Pokémon of Generations 1 and 2, plus fifteen later favorites, each with four
-// words the describer may not say. A card is dealt one at random per game
-// (`secretPool`, resolved in `currentCard`), so the lists are split across the
-// route cards by `quizPools` and nothing repeats from game to game.
+// Who's That Pokémon? (2026-10-31; expanded 2026-12-26): the answers a quiz
+// card can hold. Every Pokémon of Generations 1 and 2, plus 90 fan favorites
+// from Generations 3 through 9 (340 total), each with four words the describer
+// may not say. A card is dealt one at random per game (`secretPool`, resolved
+// in `currentCard`), so the lists are split across the four League quiz cards
+// by `quizPools` (85 each) and nothing repeats from game to game.
 // Format: "Name: banned, banned, banned, banned".
 const answers = `
 Bulbasaur: seed, plant, bulb, frog
@@ -269,6 +270,82 @@ Piplup: penguin, blue, water, proud
 Darkrai: nightmare, dark, black, legendary
 Metagross: four, legs, steel, brain
 Salamence: dragon, wings, blue, red
+Treecko: gecko, grass, green, tail
+Sceptile: lizard, grass, green, blades
+Torchic: chick, fire, orange, bird
+Mudkip: axolotl, water, blue, mud
+Swampert: frog, mud, water, blue
+Ralts: helmet, psychic, white, green
+Slaking: sloth, lazy, normal, big
+Sableye: gems, ghost, dark, cave
+Aggron: steel, armor, dinosaur, horns
+Wailord: whale, huge, blue, water
+Flygon: dragon, goggles, green, desert
+Altaria: cloud, bird, dragon, blue
+Milotic: serpent, water, beauty, scales
+Absol: disaster, white, dark, horn
+Kyogre: whale, ocean, blue, legendary
+Groudon: lava, red, ground, legendary
+Jirachi: wish, star, steel, legendary
+Deoxys: alien, space, psychic, DNA
+Turtwig: turtle, grass, twig, green
+Torterra: tree, turtle, ground, grass
+Chimchar: monkey, fire, tail, orange
+Infernape: monkey, fire, fighting, crown
+Empoleon: penguin, steel, water, trident
+Shinx: lion, electric, blue, cub
+Luxray: lion, electric, black, x-ray
+Roserade: rose, bouquet, grass, mask
+Pachirisu: squirrel, electric, white, cheeks
+Spiritomb: keystone, ghost, purple, 108
+Riolu: aura, puppy, blue, fighting
+Weavile: claws, ice, dark, crown
+Togekiss: airplane, fairy, white, happy
+Leafeon: leaf, grass, green, evolution
+Glaceon: ice, blue, frost, evolution
+Rotom: plasma, appliance, ghost, electric
+Arceus: god, ring, white, legendary
+Snivy: snake, grass, green, smug
+Tepig: pig, fire, orange, snout
+Oshawott: otter, shell, water, blue
+Krookodile: crocodile, glasses, red, dark
+Zorua: fox, illusion, dark, black
+Chandelure: chandelier, ghost, fire, purple
+Haxorus: axe, dragon, yellow, tusks
+Bisharp: blade, chess, steel, red
+Hydreigon: three, heads, dragon, dark
+Volcarona: moth, sun, fire, wings
+Victini: victory, V, fire, legendary
+Chespin: chestnut, grass, green, hat
+Fennekin: fox, fire, ears, yellow
+Froakie: frog, bubbles, water, blue
+Talonflame: falcon, fire, bird, red
+Aegislash: sword, shield, steel, ghost
+Goomy: slime, dragon, purple, snail
+Goodra: slime, dragon, purple, hug
+Hawlucha: wrestler, luchador, bird, fighting
+Noivern: bat, dragon, sound, ears
+Rowlet: owl, grass, bowtie, round
+Decidueye: owl, archer, ghost, hood
+Litten: cat, fire, black, red
+Incineroar: tiger, wrestler, fire, belt
+Popplio: seal, water, clown, blue
+Lycanroc: wolf, rock, mane, howl
+Bewear: bear, hug, pink, fighting
+Salazzle: lizard, poison, fire, black
+Cosmog: nebula, cloud, psychic, bag
+Grookey: monkey, stick, grass, green
+Scorbunny: rabbit, fire, soccer, white
+Sobble: lizard, tears, water, blue
+Corviknight: raven, armor, steel, taxi
+Wooloo: sheep, wool, roll, white
+Dragapult: stealth, dragon, ghost, darts
+Sprigatito: cat, grass, green, kitten
+Fuecoco: crocodile, fire, red, apple
+Quaxly: duck, hair, water, blue
+Lechonk: pig, hog, brown, meme
+Tinkaton: hammer, fairy, pink, steel
+Clodsire: mud, poison, brown, spikes
 `;
 const parse = (): string[] =>
   answers

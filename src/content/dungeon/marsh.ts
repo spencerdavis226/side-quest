@@ -23,6 +23,7 @@ import {
   type FloorCards,
   mishap,
 } from "./shared";
+import { questSecrets } from "./secrets";
 
 // Region 1, the third way (Realms, 2026-11-03; was the Brewery, whose card
 // IDs it keeps): the Marsh. Fog, frogs, leeches, a hag on chicken legs, and
@@ -40,7 +41,8 @@ export const marsh: FloorCards = {
         "The Bog Hermit",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Rant like him; drawer guesses.",
       ),
-      secret: "A FROG THAT OWES HIM MONEY.",
+      secret: questSecrets.bogHermit[0]!,
+      secretPool: questSecrets.bogHermit,
       timer: clock(GUESSED),
     },
     mishap(

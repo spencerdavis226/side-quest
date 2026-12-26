@@ -22,6 +22,7 @@ import {
   type FloorCards,
   mishap,
 } from "./shared";
+import { questSecrets } from "./secrets";
 
 // Region 2, the third way (Realms, 2026-11-03; was the Walk-in Freezer,
 // whose card IDs it keeps): the Wizard's Tower. Talking books, marching
@@ -83,7 +84,8 @@ export const tower: FloorCards = {
         "The Wizard's Portrait",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Describe them; drawer guesses.",
       ),
-      secret: "A WIZARD, AFTER A DIVORCE.",
+      secret: questSecrets.wizardsPortrait[0]!,
+      secretPool: questSecrets.wizardsPortrait,
       timer: clock(GUESSED),
     },
     monster(
@@ -174,7 +176,8 @@ export const tower: FloorCards = {
         "The Wizard's Dare",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Mime it; drawer guesses.",
       ),
-      secret: "THE WIZARD'S BEARD.",
+      secret: questSecrets.dareTower[0]!,
+      secretPool: questSecrets.dareTower,
       timer: clock(GUESSED, 30),
     },
     ambush(

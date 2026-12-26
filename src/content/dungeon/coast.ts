@@ -20,6 +20,7 @@ import {
   type FloorCards,
   mishap,
 } from "./shared";
+import { questSecrets } from "./secrets";
 
 // Region 3: the Sunken Coast (Realms, 2026-11-03; was the Drowned
 // Taproom, whose card IDs it keeps). A drowned city, sirens, wrecks and a
@@ -74,7 +75,8 @@ export const coast: FloorCards = {
         "The Old Sailor",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Tell his story; drawer guesses.",
       ),
-      secret: "THE ONE THAT GOT AWAY (A FISH).",
+      secret: questSecrets.oldSailor[0]!,
+      secretPool: questSecrets.oldSailor,
       timer: clock(GUESSED),
     },
     monster(

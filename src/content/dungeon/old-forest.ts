@@ -22,6 +22,7 @@ import {
   type FloorCards,
   mishap,
 } from "./shared";
+import { questSecrets } from "./secrets";
 
 // Region 1, the other way: the Old Forest (Realms, 2026-11-03; was the
 // Wine Cellar, whose card IDs it keeps). Talking trees, fairy rings, elves
@@ -71,7 +72,8 @@ export const oldForest: FloorCards = {
         "The Silent Druid",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Act it out; drawer guesses.",
       ),
-      secret: "A BEAR IN A HURRY.",
+      secret: questSecrets.silentDruid[0]!,
+      secretPool: questSecrets.silentDruid,
       timer: clock(GUESSED),
     },
     // A table duel.

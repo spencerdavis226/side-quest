@@ -20,6 +20,7 @@ import {
   type FloorCards,
   mishap,
 } from "./shared";
+import { questSecrets } from "./secrets";
 
 // Region 3, the other way (Realms, 2026-11-03; was the Kitchen, whose card
 // IDs it keeps): the Fire Caverns. Lava, forges, fire imps, a phoenix with
@@ -236,7 +237,8 @@ export const caverns: FloorCards = {
         "The Imp's Spit",
         "Drawer, look away. Left neighbor: Hold to read, start the clock. Sing it; drawer guesses.",
       ),
-      secret: "A DRAGON-EGG OMELETTE.",
+      secret: questSecrets.impsSpit[0]!,
+      secretPool: questSecrets.impsSpit,
       timer: clock(GUESSED),
     },
     monster(

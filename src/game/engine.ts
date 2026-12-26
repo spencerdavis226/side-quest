@@ -654,7 +654,7 @@ export function findCard(s: SessionState, id: string | null) {
   const card =
     s.cards.find((c) => c.id === id) ??
     (s.quest && id !== null ? finaleCard(s.quest, id) : undefined);
-  return card && withNames(s, card);
+  return card && withNames(s, withSecret(s, card));
 }
 /** A quest without its dropped stages (they come back into `stages`). */
 function withoutDropped(q: QuestState): QuestState {
