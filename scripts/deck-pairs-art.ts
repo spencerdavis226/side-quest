@@ -402,7 +402,7 @@ const frontSpecs: FrontSpec[] = [
     out: "src/presentation/art/speakeasy-front.webp",
     backSrc: "public/art/card-back-speakeasy.webp",
     bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/speakeasy_card_front_1798227555670.jpg",
+      "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/b3398b0a-da09-4a5f-a99f-0ce242021bf5/speakeasy_front_v2_1798295296776.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 351, sat: 0.48, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 36, hueMix: 0.45, satScale: 1.06, lumScale: 1.0, lumBias: 0.005 },
