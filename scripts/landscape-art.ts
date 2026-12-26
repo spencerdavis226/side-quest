@@ -92,7 +92,7 @@ async function buildLandscapeFront(srcPath: string, outPath: string) {
   const midH = H - headerH - bottomH; // 322px
 
   const headerSrc = await sharp(src768)
-    .extract({ left: 0, top: 0, width: 768, height: 336 })
+    .extract({ left: 0, top: 0, width: 768, height: 368 })
     .resize(480, headerH, { fit: "fill" })
     .png()
     .toBuffer();
@@ -243,10 +243,10 @@ async function buildLandscapeFront(srcPath: string, outPath: string) {
     .toBuffer();
 
   // Middle rails (left & right carved wood + 1:1 circular side brass studs):
-  // Portrait y = 336..950 (614px) scaled at exact 0.625 -> 480x384, center-cropped to midH (322px)
+  // Portrait y = 368..950 (582px) scaled at exact 0.625 -> 480x364, center-cropped to midH (322px)
   const bodyFull = await sharp(src768)
-    .extract({ left: 0, top: 336, width: 768, height: 614 })
-    .resize(480, 384, { fit: "fill" })
+    .extract({ left: 0, top: 368, width: 768, height: 582 })
+    .resize(480, 364, { fit: "fill" })
     .png()
     .toBuffer();
   const midCropTop = Math.round((384 - midH) / 2); // 31px -> keeps side stud centered!

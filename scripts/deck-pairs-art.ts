@@ -390,6 +390,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/ornate-teal-frame.webp",
     backSrc: "public/art/card-back.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/tavern_card_front_1798244763667.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 175, sat: 0.44, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 40, hueMix: 0.45, satScale: 1.06, lumScale: 1.02, lumBias: 0.005 },
@@ -408,6 +410,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/vip-front.webp",
     backSrc: "public/art/card-back-vip.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/vip_card_front_1798245051399.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 296, sat: 0.36, lumScale: 1.02, lumBias: 0.015 },
     metal: { targetHue: 40, hueMix: 0.5, satScale: 1.08, lumScale: 1.03, lumBias: 0.005 },
@@ -416,6 +420,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/cabin-front.webp",
     backSrc: "public/art/card-back-cabin.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/cabin_card_front_1798245092947.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 156, sat: 0.42, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -424,6 +430,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/observatory-front.webp",
     backSrc: "public/art/card-back-observatory.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/starlight_card_front_1798245129700.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 226, sat: 0.46, lumScale: 1.05, lumBias: 0.02 },
     metal: { targetHue: 214, hueMix: 0.85, satScale: 0.08, lumScale: 1.04, lumBias: 0.02 },
@@ -440,6 +448,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/spring-front.webp",
     backSrc: "public/art/card-back-spring.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/spring_card_front_1798245168109.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 142, sat: 0.36, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 34, hueMix: 0.48, satScale: 1.05, lumScale: 1.03, lumBias: 0.01 },
@@ -448,6 +458,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/summer-front.webp",
     backSrc: "public/art/card-back-summer.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/summer_coastal_card_front_1798245217700.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 194, sat: 0.56, lumScale: 1.06, lumBias: 0.015 },
     metal: { targetHue: 42, hueMix: 0.6, satScale: 1.14, lumScale: 1.05, lumBias: 0.01 },
@@ -456,6 +468,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/autumn-front.webp",
     backSrc: "public/art/card-back-autumn.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/autumn_card_front_1798245269210.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 22, sat: 0.52, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -464,6 +478,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/winter-front.webp",
     backSrc: "public/art/card-back-winter.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/winter_card_front_1798245305282.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 214, sat: 0.48, lumScale: 1.06, lumBias: 0.02 },
     metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
@@ -472,6 +488,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/arcane-sanctum-front.webp",
     backSrc: "public/art/card-back-arcane-sanctum.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/arcane_sanctum_card_front_1798245350008.jpg",
     templateSrc: "src/presentation/art/quest-front.webp",
     leather: { hue: 268, sat: 0.46, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 40, hueMix: 0.55, satScale: 1.08, lumScale: 1.02, lumBias: 0.01 },
@@ -480,6 +498,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/gilded-crusade-front.webp",
     backSrc: "public/art/card-back-gilded-crusade.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/gilded_crusade_card_front_1798246851009.jpg",
     templateSrc: "src/presentation/art/quest-front.webp",
     leather: { hue: 352, sat: 0.54, lumScale: 0.95, lumBias: 0.01 },
     metal: { targetHue: 42, hueMix: 0.65, satScale: 1.15, lumScale: 1.05, lumBias: 0.015 },
@@ -488,6 +508,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/championship-gold-front.webp",
     backSrc: "public/art/card-back-championship-gold.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/championship_gold_card_front_1798247173668.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 222, sat: 0.56, lumScale: 1.04, lumBias: 0.015 },
     metal: { targetHue: 43, hueMix: 0.72, satScale: 1.18, lumScale: 1.06, lumBias: 0.015 },
@@ -496,6 +518,8 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/shadow-syndicate-front.webp",
     backSrc: "public/art/card-back-shadow-syndicate.webp",
+    bespokeFrontSrc:
+      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/shadow_syndicate_card_front_1798247214024.jpg",
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 348, sat: 0.16, lumScale: 0.56, lumBias: 0.0 },
     metal: { targetHue: 220, hueMix: 0.85, satScale: 0.06, lumScale: 0.84, lumBias: 0.0 },
@@ -503,13 +527,70 @@ const frontSpecs: FrontSpec[] = [
   },
 ];
 
+/**
+ * Detects where the bright parchment/vellum reading field begins on a 100%
+ * from-scratch Nano Banana front and smoothly aligns the header/divider zone
+ * so the reading field always opens cleanly at y = 26.5% (305px) while keeping
+ * the outer top/bottom frame 100% rigid.
+ */
+function alignBespokeFrontVertical(buf: Buffer): { out: Buffer; srcParchY: number } {
+  const x0 = Math.round(W * 0.25);
+  const x1 = Math.round(W * 0.75);
+  let srcParchY = Math.round(H * 0.265);
+  for (let y = Math.round(H * 0.20); y < Math.round(H * 0.45); y++) {
+    let sum = 0;
+    let count = 0;
+    for (let x = x0; x < x1; x += 2) {
+      // Skip the center clasp column (42%..58%) which dips slightly below the bar
+      if (x > W * 0.40 && x < W * 0.60) continue;
+      const i = (y * W + x) * 4;
+      sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      count++;
+    }
+    if (sum / count > 185) {
+      srcParchY = y;
+      break;
+    }
+  }
+  const targetParchY = Math.round(H * 0.265);
+  if (Math.abs(srcParchY - targetParchY) <= 10) {
+    return { out: buf, srcParchY };
+  }
+  const topRigid = Math.round(H * 0.065);
+  const botRigid = Math.round(H * 0.935);
+  const out = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    let sy: number;
+    if (y <= topRigid || y >= botRigid) {
+      sy = y;
+    } else if (y < targetParchY) {
+      sy = topRigid + ((y - topRigid) / (targetParchY - topRigid)) * (srcParchY - topRigid);
+    } else {
+      sy = srcParchY + ((y - targetParchY) / (botRigid - targetParchY)) * (botRigid - srcParchY);
+    }
+    const y0 = clamp(Math.floor(sy), 0, H - 1);
+    const y1 = clamp(y0 + 1, 0, H - 1);
+    const f = sy - y0;
+    for (let x = 0; x < W; x++) {
+      const i0 = (y0 * W + x) * 4;
+      const i1 = (y1 * W + x) * 4;
+      const io = (y * W + x) * 4;
+      out[io] = Math.round(buf[i0] * (1 - f) + buf[i1] * f);
+      out[io + 1] = Math.round(buf[i0 + 1] * (1 - f) + buf[i1 + 1] * f);
+      out[io + 2] = Math.round(buf[i0 + 2] * (1 - f) + buf[i1 + 2] * f);
+      out[io + 3] = 255;
+    }
+  }
+  return { out, srcParchY };
+}
+
 for (const spec of frontSpecs) {
   if (spec.bespokeFrontSrc) {
     const meta = await sharp(spec.bespokeFrontSrc).metadata();
     const bw = meta.width ?? W;
     const bh = meta.height ?? H;
     const trim = 8;
-    await sharp(spec.bespokeFrontSrc)
+    const raw = await sharp(spec.bespokeFrontSrc)
       .extract({
         left: trim,
         top: trim,
@@ -517,11 +598,18 @@ for (const spec of frontSpecs) {
         height: bh - trim * 2,
       })
       .resize(W, H, { fit: "fill" })
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+    const { out: aligned, srcParchY } = alignBespokeFrontVertical(raw);
+    await sharp(aligned, { raw: { width: W, height: H, channels: 4 } })
       .webp({ quality: 82, effort: 6 })
       .toFile(spec.out);
     const bytes = (await stat(spec.out)).size;
     if (bytes > 500 * 1024) throw Error(`${spec.out} exceeds 500 KiB (${bytes})`);
-    console.log(`${spec.out}: ${W}x${H} (bespoke) — ${(bytes / 1024).toFixed(1)} KiB`);
+    console.log(
+      `${spec.out}: ${W}x${H} (bespoke, parchY ${srcParchY}→305) — ${(bytes / 1024).toFixed(1)} KiB`,
+    );
   } else {
     await buildMatchingFront(spec);
   }
