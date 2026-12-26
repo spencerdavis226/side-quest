@@ -1,6 +1,6 @@
 # Current state and implementation plan
 
-Updated 2026-12-25. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2026-12-26. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
 ## Done 2026-12-25: 15-Theme Full UI & Visual Overhaul + Pack Curation (Milestones 1–6)
 
@@ -56,7 +56,11 @@ Shipped the complete **15-Theme Full UI Overhaul** across all 3 modes (portrait 
   - Removed `.card-enamel` from `src/components/Cards.tsx` (and updated `tests/browser/moments.spec.ts`), eliminating the blotchy Pokémon-type/Quest color wash and legacy hop-cone mask cutouts over painted card front headers.
   - Regenerated **Dragonhold** (`card-back-quest.webp` + `card-back-quest-heroic.webp`: forged iron, dragon-scale bronze, crimson dragon-hide, coiled gold dragon & sword) and **Ancient Temple** (`card-back-league.webp`: carved emerald-jade temple stone, Aztec gold relic corners, glowing emerald opals, golden Mew with iridescent psychic eyes) 100% from scratch in portrait and 3:2 landscape — all 15 card backs in the app now have zero Tavern wood-frame/hop-cone lineage (`audit-card-backs.ts` 32/32 PASS).
   - **Verified:** `typecheck`, `lint`, `build` (`11,157 KiB` runtime), Playwright `moments` + `orientation` (22/22), `@release` Chromium + WebKit (28/28).
-- **Next task (Milestone 10.3 — once Nano Banana quota resets ~12:30 AM EST):** Regenerate all 15 card fronts by feeding each theme's **own finished card back** directly into Nano Banana as a visual reference so every card front shares its card back's exact thick beveled playing-card border, rounded playing-card corners, corner clasps, rivets, and mid-edge hardware (1:1 physical playing-card unity when flipped). See `theme_overhaul_plan.md` Milestone 10.3.
+- **Milestone 10.3 (WIP checkpoint — 7 of 15 back-referenced fronts shipped):**
+  - Rebuilt portrait (`768×1152`) and 3:2 landscape (`960×640`) back-referenced playing-card fronts for **Tavern** (`ornate-teal-frame`), **Dragonhold** (`quest-front` + `quest-heroic-front`), **Ancient Temple** (`league-front`), **Arcane Sanctum** (`arcane-sanctum-front`), **Gilded Crusade** (`gilded-crusade-front`), **Championship Gold** (`championship-gold-front`), and **Shadow Syndicate** (`shadow-syndicate-front`).
+  - Added `existsSync` guards to `scripts/deck-pairs-art.ts` and `scripts/fix-card-backs-center.ts` so remote/cloud sessions skip already-committed `.webp` outputs whose Mac-local source `.jpg`s are absent.
+  - **Verified:** `typecheck`, `lint`, `audit-card-backs.ts` (32/32 PASS), `BASE_PATH=/side-quest/ npm run build` (`11,099 KiB` runtime).
+- **Next task (Finish Milestone 10.3):** Regenerate the remaining **8 card fronts** from their finished card backs (`public/art/card-back-*.webp`) via Nano Banana so all 15 themes share 1:1 physical playing-card frame unity when flipped: **Speakeasy**, **VIP**, **Cabin**, **Starlight** (`observatory`), **Spring**, **Summer**, **Autumn**, and **Winter** (plus check whether **Heroic Quest** needs a dedicated back-referenced front). Wire into `scripts/deck-pairs-art.ts`, rebuild portrait & 3:2 landscape `.webp` assets (`scripts/deck-pairs-art.ts` + `scripts/landscape-art.ts`), visually verify portrait + landscape alignment, run full verification (`typecheck`, `lint`, `npm test`, `build`, Playwright `night-themes` + `orientation` + `@release` Chromium/WebKit), and update `docs/STATUS.md`.
 
 ## Done 2026-12-24: Bespoke Painted Card Back & Matching Card Front Pairs (`scripts/deck-pairs-art.ts`)
 

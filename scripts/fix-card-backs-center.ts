@@ -17,6 +17,7 @@
  * Run with: npx tsx scripts/fix-card-backs-center.ts
  */
 import sharp from "sharp";
+import { existsSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -379,6 +380,13 @@ async function buildHeroicFromCenteredQuest(questBuf: Buffer) {
 export async function fixAllCardBacksCenter() {
   let questBuf: Buffer | null = null;
   for (const job of BACK_JOBS) {
+    if (!existsSync(job.src)) {
+      if (existsSync(job.out)) {
+        console.log(`[${job.id}] kept existing ${job.out} (source not on this machine)`);
+        continue;
+      }
+      throw Error(`Missing back source for ${job.id}: ${job.src}`);
+    }
     const buf = await repairCardBack(job);
     if (job.id === "quest") questBuf = buf;
   }
