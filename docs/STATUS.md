@@ -2,6 +2,21 @@
 
 Updated 2026-12-26. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-26: Overhaul Professor's Quiz & Secret-on-a-Clock Guessing Pools
+
+- **Pokémon League Quiz Overhaul (`src/content/league/whosthat.ts`, `src/content/league/routes.ts`):**
+  - Fixed `pokemon.route-professors-quiz` ("Professor's Quiz" on Route 1), which had been left hardcoded to `PIKACHU` on a 45 s timer instead of using `whosThat` / `secretPool`.
+  - Expanded `src/content/league/whosthat.ts` from 264 to **340 distinct Pokémon** (+76 iconic Gen 3–9 favorites across Hoenn through Paldea, each with 4 banned words).
+  - Switched `routes.ts` to `quizPools(4)` so all four Pokémon League quiz cards (`Professor's Quiz`, `Who's That Pokémon?`, `Who's That, Again?`, and `Last Silhouette`) share the 20 s countdown timer and each draws randomly from its own disjoint **85-Pokémon** `secretPool` (zero repeat risk within a single run).
+- **The Quest Guessing Cards (`src/content/dungeon/secrets.ts`, `old-forest.ts`, `marsh.ts`, `tower.ts`, `coast.ts`, `caverns.ts`):**
+  - Replaced the single hardcoded secrets on all six Quest secret-on-a-clock guessing cards (`The Silent Druid`, `The Bog Hermit`, `The Wizard's Portrait`, `The Wizard's Dare`, `The Old Sailor`, `The Imp's Spit`) with **24 distinct floor-themed prompts** each (144 prompts total, preserving each card's original prompt first).
+- **Engine & Tests (`src/game/engine.ts`, `tests/whos-that.test.ts`):**
+  - Applied `withSecret(s, card)` inside `findCard` so `previousCard(s)` resolves the same randomly chosen `secretPool` entry as `currentCard(s)`.
+  - Expanded `tests/whos-that.test.ts` to enforce all 4 League quiz cards (≥ 50 Pokémon each, 340+ total, zero overlap, varied picks across games and replays, no hardcoded League secret cards) and all 6 Quest guessing cards (≥ 20 distinct prompts each).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**64/64 files, 856/856 tests**), `npm run test:balance` (**2/2 files, 12/12 tests**), and `BASE_PATH=/side-quest/ npm run build` (**10,917 KiB runtime**, **180.3 KiB gzip initial JS**, **585.2 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Risks:** None; `secretPool` is already validated by `validate.ts` and supported by all existing save fixtures without schema changes.
+- **Next task:** Unchanged — finish **Milestone 10.3** (regenerate the remaining 7 back-referenced card fronts once Nano Banana quota resets; see below).
+
 ## Done 2026-12-26: Codebase Optimization, Bundle Split & Cleanup Pass
 
 - **Retired dead UI chrome assets & preloads (−220 KiB runtime):**

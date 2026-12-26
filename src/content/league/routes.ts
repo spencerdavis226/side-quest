@@ -31,13 +31,14 @@ import { moreEvolutions, moreWilds } from "./wilds";
 // carry a chance to evolve the starter; the others a risky find instead.
 // Never write Team HP or items into these rules: the card's seals show them.
 
-// Who's That Pokémon?: three cards, each holding a share of the ~266 answers
-// in `whosthat.ts`; one answer per game is picked when the card is dealt. The
+// Who's That Pokémon?: four cards (Route 1's Professor's Quiz plus Routes 2, 5
+// and 8), each holding a disjoint 85-Pokémon share of the 340 answers in
+// `whosthat.ts`; one answer per game is picked when the card is dealt. The
 // drawer looks away while the left neighbor shows it to the table (the screen
 // is shared: the League is played on a TV, owner 2026-11-16), and the table
 // has twenty seconds to describe it without the banned words (20 s since
 // 2026-10-31, was 45).
-const quizzes = quizPools(3);
+const quizzes = quizPools(4);
 const whosThat = (
   route: Leg,
   id: string,
@@ -64,24 +65,7 @@ const whosThat = (
 
 // --- Route 1 -----------------------------------------------------------------
 const route1: CardDefinition[] = [
-  // The variety pass (2026-10-31).
-  {
-    ...tableMoment(
-      0,
-      "route-professors-quiz",
-      "Professor's Quiz",
-      "Quiz",
-      "category",
-      "Drawer, look away. Left neighbor: Hold to read, start the clock. Describe it; drawer guesses.",
-    ),
-    secret: "PIKACHU. Don't say yellow, electric, mouse or Ash.",
-    timer: {
-      version: 1,
-      kind: "countdown",
-      seconds: 45,
-      end: "Time. Drawer guessed it? Give 3. Didn't? Drink 3. Said a banned word? Drink 1.",
-    },
-  },
+  whosThat(0, "route-professors-quiz", 0, "Professor's Quiz"),
   tableMoment(
     0,
     "route-name-your-rival",
@@ -398,7 +382,7 @@ const route2: CardDefinition[] = [
       fumble: "Gyarados. Roar at the table, then drink 6.",
     },
   ),
-  whosThat(1, "route-whos-that", 0, "Who's That Pokémon?"),
+  whosThat(1, "route-whos-that", 1, "Who's That Pokémon?"),
   tableMoment(
     1,
     "route-cute-contest",
@@ -835,7 +819,7 @@ const route4Aces: CardDefinition[] = [
 
 // --- Route 5 -----------------------------------------------------------------
 const route5: CardDefinition[] = [
-  whosThat(4, "route-whos-that-5", 1, "Who's That, Again?"),
+  whosThat(4, "route-whos-that-5", 2, "Who's That, Again?"),
   tableMoment(
     4,
     "route-beauty-contest",
@@ -1407,7 +1391,7 @@ const route7Aces: CardDefinition[] = [
 
 // --- Route 8 -----------------------------------------------------------------
 const route8: CardDefinition[] = [
-  whosThat(7, "route-whos-that-8", 2, "Last Silhouette"),
+  whosThat(7, "route-whos-that-8", 3, "Last Silhouette"),
   tableMoment(
     7,
     "route-tough-contest",
