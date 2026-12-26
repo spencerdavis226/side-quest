@@ -1,4 +1,4 @@
-import { packs } from "../content/manifest.generated";
+import { packSummaries as packs } from "../content/pack-summaries.generated";
 import { validateCatalog } from "../content/validate";
 import { validateRoll } from "../game/dice";
 import {

@@ -38,7 +38,12 @@ import championshipGoldFrontLandscape from "./art/landscape/championship-gold-fr
 import shadowSyndicateFront from "./art/shadow-syndicate-front.webp";
 import shadowSyndicateFrontLandscape from "./art/landscape/shadow-syndicate-front.webp";
 import type { NightThemeId } from "./night-themes";
-import type { LeagueThemeId, QuestThemeId } from "./mode-themes";
+import {
+  getLeagueTheme,
+  getQuestTheme,
+  type LeagueThemeId,
+  type QuestThemeId,
+} from "./mode-themes";
 
 /** Matches the CSS landscape tabletop breakpoint (`landscape.css`). */
 export const LANDSCAPE_QUERY =
@@ -65,6 +70,32 @@ export function orientedArt(
   return path;
 }
 
+const NIGHT_FRONTS: Readonly<Record<NightThemeId, readonly [string, string]>> = {
+  tavern: [continuousFrame, continuousFrameLandscape],
+  speakeasy: [speakeasyFront, speakeasyFrontLandscape],
+  vip: [vipFront, vipFrontLandscape],
+  cabin: [cabinFront, cabinFrontLandscape],
+  observatory: [observatoryFront, observatoryFrontLandscape],
+  spring: [springFront, springFrontLandscape],
+  summer: [summerFront, summerFrontLandscape],
+  autumn: [autumnFront, autumnFrontLandscape],
+  winter: [winterFront, winterFrontLandscape],
+};
+
+const QUEST_FRONTS: Readonly<Record<QuestThemeId, readonly [string, string]>> = {
+  dragonhold: [questFront, questFrontLandscape],
+  "arcane-sanctum": [arcaneSanctumFront, arcaneSanctumFrontLandscape],
+  "gilded-crusade": [gildedCrusadeFront, gildedCrusadeFrontLandscape],
+};
+
+const LEAGUE_FRONTS: Readonly<
+  Record<LeagueThemeId, readonly [string, string]>
+> = {
+  "ancient-temple": [leagueFront, leagueFrontLandscape],
+  "championship-gold": [championshipGoldFront, championshipGoldFrontLandscape],
+  "shadow-syndicate": [shadowSyndicateFront, shadowSyndicateFrontLandscape],
+};
+
 export const coreFrameSurfaces = () =>
   [isLandscapeViewport() ? continuousFrameLandscape : continuousFrame] as const;
 
@@ -73,122 +104,43 @@ export function nightThemeFrontSurface(
   id: NightThemeId,
   landscape = isLandscapeViewport(),
 ): string {
-  switch (id) {
-    case "speakeasy":
-      return landscape ? speakeasyFrontLandscape : speakeasyFront;
-    case "vip":
-      return landscape ? vipFrontLandscape : vipFront;
-    case "cabin":
-      return landscape ? cabinFrontLandscape : cabinFront;
-    case "observatory":
-      return landscape ? observatoryFrontLandscape : observatoryFront;
-    case "spring":
-      return landscape ? springFrontLandscape : springFront;
-    case "summer":
-      return landscape ? summerFrontLandscape : summerFront;
-    case "autumn":
-      return landscape ? autumnFrontLandscape : autumnFront;
-    case "winter":
-      return landscape ? winterFrontLandscape : winterFront;
-    default:
-      return landscape ? continuousFrameLandscape : continuousFrame;
-  }
+  const pair = NIGHT_FRONTS[id] ?? NIGHT_FRONTS.tavern;
+  return pair[landscape ? 1 : 0];
 }
 
 export const questSurfaces = (id: QuestThemeId = "dragonhold") => {
   const landscape = isLandscapeViewport();
-  if (id === "arcane-sanctum") {
-    return landscape
-      ? ([
-          arcaneSanctumFrontLandscape,
-          "art/landscape/card-back-arcane-sanctum.webp",
-          "art/landscape/table-arcane-sanctum.webp",
-        ] as const)
-      : ([
-          arcaneSanctumFront,
-          "art/card-back-arcane-sanctum.webp",
-          "art/table-arcane-sanctum.webp",
-        ] as const);
-  }
-  if (id === "gilded-crusade") {
-    return landscape
-      ? ([
-          gildedCrusadeFrontLandscape,
-          "art/landscape/card-back-gilded-crusade.webp",
-          "art/landscape/table-gilded-crusade.webp",
-        ] as const)
-      : ([
-          gildedCrusadeFront,
-          "art/card-back-gilded-crusade.webp",
-          "art/table-gilded-crusade.webp",
-        ] as const);
-  }
-  return landscape
-    ? ([
-        questFrontLandscape,
-        "art/landscape/card-back-quest.webp",
-        "art/landscape/table-quest.webp",
-      ] as const)
-    : ([
-        questFront,
-        "art/card-back-quest.webp",
-        "art/table-quest.webp",
-      ] as const);
+  const spec = getQuestTheme(id);
+  const front = (QUEST_FRONTS[id] ?? QUEST_FRONTS.dragonhold)[
+    landscape ? 1 : 0
+  ];
+  return [
+    front,
+    orientedArt(spec.cardBack, landscape),
+    orientedArt(spec.tableArt, landscape),
+  ] as const;
 };
 
-export const questHeroicSurfaces = () =>
-  isLandscapeViewport()
-    ? ([
-        questHeroicFrontLandscape,
-        "art/landscape/card-back-quest-heroic.webp",
-      ] as const)
-    : ([questHeroicFront, "art/card-back-quest-heroic.webp"] as const);
+export const questHeroicSurfaces = () => {
+  const landscape = isLandscapeViewport();
+  return [
+    landscape ? questHeroicFrontLandscape : questHeroicFront,
+    orientedArt("art/card-back-quest-heroic.webp", landscape),
+  ] as const;
+};
 
 export const leagueSurfaces = (id: LeagueThemeId = "ancient-temple") => {
   const landscape = isLandscapeViewport();
-  if (id === "championship-gold") {
-    return landscape
-      ? ([
-          championshipGoldFrontLandscape,
-          leagueRelicFrameLandscape,
-          "art/landscape/card-back-championship-gold.webp",
-          "art/landscape/table-championship-gold.webp",
-        ] as const)
-      : ([
-          championshipGoldFront,
-          leagueRelicFrame,
-          "art/card-back-championship-gold.webp",
-          "art/table-championship-gold.webp",
-        ] as const);
-  }
-  if (id === "shadow-syndicate") {
-    return landscape
-      ? ([
-          shadowSyndicateFrontLandscape,
-          leagueRelicFrameLandscape,
-          "art/landscape/card-back-shadow-syndicate.webp",
-          "art/landscape/table-shadow-syndicate.webp",
-        ] as const)
-      : ([
-          shadowSyndicateFront,
-          leagueRelicFrame,
-          "art/card-back-shadow-syndicate.webp",
-          "art/table-shadow-syndicate.webp",
-        ] as const);
-  }
-  return landscape
-    ? ([
-        leagueFrontLandscape,
-        leagueRelicFrameLandscape,
-        "art/landscape/card-back-league.webp",
-        "art/landscape/table-league.webp",
-      ] as const)
-    : ([
-        leagueFront,
-        leagueRelicFrame,
-        "art/card-back-league.webp",
-        "art/table-league.webp",
-      ] as const);
+  const spec = getLeagueTheme(id);
+  const front = (LEAGUE_FRONTS[id] ?? LEAGUE_FRONTS["ancient-temple"])[
+    landscape ? 1 : 0
+  ];
+  return [
+    front,
+    landscape ? leagueRelicFrameLandscape : leagueRelicFrame,
+    orientedArt(spec.cardBack, landscape),
+    orientedArt(spec.tableArt, landscape),
+  ] as const;
 };
 
 /** The quest whose games use the League pair. */

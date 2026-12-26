@@ -131,7 +131,7 @@ export function getNightTheme(id: NightThemeId): NightThemeSpec {
 
 /** Deterministic FNV-1a hash of a session's dealt order so `"auto"` rotates
  * themes across new games while keeping the exact same look on reload. */
-function hashSeed(text: string): number {
+export function hashSeed(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

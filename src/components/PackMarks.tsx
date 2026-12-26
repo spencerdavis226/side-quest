@@ -23,7 +23,7 @@ export function PackLogo({
   decorative = false,
   variant = "standard",
 }: {
-  pack: PackDefinition;
+  pack: Pick<PackDefinition, "id" | "title" | "logo">;
   decorative?: boolean;
   variant?: "standard" | "watermark";
 }) {

@@ -252,12 +252,8 @@
   .lair-fight.lair-tide .game-card .study-face {
     background-image: url("./art/landscape/lair-tide.webp");
   }
-  .card-enamel {
+  .rare-foil {
     mask: url("./art/landscape/title-enamel.webp") 0 0 / 100% 100% no-repeat;
-  }
-  .enamel-ink {
-    background: url("./art/landscape/ornate-teal-frame.webp") 0 0 / 100% 100%
-      no-repeat;
   }
 
   /* --- 3. Symmetric 3-Column Widescreen Play Stage (Centered Card) -------- */
@@ -527,8 +523,6 @@
     text-align: left;
     text-wrap: balance;
   }
-  .app.playing .qh-place .hud-track,
-  .app.playing .lh-place .hud-track,
   .app.playing .qh-scales {
     justify-content: flex-start;
   }

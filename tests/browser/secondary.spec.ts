@@ -95,13 +95,18 @@ test("the pack count stays readable with every pack selected", async ({
   const total = ["core", "vip", "pokemon", "likely", "secrets"]
     .map((id) => packs.find((p) => p.id === id)!.cardIds.length)
     .reduce((a, b) => a + b);
-  const count = row.getByText(`${total} cards`);
-  await expect(count).toBeVisible();
+  await expect(row).toHaveAttribute(
+    "aria-label",
+    new RegExp(`${total} cards$`),
+  );
   expect(
-    await count.evaluate((el) => {
-      const text = el.getBoundingClientRect();
-      const box = el.closest(".pack-selector")!.getBoundingClientRect();
-      return el.scrollWidth <= el.clientWidth + 1 && text.right <= box.right;
+    await row.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const logos = [...el.querySelectorAll(".pack-logo")];
+      return (
+        el.scrollWidth <= el.clientWidth + 1 &&
+        logos.every((logo) => logo.getBoundingClientRect().right <= box.right + 1)
+      );
     }),
   ).toBe(true);
   await row.screenshot({ path: test.info().outputPath("five-packs.png") });
@@ -160,14 +165,16 @@ test("dialog copy sits on a quiet panel surface", async ({ page }) => {
   const surface = await page.locator("dialog[open]").evaluate((el) => {
     const style = getComputedStyle(el);
     return {
-      border: style.borderImageSource,
+      borderWidth: parseFloat(style.borderTopWidth),
+      radius: parseFloat(style.borderRadius),
       background: style.backgroundImage,
     };
   });
-  expect(surface.border).toContain("panel.webp");
-  // The painted frame stays, but the interior is scrimmed for readable copy.
-  expect(surface.background).toContain("panel.webp");
+  expect(surface.borderWidth).toBeGreaterThanOrEqual(1);
+  expect(surface.radius).toBeGreaterThanOrEqual(12);
+  // The panel interior uses a quiet semantic gradient rather than retired chrome art.
   expect(surface.background).toContain("linear-gradient");
+  expect(surface.background).not.toContain("panel.webp");
 });
 test("leaving a quest mode takes its pack back out of the deck", async ({
   page,

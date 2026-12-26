@@ -113,7 +113,7 @@ test("a Home Screen web app hides Install but keeps the in-game menu", async ({
 test("@release first screen waits for its painted art and fonts", async ({
   page,
 }) => {
-  // The button art is held until the test lets it go, so "in flight" is a
+  // The title crest art is held until the test lets it go, so "in flight" is a
   // state the test controls rather than a race against a timer. The page's
   // clock is held still too: the app draws a themed fallback after a 4 s cap
   // (main.tsx), and a slow runner must not reach it while the art is held.
@@ -122,18 +122,15 @@ test("@release first screen waits for its painted art and fonts", async ({
   let delivered = false;
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  const requested = page.waitForRequest("**/art/button.webp");
-  await page.route("**/art/button.webp", async (route) => {
+  const requested = page.waitForRequest("**/art/side-quest-title-crest.webp");
+  await page.route("**/art/side-quest-title-crest.webp", async (route) => {
     await held;
     delivered = true;
     await route.continue();
   });
-  // Everything else the first screen waits for: the table, the crest and
-  // the fonts. Once they are in, only the held art keeps the screen blank.
-  const others = [
-    "**/art/table.webp",
-    "**/art/side-quest-title-crest.webp",
-  ].map((url) => page.waitForResponse(url));
+  // Everything else the first screen waits for: the table and the fonts.
+  // Once they are in, only the held art keeps the screen blank.
+  const others = ["**/art/table.webp"].map((url) => page.waitForResponse(url));
   // The preload hint holds the load event until the art arrives.
   await page.goto("./", { waitUntil: "commit" });
   const play = page.getByRole("button", { name: "Play", exact: true });
@@ -163,10 +160,12 @@ test("@release first screen waits for its painted art and fonts", async ({
   ).toBe(true);
 });
 
-test("Play keeps a themed fallback if its painted border has not loaded", async ({
+test("Play keeps a themed fallback if first-screen art has not loaded", async ({
   page,
 }) => {
-  await page.route("**/art/button.webp", (route) => route.abort());
+  await page.route("**/art/side-quest-title-crest.webp", (route) =>
+    route.abort(),
+  );
   await page.goto("./");
   const play = page.getByRole("button", { name: "Play", exact: true });
   const style = await play.evaluate((el) => {

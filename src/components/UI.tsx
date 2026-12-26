@@ -42,7 +42,7 @@ export function IconButton({
     </Button>
   );
 }
-export function CloseIcon() {
+function CloseIcon() {
   return (
     <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
@@ -82,7 +82,7 @@ export function PackTile({
   locked = false,
   onToggle,
 }: {
-  pack: PackDefinition;
+  pack: Pick<PackDefinition, "id" | "title" | "logo">;
   selected: boolean;
   /** Held on by the chosen mode (a quest mode needs its own pack). */
   locked?: boolean;

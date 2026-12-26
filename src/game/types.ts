@@ -872,6 +872,33 @@ export interface PackDefinition {
    * card that plants them (`CardDefinition.sequel`). In no deck. */
   planted?: string[];
 }
+/** Lightweight quest metadata kept in the initial bundle (Setup, HUD,
+ * StageBanner) while full `PackDefinition` card-ID tables load lazily. */
+export interface PackQuestSummary {
+  mode: string;
+  summary: string;
+  mark?: string;
+  label: string;
+  goal: number;
+  length: number;
+  cardCount: number;
+  party?: PackQuest["party"];
+  stageIntros?: Record<string, string>;
+  routeLength: number;
+}
+/** Lightweight pack metadata kept in the initial bundle (`pack-summaries.generated.ts`). */
+export interface PackSummary {
+  version: 1;
+  id: string;
+  title: string;
+  description: string;
+  artwork?: string;
+  logo?: string;
+  cardCount: number;
+  /** Additional card-ID prefixes belonging to this pack besides `${id}.`. */
+  prefixes?: string[];
+  quest?: PackQuestSummary;
+}
 export interface GameConfig {
   version: 1;
   packIds: string[];

@@ -11,14 +11,13 @@ import {
   fillNames,
   finaleCard,
   finaleStage,
-  questStages,
   rivalCut,
   rivalLine,
   rivalProfile,
   wantedBoss,
 } from "../game/engine";
 import { crawlTheme } from "./crawlTheme";
-import { packs } from "../content/manifest.generated";
+import { packSummaries as packs } from "../content/pack-summaries.generated";
 import { stageArt } from "../presentation/league-art";
 import { useAnnounce } from "./Announcer";
 import { entranceFor, hiddenRoomFor } from "./moments/detect";
@@ -151,8 +150,7 @@ function stageBanner(session: SessionState) {
   const rules = packs.find((p) => p.id === quest.packId)?.quest;
   const intro = fillNames(
     quest,
-    (rules && questStages(rules).find((s) => s.label === stage.label)?.intro) ??
-      stage.label,
+    rules?.stageIntros?.[stage.label] ?? stage.label,
   );
   // The banner takes the stage's ribbon finish (pearl, violet, crimson).
   const tone = quest.stages[stage.stage].cards[0]?.ribbonTone ?? "gold";

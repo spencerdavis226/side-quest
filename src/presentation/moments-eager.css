@@ -500,8 +500,3 @@
 .rival-medal.cracked .rival-medal-field {
   filter: saturate(0.4) brightness(0.8);
 }
-.hud-chip .chip-medal {
-  width: 1.35em;
-  height: 1.35em;
-  flex: none;
-}

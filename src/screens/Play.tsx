@@ -88,6 +88,7 @@ import { useMoments } from "../components/moments/Director";
 import { cardFinish } from "../components/moments/detect";
 import { cardAccent } from "../components/cardAccent";
 import { useAnnounce } from "../components/Announcer";
+import { burst } from "../components/moments/particles";
 import { reducedMotion } from "../presentation/motion";
 /** Dev-only: `?flip=native` turns the face culling below off (a device
  * experiment). Always false in a production build. */
@@ -121,8 +122,8 @@ function NoDice({ roll, rolling, onReveal, onFinish }: DiceProps) {
  * (crawl.css, 120 ms delay + 520 ms) and a beat to read it. */
 const STAMP_MS = 1100;
 
-/** Lazy-loaded tactile particle micro-burst (Phase 10); zero initial cost and
- * automatically quiet under Reduced Motion or in hidden tabs. */
+/** Tactile particle micro-burst (Phase 10); automatically quiet under Reduced
+ * Motion or in hidden tabs. */
 function emitBurst(
   preset: "sparks" | "coins" | "confetti" | "motes",
   options?: {
@@ -134,9 +135,7 @@ function emitBurst(
   },
 ) {
   if (reducedMotion()) return;
-  void import("../components/moments/particles")
-    .then(({ burst }) => burst(preset, options))
-    .catch(() => undefined);
+  burst(preset, options);
 }
 
 /** How thick the physical deck stack beneath the active card looks. */
@@ -628,7 +627,17 @@ export function Play({
     !awaitingReveal &&
     !(card.dice && !session.roll?.returned);
 
+  const cardRectRef = useRef<DOMRect | null>(null);
+  const tiltFrameRef = useRef(0);
+  const pendingTiltRef = useRef<{ x: number; y: number } | null>(null);
+
   const resetTilt = () => {
+    if (tiltFrameRef.current) {
+      cancelAnimationFrame(tiltFrameRef.current);
+      tiltFrameRef.current = 0;
+    }
+    pendingTiltRef.current = null;
+    cardRectRef.current = null;
     const stage = stageRef.current;
     if (stage) {
       stage.style.removeProperty("--tilt-x");
@@ -641,6 +650,16 @@ export function Play({
       el.style.removeProperty("--drag-rot");
     }
   };
+  useEffect(() => {
+    const clearRect = () => {
+      cardRectRef.current = null;
+    };
+    window.addEventListener("resize", clearRect, { passive: true });
+    return () => {
+      window.removeEventListener("resize", clearRect);
+      if (tiltFrameRef.current) cancelAnimationFrame(tiltFrameRef.current);
+    };
+  }, []);
   useEffect(() => {
     resetTilt();
     drag.current = null;
@@ -669,9 +688,15 @@ export function Play({
           <button
             ref={ref}
             className={`game-card ${session.phase === "revealed" ? "face" : "back"}`}
+            onPointerEnter={() => {
+              if (ref.current)
+                cardRectRef.current = ref.current.getBoundingClientRect();
+            }}
             onPointerDown={(event) => {
               if (motion || reducedMotion()) return;
               if (event.button && event.button !== 0) return;
+              if (ref.current)
+                cardRectRef.current = ref.current.getBoundingClientRect();
               drag.current = {
                 id: event.pointerId,
                 x: event.clientX,
@@ -693,23 +718,42 @@ export function Play({
                 (event.pointerType === "mouse" ||
                   (active?.id === event.pointerId && !active.swiping))
               ) {
-                const r = el.getBoundingClientRect();
-                const nx = Math.max(
-                  -1,
-                  Math.min(1, ((event.clientX - r.left) / r.width - 0.5) * 2),
-                );
-                const ny = Math.max(
-                  -1,
-                  Math.min(1, ((event.clientY - r.top) / r.height - 0.5) * 2),
-                );
-                stage.style.setProperty(
-                  "--tilt-y",
-                  `${(nx * 5.5).toFixed(2)}deg`,
-                );
-                stage.style.setProperty(
-                  "--tilt-x",
-                  `${(-ny * 5.5).toFixed(2)}deg`,
-                );
+                const r =
+                  cardRectRef.current ??
+                  (cardRectRef.current = el.getBoundingClientRect());
+                if (r.width > 0 && r.height > 0) {
+                  const nx = Math.max(
+                    -1,
+                    Math.min(
+                      1,
+                      ((event.clientX - r.left) / r.width - 0.5) * 2,
+                    ),
+                  );
+                  const ny = Math.max(
+                    -1,
+                    Math.min(
+                      1,
+                      ((event.clientY - r.top) / r.height - 0.5) * 2,
+                    ),
+                  );
+                  pendingTiltRef.current = { x: -ny * 5.5, y: nx * 5.5 };
+                  if (!tiltFrameRef.current) {
+                    tiltFrameRef.current = requestAnimationFrame(() => {
+                      tiltFrameRef.current = 0;
+                      const tilt = pendingTiltRef.current;
+                      const currentStage = stageRef.current;
+                      if (!tilt || !currentStage) return;
+                      currentStage.style.setProperty(
+                        "--tilt-y",
+                        `${tilt.y.toFixed(2)}deg`,
+                      );
+                      currentStage.style.setProperty(
+                        "--tilt-x",
+                        `${tilt.x.toFixed(2)}deg`,
+                      );
+                    });
+                  }
+                }
               }
               if (!active || active.id !== event.pointerId) return;
               const dx = event.clientX - active.x;

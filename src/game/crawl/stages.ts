@@ -90,7 +90,7 @@ export function dropInto(
 }
 /** Take stages out of a run, with their picks: the stages and the picks
  * left, and the stages taken out (for `quest.dropped`). */
-export function dropStages(
+function dropStages(
   quest: QuestState,
   drop: (index: number) => boolean,
 ) {

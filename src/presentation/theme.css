@@ -541,44 +541,6 @@ dialog.closing {
     );
   animation: fire-breathe 7s ease-in-out infinite alternate;
 }
-.ember {
-  position: absolute;
-  bottom: -15px;
-  width: 3px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ember, #eac275);
-  box-shadow: 0 0 8px var(--ember-glow, #ffad44);
-  animation: ember-rise var(--ember-time, 12s) linear infinite;
-  opacity: 0;
-}
-.ember-0 {
-  left: 3%;
-  animation-delay: -3s;
-}
-.ember-1 {
-  left: 8%;
-  animation-delay: -7s;
-}
-.ember-2 {
-  left: 1%;
-  animation-delay: -11s;
-}
-.ember-3 {
-  right: 3%;
-  animation-delay: -5s;
-}
-.ember-4 {
-  right: 8%;
-  animation-delay: -9s;
-}
-.ember-5 {
-  right: 1%;
-  animation-delay: -1s;
-}
-.ember {
-  will-change: transform, opacity;
-}
 .candle {
   position: absolute;
   inset: 0;
@@ -590,86 +552,14 @@ dialog.closing {
   animation: candle-flicker 2.6s ease-in-out infinite;
   will-change: opacity;
 }
-.dust {
-  position: absolute;
-  inset: 0;
-}
-.dust i {
-  position: absolute;
-  bottom: -6px;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--mote, #f0d79a);
-  opacity: 0;
-  box-shadow: 0 0 4px var(--mote-glow, #ffcf7a55);
-  /* Longhands: the shorthand would reset the duration to 0s at a
-     specificity the per-mote .dust-N rules can't beat. */
-  animation-name: dust-drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-.dust-0 {
-  left: 15%;
-  animation-duration: 27s;
-  animation-delay: -3s;
-}
-.dust-1 {
-  left: 29%;
-  animation-duration: 33s;
-  animation-delay: -11s;
-}
-.dust-2 {
-  left: 44%;
-  animation-duration: 24s;
-  animation-delay: -7s;
-}
-.dust-3 {
-  left: 58%;
-  animation-duration: 31s;
-  animation-delay: -19s;
-}
-.dust-4 {
-  left: 71%;
-  animation-duration: 26s;
-  animation-delay: -5s;
-}
-.dust-5 {
-  left: 83%;
-  animation-duration: 35s;
-  animation-delay: -14s;
-}
-.dust-6 {
-  left: 37%;
-  animation-duration: 29s;
-  animation-delay: -23s;
-}
-.dust-7 {
-  left: 65%;
-  animation-duration: 22s;
-  animation-delay: -9s;
-}
 .suspended *,
 .suspended:before,
 .suspended:after {
   animation-play-state: paused !important;
 }
 /* A minute without a tap (Atmosphere.tsx, owner 2026-10-18): the glow holds
-   where it is and the embers and dust fade out and stop, so a game left on
+   where it is and the ambient canvas fades out and stops, so a game left on
    the table stops redrawing the whole screen. The next tap brings them back. */
-.embers {
-  position: absolute;
-  inset: 0;
-}
-.embers,
-.dust {
-  transition: opacity 1.2s ease;
-}
-.atmosphere.idle .embers,
-.atmosphere.idle .dust {
-  opacity: 0;
-}
 .atmosphere.idle * {
   animation-play-state: paused;
 }
@@ -740,122 +630,79 @@ dialog.closing {
   }
 }
 /* The Quest's places (Pub Crawl's since 2026-10-31, regions since Realms,
-   2026-11-03; `crawlScene` in crawlTheme.ts): the same glow, embers and
-   motes, recoloured, so each region of the run has its own light. Display only; Reduced Motion hides the whole backdrop. */
+   2026-11-03; `crawlScene` in crawlTheme.ts): recoloured ambient glow so each
+   region of the run has its own light. Display only; Reduced Motion hides the whole backdrop. */
 .atmosphere[data-scene="forest"] {
   --glow-a: #3f8a3a4a;
   --glow-b: #6aa84a36;
   --glow-top: #6aa84a2a;
   --candle: #7ab04a3d;
-  --ember: #e4f0b0;
-  --ember-glow: #9ac850;
-  --ember-time: 14s;
-  --mote: #d8eca0;
-  --mote-glow: #b0d86055;
 }
 .atmosphere[data-scene="mines"] {
   --glow-a: #e0a03047;
   --glow-b: #f0c04c33;
   --glow-top: #f0c04c28;
   --candle: #e8b0404e;
-  --mote: #f5d27a;
 }
 .atmosphere[data-scene="crypt"] {
   --glow-a: #7fae8a3d;
   --glow-b: #b4d0a42f;
   --glow-top: #b4d0a425;
   --candle: #c4dcb444;
-  --ember: #dff5cf;
-  --ember-glow: #8fe09a;
-  --ember-time: 16s;
-  --mote: #e4f2d8;
-  --mote-glow: #a8e0a855;
 }
 .atmosphere[data-scene="marsh"] {
   --glow-a: #6a9a2a4a;
   --glow-b: #8aae3a33;
   --glow-top: #8aae3a28;
   --candle: #7aa03a40;
-  --ember: #c4e070;
-  --ember-glow: #7ab030;
-  --mote: #b8d870;
-  --mote-glow: transparent;
 }
 .atmosphere[data-scene="frost"] {
   --glow-a: #5aa8e051;
   --glow-b: #9ad0ff3d;
   --glow-top: #9ad0ff30;
   --candle: #a8d8ff40;
-  --ember: #e8f6ff;
-  --ember-glow: #8cccff;
-  --ember-time: 15s;
-  --mote: #f4fbff;
-  --mote-glow: #bfe4ff88;
 }
 .atmosphere[data-scene="coast"] {
   --glow-a: #1f9a9a51;
   --glow-b: #3cb8b039;
   --glow-top: #3cb8b02d;
   --candle: #2aa0a047;
-  --ember: #bff0ea;
-  --ember-glow: #40c8c0;
-  --mote: #aee8e2;
-  --mote-glow: transparent;
 }
 .atmosphere[data-scene="fire"] {
   --glow-a: #ff5a1f58;
   --glow-b: #ff8a3a3d;
   --glow-top: #ff8a3a30;
   --candle: #ff6a2a51;
-  --ember: #ffd27a;
-  --ember-glow: #ff6a1a;
-  --ember-time: 7s;
 }
 .atmosphere[data-scene="tower"] {
   --glow-a: #3d5ab047;
   --glow-b: #7a5ac033;
   --glow-top: #7a5ac028;
   --candle: #e8a44928;
-  --ember: #ffe6b0;
-  --mote: #fff8e4;
-  --mote-glow: #fff0c088;
 }
 .atmosphere[data-scene="lair"] {
   --glow-a: #c0283a58;
   --glow-b: #e0405040;
   --glow-top: #e0405033;
   --candle: #c8303c4e;
-  --ember: #ffb0a0;
-  --ember-glow: #ff3040;
-  --ember-time: 9s;
-  --mote: #ffc8bc;
-  --mote-glow: #ff506055;
 }
 .atmosphere[data-scene="rival"] {
   --glow-a: #b04ad04a;
   --glow-b: #e04aa039;
   --glow-top: #e04aa02d;
   --candle: #a040c040;
-  --ember: #f0b8ff;
-  --ember-glow: #c050ff;
-  --mote: #f4c8ff;
-  --mote-glow: #d070ff55;
 }
 .atmosphere[data-scene="hidden"] {
   --glow-a: #7a4ad047;
   --glow-b: #d9a84036;
   --glow-top: #d9a8402b;
   --candle: #8a5ad03d;
-  --ember: #f2dca0;
-  --ember-glow: #b080ff;
-  --mote: #e8d8ff;
 }
 .atmosphere[data-scene="inn"] {
   --glow-a: #d98b241e;
   --glow-b: #e8a44914;
   --glow-top: #e8a44910;
   --candle: #e8a44922;
-  --ember-time: 18s;
 }
 /* Standard / Infinite Night Themes (Phase 6). */
 .atmosphere[data-scene="speakeasy"] {
@@ -863,44 +710,24 @@ dialog.closing {
   --glow-b: #8f222e2b;
   --glow-top: #d9a44c20;
   --candle: #e6b45836;
-  --ember: #ffe4a6;
-  --ember-glow: #d89b3c;
-  --ember-time: 15s;
-  --mote: #f7deb0;
-  --mote-glow: #e0b05055;
 }
 .atmosphere[data-scene="vip"] {
   --glow-a: #9a44b838;
   --glow-b: #e8c9872b;
   --glow-top: #e8c98722;
   --candle: #d9b66c36;
-  --ember: #fff2cf;
-  --ember-glow: #e8c987;
-  --ember-time: 13s;
-  --mote: #fff0c8;
-  --mote-glow: #e8c98766;
 }
 .atmosphere[data-scene="cabin"] {
   --glow-a: #e06a2244;
   --glow-b: #f2a23a30;
   --glow-top: #e8963422;
   --candle: #f0823042;
-  --ember: #ffcf7a;
-  --ember-glow: #f06e1e;
-  --ember-time: 10s;
-  --mote: #e8f59a;
-  --mote-glow: #c0e45066;
 }
 .atmosphere[data-scene="observatory"] {
   --glow-a: #2e4ea844;
   --glow-b: #8ca8e82c;
   --glow-top: #a0b8f024;
   --candle: #98b4f030;
-  --ember: #e6f0ff;
-  --ember-glow: #88b0ff;
-  --ember-time: 16s;
-  --mote: #eef5ff;
-  --mote-glow: #b8d4ff77;
 }
 /* Living Canvas2D ambient particle layer (Phase 10). */
 .ambient-canvas {
@@ -911,7 +738,9 @@ dialog.closing {
   pointer-events: none;
   transition: opacity 450ms ease;
 }
-.atmosphere.idle .ambient-canvas,
+.atmosphere.idle .ambient-canvas {
+  opacity: 0;
+}
 .atmosphere.suspended .ambient-canvas {
   opacity: 0.2;
 }
@@ -946,58 +775,20 @@ dialog.closing {
   --glow-b: #a8dc7a24;
   --glow-top: #d8f29e1e;
   --candle: #94d8782e;
-  --ember: #e8ffba;
-  --ember-glow: #78cc58;
-  --ember-time: 14s;
-  --mote: #f2ffe0;
-  --mote-glow: #98e07055;
 }
 .atmosphere[data-scene="league-hideout"] {
   --glow-a: #a8203448;
   --glow-b: #681c5a32;
   --glow-top: #c8304424;
   --candle: #c830443c;
-  --ember: #ff9eb0;
-  --ember-glow: #e0304c;
-  --ember-time: 10s;
-  --mote: #ffd0da;
-  --mote-glow: #ff486655;
 }
 .atmosphere[data-scene="league-champion"] {
   --glow-a: #e8b83844;
   --glow-b: #f5d87830;
   --glow-top: #ffecaa28;
   --candle: #f2c44c44;
-  --ember: #fff5c8;
-  --ember-glow: #f2c44c;
-  --ember-time: 11s;
-  --mote: #fff8dc;
-  --mote-glow: #f5d06066;
 }
-/* Setup: Table & deck theme trigger and gallery modal (Phase 6). */
-.theme-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: none;
-  border: 0;
-  padding: 6px 4px;
-  min-height: 44px;
-  font: 600 1.2rem/1 var(--font-tavern);
-  color: var(--ui-ink-heading, #f0d29b);
-  cursor: pointer;
-}
-.theme-link:active {
-  opacity: 0.8;
-}
-.theme-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ui-ink-heading, #f0d29b);
-  box-shadow: 0 1px 4px #0008;
-  flex: none;
-}
+/* Setup: Theme gallery modal (Phase 6 / M8). */
 .theme-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1057,61 +848,6 @@ dialog.closing {
   box-shadow: 0 4px 10px #0009;
   border: 1.5px solid var(--ui-chrome-border-hi, #d4aa62aa);
 }
-/* Bubbles, not dust, in the marsh and the drowned coast. */
-.atmosphere:is([data-scene="marsh"], [data-scene="coast"]) .dust i {
-  width: 6px;
-  height: 6px;
-  background: transparent;
-  border: 1px solid var(--mote);
-}
-/* Snow falls on the Frozen Pass: the same drift, played backwards. */
-.atmosphere[data-scene="frost"] .dust i {
-  width: 3px;
-  height: 3px;
-  animation-direction: reverse;
-}
-/* Stars over the Wizard's Tower: the motes hold still high up and twinkle. */
-.atmosphere[data-scene="tower"] .dust i {
-  bottom: auto;
-  animation-name: star-twinkle;
-  animation-duration: 4.5s;
-  animation-timing-function: ease-in-out;
-}
-.atmosphere[data-scene="tower"] .dust-0 {
-  top: 6%;
-}
-.atmosphere[data-scene="tower"] .dust-1 {
-  top: 14%;
-}
-.atmosphere[data-scene="tower"] .dust-2 {
-  top: 4%;
-}
-.atmosphere[data-scene="tower"] .dust-3 {
-  top: 19%;
-}
-.atmosphere[data-scene="tower"] .dust-4 {
-  top: 9%;
-}
-.atmosphere[data-scene="tower"] .dust-5 {
-  top: 24%;
-}
-.atmosphere[data-scene="tower"] .dust-6 {
-  top: 28%;
-}
-.atmosphere[data-scene="tower"] .dust-7 {
-  top: 2%;
-}
-@keyframes star-twinkle {
-  0%,
-  100% {
-    opacity: 0.08;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.2);
-  }
-}
 @keyframes scene-in {
   from {
     opacity: 0;
@@ -1132,22 +868,6 @@ dialog.closing {
   }
   100% {
     opacity: 1;
-  }
-}
-@keyframes ember-rise {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  12% {
-    opacity: 0.5;
-  }
-  70% {
-    opacity: 0.25;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(12px, -75svh);
   }
 }
 @keyframes candle-flicker {
@@ -1172,22 +892,6 @@ dialog.closing {
   }
   81% {
     opacity: 0.52;
-  }
-}
-@keyframes dust-drift {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.8);
-  }
-  15% {
-    opacity: 0.5;
-  }
-  70% {
-    opacity: 0.22;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(24px, -72svh, 0) scale(1.15);
   }
 }
 @media (max-width: 360px) {
@@ -1409,7 +1113,6 @@ dialog.closing {
     padding: 0 10px;
   }
 }
-.plaque-track,
 .plaque-count {
   display: flex;
   align-items: center;

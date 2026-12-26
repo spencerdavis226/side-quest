@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { cards, packs, validateCatalog } from "../src/content/catalog";
 import { artworkRegistry, normalizeArtwork } from "../src/presentation/artwork";
 import { theme } from "../src/presentation/theme";
+import { NIGHT_THEMES } from "../src/presentation/night-themes";
+import { LEAGUE_THEMES, QUEST_THEMES } from "../src/presentation/mode-themes";
 import { FONT_SUBSET_RECORD, fontCodePoints } from "./font-chars";
 validateCatalog(cards, packs);
 // Card scenes resolve through the artwork registry: an unregistered reference
@@ -38,36 +40,21 @@ for (const p of packs)
   if (p.artwork && !existsSync(`public/${p.artwork}`))
     throw Error(`Missing pack artwork: ${p.artwork}`);
 
-for (const path of [
+const toLandscape = (path: string) => path.replace(/^art\//, "art/landscape/");
+const themePairs = [...NIGHT_THEMES, ...QUEST_THEMES, ...LEAGUE_THEMES].flatMap(
+  (t) => [
+    t.cardBack,
+    toLandscape(t.cardBack),
+    t.tableArt,
+    toLandscape(t.tableArt),
+  ],
+);
+
+for (const path of new Set([
   ...Object.values(theme.assets),
-  "art/card-back-quest.webp",
+  ...themePairs,
   "art/card-back-quest-heroic.webp",
-  "art/card-back-arcane-sanctum.webp",
-  "art/card-back-gilded-crusade.webp",
-  "art/card-back-championship-gold.webp",
-  "art/card-back-shadow-syndicate.webp",
-  "art/card-back-speakeasy.webp",
-  "art/card-back-vip.webp",
-  "art/card-back-cabin.webp",
-  "art/card-back-observatory.webp",
-  "art/card-back-spring.webp",
-  "art/card-back-summer.webp",
-  "art/card-back-autumn.webp",
-  "art/card-back-winter.webp",
-  "art/table-quest.webp",
-  "art/table-arcane-sanctum.webp",
-  "art/table-gilded-crusade.webp",
-  "art/table-league.webp",
-  "art/table-championship-gold.webp",
-  "art/table-shadow-syndicate.webp",
-  "art/table-speakeasy.webp",
-  "art/table-vip.webp",
-  "art/table-cabin.webp",
-  "art/table-observatory.webp",
-  "art/table-spring.webp",
-  "art/table-summer.webp",
-  "art/table-autumn.webp",
-  "art/table-winter.webp",
+  "art/landscape/card-back-quest-heroic.webp",
   "art/quest-hall.webp",
   "art/scenes/quest-adventurer.webp",
   "art/scenes/quest-omen.webp",
@@ -86,42 +73,11 @@ for (const path of [
   "art/tables/biome-coast.webp",
   "art/tables/league-route.webp",
   "art/tables/league-champion.webp",
-  "art/landscape/card-back.webp",
-  "art/landscape/card-back-speakeasy.webp",
-  "art/landscape/card-back-vip.webp",
-  "art/landscape/card-back-cabin.webp",
-  "art/landscape/card-back-observatory.webp",
-  "art/landscape/card-back-spring.webp",
-  "art/landscape/card-back-summer.webp",
-  "art/landscape/card-back-autumn.webp",
-  "art/landscape/card-back-winter.webp",
-  "art/landscape/card-back-quest.webp",
-  "art/landscape/card-back-quest-heroic.webp",
-  "art/landscape/card-back-arcane-sanctum.webp",
-  "art/landscape/card-back-gilded-crusade.webp",
-  "art/landscape/card-back-league.webp",
-  "art/landscape/card-back-championship-gold.webp",
-  "art/landscape/card-back-shadow-syndicate.webp",
-  "art/landscape/table.webp",
-  "art/landscape/table-speakeasy.webp",
-  "art/landscape/table-vip.webp",
-  "art/landscape/table-cabin.webp",
-  "art/landscape/table-observatory.webp",
-  "art/landscape/table-spring.webp",
-  "art/landscape/table-summer.webp",
-  "art/landscape/table-autumn.webp",
-  "art/landscape/table-winter.webp",
-  "art/landscape/table-quest.webp",
-  "art/landscape/table-arcane-sanctum.webp",
-  "art/landscape/table-gilded-crusade.webp",
-  "art/landscape/table-league.webp",
-  "art/landscape/table-championship-gold.webp",
-  "art/landscape/table-shadow-syndicate.webp",
   "fonts/grenze.woff2",
   "fonts/grenze-italic.woff2",
   "fonts/source-serif-4-bold.woff2",
   "fonts/OFL.txt",
-])
+]))
   if (!existsSync(`public/${path}`))
     throw Error(`Missing theme asset: ${path}`);
 

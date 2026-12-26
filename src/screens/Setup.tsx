@@ -6,12 +6,12 @@ import {
   type DeckChoice,
   type Preferences,
 } from "../app/persistence";
-import type { PackDefinition } from "../game/types";
-import { questRoute, unlocks, type Chronicle } from "../game/engine";
+import type { PackSummary } from "../game/types";
+import { unlocks, type Chronicle } from "../game/engine";
 import { Button, DeckChoices, IconButton, Modal, PackTile } from "../components/UI";
 import { PackLogo, ModeMark } from "../components/PackMarks";
 import { asset } from "../presentation/theme";
-import { CrawlIcon } from "../components/Crawl";
+import { CrawlIcon } from "../components/crawl/shared";
 import { crawlTheme } from "../components/crawlTheme";
 import { Guide } from "../components/Guide";
 import { ThemeStudioModal } from "../components/ThemeStudioModal";
@@ -64,7 +64,7 @@ export function Setup({
   onSaveCustomPacks,
 }: {
   prefs: Preferences;
-  packs: PackDefinition[];
+  packs: PackSummary[];
   /** The deck's cards are on their way; Play waits for them. */
   starting?: boolean;
   onChange: (prefs: Preferences) => void;
@@ -96,14 +96,15 @@ export function Setup({
   const selected = visiblePacks.filter((pack) =>
     prefs.config.packIds.includes(pack.id),
   );
-  const cardCount = new Set(
-    selected.flatMap((pack) => [
-      ...pack.cardIds,
-      ...(pack.id === prefs.config.quest && prefs.choice === "quest"
-        ? (pack.quest?.cardIds ?? [])
-        : []),
-    ]),
-  ).size;
+  const cardCount = selected.reduce(
+    (sum, pack) =>
+      sum +
+      pack.cardCount +
+      (pack.id === prefs.config.quest && prefs.choice === "quest"
+        ? (pack.quest?.cardCount ?? 0)
+        : 0),
+    0,
+  );
   const limit = MODE_LIMITS[prefs.choice];
   const questPack = prefs.choice === "quest" ? prefs.config.quest : undefined;
   // A crawl plays its own deck, so the pack picker steps aside.
@@ -117,20 +118,7 @@ export function Setup({
     const { heroic: _was, ...config } = prefs.config;
     onChange({ ...prefs, config: on ? { ...config, heroic: true } : config });
   };
-  // A floor is a slot holding a stage of rooms (a run of several picks);
-  // tonight's omen and Last Call are single cards. The League counts gyms.
-  const crawlFloors = !crawlPack
-    ? 0
-    : crawlLook.lengthOf
-      ? crawlLook.lengthOf(questRoute(crawlPack.quest!, () => 0))
-      : crawlPack.quest!.finale.filter((slot) =>
-          ("oneOf" in slot
-            ? slot.oneOf.flat()
-            : "choose" in slot
-              ? slot.choose.routes.flat()
-              : [slot]
-          ).some((st) => st.pick > 1),
-        ).length;
+  const crawlFloors = crawlPack?.quest?.routeLength ?? 0;
   // The Chronicle: The Quest's record, or the League's (2026-11-14).
   const league = crawlPack?.id === LEAGUE_PACK;
   const record = theQuest ? chronicle : league ? chronicle?.league : undefined;
