@@ -134,16 +134,16 @@ export const BACK_JOBS: BackJob[] = [
   },
   {
     id: "league",
-    src: "assets/source/league-ancient-2026-10-06/back-v2.png",
+    src: `${ARTIFACT_DIR}/ancient_temple_card_back_1798249132991.jpg`,
     out: "public/art/card-back-league.webp",
-    quality: 78,
+    quality: 82,
     rEnv: 242,
   },
   {
     id: "quest",
-    src: "assets/source/phase2/card-back-quest.jpg",
+    src: `${ARTIFACT_DIR}/dragonhold_card_back_1798249067223.jpg`,
     out: "public/art/card-back-quest.webp",
-    quality: 78,
+    quality: 82,
     rEnv: 242,
   },
   {

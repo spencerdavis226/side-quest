@@ -295,15 +295,6 @@ export function CardFace({
         }
       }}
     >
-      {(accent || finish) && (
-        // The title band's enamel, recoloured (and on a boss, foiled)
-        // through the band's mask: the frame, parchment and rules untouched.
-        <span className="card-enamel" aria-hidden="true">
-          <i className="enamel-ink" />
-          <i className="enamel-tint" />
-          {finish && <i className="enamel-sheen" />}
-        </span>
-      )}
       <div
         ref={titleRef}
         className="study-title"
