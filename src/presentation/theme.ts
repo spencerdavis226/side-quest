@@ -11,9 +11,6 @@ export const theme = {
     table: "art/table.webp",
     tankard: "art/tankard.webp",
     titleCrest: "art/side-quest-title-crest.webp",
-    button: "art/button.webp",
-    panel: "art/panel.webp",
-    bezel: "art/bezel.webp",
   },
   motion: {
     deal: 560,

@@ -46,7 +46,7 @@ function NoView({ onDone }: ViewProps) {
  * so both are in memory before an update can replace this build's chunks
  * (fetched late, a replaced chunk reloads the page: the end screen would
  * reload instead of playing its ending). */
-export const warmMoments = () => {
+const warmMoments = () => {
   void import("./views").catch(() => {});
   void import("./Ending").catch(() => {});
 };

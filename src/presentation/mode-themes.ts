@@ -1,4 +1,5 @@
 import type { DicePalette, SessionState } from "../game/types";
+import { hashSeed } from "./night-themes";
 
 export interface ModeThemeSpec<Id extends string> {
   id: Id;
@@ -60,15 +61,6 @@ export function isQuestThemeChoice(value: unknown): value is QuestThemeChoice {
 
 export function getQuestTheme(id: QuestThemeId): ModeThemeSpec<QuestThemeId> {
   return QUEST_THEMES.find((t) => t.id === id) ?? QUEST_THEMES[0];
-}
-
-function hashSeed(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
 }
 
 export function resolveQuestTheme(

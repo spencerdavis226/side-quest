@@ -386,13 +386,18 @@ async function buildMatchingFront(spec: FrontSpec) {
 
 // Matching fronts read from the already-centered card backs above.
 
+// Optional directory containing raw generated front JPEGs (override with
+// SIDE_QUEST_ART_DIR=/path/to/art when regenerating from raw Nano Banana outputs).
+const ART_SRC_DIR =
+  process.env.SIDE_QUEST_ART_DIR ?? "assets/source/generated";
+const artSrc = (file: string) => `${ART_SRC_DIR}/${file}`;
+
 // 2. Build exact-matched painted card fronts for all main deck + mode themes
 const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/ornate-teal-frame.webp",
     backSrc: "public/art/card-back.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/card_front_1798282600251.jpg",
+    bespokeFrontSrc: artSrc("card_front_1798282600251.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 175, sat: 0.44, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 40, hueMix: 0.45, satScale: 1.06, lumScale: 1.02, lumBias: 0.005 },
@@ -401,8 +406,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/speakeasy-front.webp",
     backSrc: "public/art/card-back-speakeasy.webp",
-    bespokeFrontSrc:
-      "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/b3398b0a-da09-4a5f-a99f-0ce242021bf5/speakeasy_front_v2_1798295296776.jpg",
+    bespokeFrontSrc: artSrc("speakeasy_front_v2_1798295296776.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 351, sat: 0.48, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 36, hueMix: 0.45, satScale: 1.06, lumScale: 1.0, lumBias: 0.005 },
@@ -411,8 +415,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/vip-front.webp",
     backSrc: "public/art/card-back-vip.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/vip_card_front_1798245051399.jpg",
+    bespokeFrontSrc: artSrc("vip_card_front_1798245051399.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 296, sat: 0.36, lumScale: 1.02, lumBias: 0.015 },
     metal: { targetHue: 40, hueMix: 0.5, satScale: 1.08, lumScale: 1.03, lumBias: 0.005 },
@@ -421,8 +424,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/cabin-front.webp",
     backSrc: "public/art/card-back-cabin.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/cabin_card_front_1798245092947.jpg",
+    bespokeFrontSrc: artSrc("cabin_card_front_1798245092947.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 156, sat: 0.42, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -431,8 +433,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/observatory-front.webp",
     backSrc: "public/art/card-back-observatory.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/starlight_card_front_1798245129700.jpg",
+    bespokeFrontSrc: artSrc("starlight_card_front_1798245129700.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 226, sat: 0.46, lumScale: 1.05, lumBias: 0.02 },
     metal: { targetHue: 214, hueMix: 0.85, satScale: 0.08, lumScale: 1.04, lumBias: 0.02 },
@@ -441,8 +442,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/quest-front.webp",
     backSrc: "public/art/card-back-quest.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/dragonhold_card_front_1798281988632.jpg",
+    bespokeFrontSrc: artSrc("dragonhold_card_front_1798281988632.jpg"),
     templateSrc: "src/presentation/art/quest-front.webp",
     leather: { hue: 355, sat: 0.45, lumScale: 0.9, lumBias: 0 },
     metal: { targetHue: 36, hueMix: 0.5, satScale: 1.05, lumScale: 1.0, lumBias: 0 },
@@ -451,8 +451,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/league-front.webp",
     backSrc: "public/art/card-back-league.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/ancient_temple_card_front_1798282045056.jpg",
+    bespokeFrontSrc: artSrc("ancient_temple_card_front_1798282045056.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 170, sat: 0.44, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 40, hueMix: 0.5, satScale: 1.08, lumScale: 1.02, lumBias: 0.01 },
@@ -469,8 +468,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/spring-front.webp",
     backSrc: "public/art/card-back-spring.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/spring_card_front_1798245168109.jpg",
+    bespokeFrontSrc: artSrc("spring_card_front_1798245168109.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 142, sat: 0.36, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 34, hueMix: 0.48, satScale: 1.05, lumScale: 1.03, lumBias: 0.01 },
@@ -479,8 +477,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/summer-front.webp",
     backSrc: "public/art/card-back-summer.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/summer_coastal_card_front_1798245217700.jpg",
+    bespokeFrontSrc: artSrc("summer_coastal_card_front_1798245217700.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 194, sat: 0.56, lumScale: 1.06, lumBias: 0.015 },
     metal: { targetHue: 42, hueMix: 0.6, satScale: 1.14, lumScale: 1.05, lumBias: 0.01 },
@@ -489,8 +486,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/autumn-front.webp",
     backSrc: "public/art/card-back-autumn.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/autumn_card_front_1798245269210.jpg",
+    bespokeFrontSrc: artSrc("autumn_card_front_1798245269210.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 22, sat: 0.52, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -499,8 +495,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/winter-front.webp",
     backSrc: "public/art/card-back-winter.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/winter_card_front_1798245305282.jpg",
+    bespokeFrontSrc: artSrc("winter_card_front_1798245305282.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 214, sat: 0.48, lumScale: 1.06, lumBias: 0.02 },
     metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
@@ -509,8 +504,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/arcane-sanctum-front.webp",
     backSrc: "public/art/card-back-arcane-sanctum.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/arcane_sanctum_card_front_1798282096394.jpg",
+    bespokeFrontSrc: artSrc("arcane_sanctum_card_front_1798282096394.jpg"),
     templateSrc: "src/presentation/art/quest-front.webp",
     leather: { hue: 268, sat: 0.46, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 40, hueMix: 0.55, satScale: 1.08, lumScale: 1.02, lumBias: 0.01 },
@@ -519,8 +513,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/gilded-crusade-front.webp",
     backSrc: "public/art/card-back-gilded-crusade.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/gilded_crusade_card_front_fullbleed_1798282434290.jpg",
+    bespokeFrontSrc: artSrc("gilded_crusade_card_front_fullbleed_1798282434290.jpg"),
     templateSrc: "src/presentation/art/quest-front.webp",
     leather: { hue: 352, sat: 0.54, lumScale: 0.95, lumBias: 0.01 },
     metal: { targetHue: 42, hueMix: 0.65, satScale: 1.15, lumScale: 1.05, lumBias: 0.015 },
@@ -529,8 +522,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/championship-gold-front.webp",
     backSrc: "public/art/card-back-championship-gold.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/championship_gold_card_front_1798282489507.jpg",
+    bespokeFrontSrc: artSrc("championship_gold_card_front_1798282489507.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 222, sat: 0.56, lumScale: 1.04, lumBias: 0.015 },
     metal: { targetHue: 43, hueMix: 0.72, satScale: 1.18, lumScale: 1.06, lumBias: 0.015 },
@@ -539,8 +531,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/shadow-syndicate-front.webp",
     backSrc: "public/art/card-back-shadow-syndicate.webp",
-    bespokeFrontSrc:
-      "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109/card_front_shadow_syndicate_1798282538453.jpg",
+    bespokeFrontSrc: artSrc("card_front_shadow_syndicate_1798282538453.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 348, sat: 0.16, lumScale: 0.56, lumBias: 0.0 },
     metal: { targetHue: 220, hueMix: 0.85, satScale: 0.06, lumScale: 0.84, lumBias: 0.0 },

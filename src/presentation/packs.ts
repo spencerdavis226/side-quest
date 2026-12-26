@@ -1,24 +1,42 @@
-import type { PackDefinition } from "../game/types";
-import { packs } from "../content/manifest.generated";
+import type { PackDefinition, PackSummary } from "../game/types";
+import { packSummaries } from "../content/pack-summaries.generated";
 import { getCustomPackDefinitions } from "../app/custom-packs";
+
+type PackLike = PackSummary | PackDefinition;
+
+function packMatchesCard(pack: PackLike, cardId: string): boolean {
+  if (cardId.startsWith(`${pack.id}.`)) return true;
+  if ("prefixes" in pack && pack.prefixes?.some((p) => cardId.startsWith(`${p}.`)))
+    return true;
+  if ("cardIds" in pack) {
+    return (
+      pack.cardIds.includes(cardId) || !!pack.planted?.includes(cardId)
+    );
+  }
+  return false;
+}
+
 /** Cosmetic identity comes from the installed catalog (plus any House Rules
  * custom packs), never changes the saved draw order. */
 export function cardPacks(
   cardId: string,
   selected?: readonly string[],
-  catalog?: readonly PackDefinition[],
+  catalog?: readonly PackLike[],
 ) {
-  const all = catalog ?? [...packs, ...getCustomPackDefinitions()];
+  const all: readonly PackLike[] = catalog ?? [
+    ...packSummaries,
+    ...getCustomPackDefinitions(),
+  ];
   return all.filter(
     (pack) =>
       (!selected || selected.includes(pack.id)) &&
-      (pack.cardIds.includes(cardId) ||
-        !!pack.planted?.includes(cardId) ||
-        cardId.startsWith(`${pack.id}.`)),
+      packMatchesCard(pack, cardId),
   );
 }
 export function selectedPacks(ids: readonly string[]) {
-  return [...packs, ...getCustomPackDefinitions()].filter((pack) =>
-    ids.includes(pack.id),
-  );
+  const all: readonly PackLike[] = [
+    ...packSummaries,
+    ...getCustomPackDefinitions(),
+  ];
+  return all.filter((pack) => ids.includes(pack.id));
 }

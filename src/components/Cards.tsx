@@ -6,7 +6,7 @@ import type {
   PartyState,
   QuestState,
 } from "../game/types";
-import { CardStakes, everyoneStands } from "./Crawl";
+import { CardStakes, everyoneStands } from "./crawl/CardStakes";
 import type { CrawlTheme } from "./crawlTheme";
 import { diceResultText } from "../presentation/dice/result-text";
 import { readTotal, rollWins } from "../game/dice";
@@ -263,18 +263,6 @@ export function CardFace({
         };
       }}
       onPointerMove={(event) => {
-        // A foil follows the finger (read only: the drag rule below holds).
-        if (finish) {
-          const r = event.currentTarget.getBoundingClientRect();
-          event.currentTarget.style.setProperty(
-            "--fx",
-            String((event.clientX - r.left) / r.width),
-          );
-          event.currentTarget.style.setProperty(
-            "--fy",
-            String((event.clientY - r.top) / r.height),
-          );
-        }
         const active = gesture.current;
         if (
           active?.pointerId === event.pointerId &&

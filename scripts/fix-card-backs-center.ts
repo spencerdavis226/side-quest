@@ -123,7 +123,7 @@ export interface BackJob {
 }
 
 const ARTIFACT_DIR =
-  "/Users/spencer/.gemini/antigravity/brain/f81e2c0f-0cd8-4253-87ab-30320d307109";
+  process.env.SIDE_QUEST_ART_DIR ?? "assets/source/generated";
 
 export const BACK_JOBS: BackJob[] = [
   {

@@ -724,16 +724,15 @@ test("the table goes still after a minute without a tap, and a tap wakes it", as
     atmosphere.evaluate((el) => ({
       glow: getComputedStyle(el.querySelector(".firelight")!)
         .animationPlayState,
-      motes: getComputedStyle(el.querySelector(".embers")!).opacity,
-      dust: getComputedStyle(el.querySelector(".dust")!).opacity,
+      canvas: getComputedStyle(el.querySelector(".ambient-canvas")!).opacity,
     }));
   await page.clock.runFor(59_000);
   await expect(atmosphere).not.toHaveClass(/idle/);
   await page.clock.runFor(2_000);
   await expect(atmosphere).toHaveClass(/idle/);
-  await expect.poll(state).toEqual({ glow: "paused", motes: "0", dust: "0" });
+  await expect.poll(state).toEqual({ glow: "paused", canvas: "0" });
   // The next tap, on the card, wakes it.
   await page.getByRole("button", { name: "Reveal card" }).click();
   await expect(atmosphere).not.toHaveClass(/idle/);
-  await expect.poll(state).toEqual({ glow: "running", motes: "1", dust: "1" });
+  await expect.poll(state).toEqual({ glow: "running", canvas: "1" });
 });

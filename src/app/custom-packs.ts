@@ -3,6 +3,7 @@ import type {
   CardDefinition,
   DiceDefinition,
   PackDefinition,
+  PackSummary,
 } from "../game/types";
 
 export const CUSTOM_PACKS_KEY = "side-quest.custom-packs.v1";
@@ -249,6 +250,17 @@ export function toPackDefinition(pack: CustomPack): PackDefinition {
   };
 }
 
+export function toPackSummary(pack: CustomPack): PackSummary {
+  return {
+    version: 1,
+    id: pack.id,
+    title: pack.title,
+    description: "House rules deck",
+    logo: "art/packs/house.svg",
+    cardCount: pack.cards.length,
+  };
+}
+
 /** Convert a CustomPack's cards into full runtime `CardDefinition`s that pass
  * `validateCatalog` and save cleanly into `session.cards`. */
 export function toCardDefinitions(pack: CustomPack): CardDefinition[] {
@@ -276,7 +288,7 @@ let liveCustomPacks: PackDefinition[] = [];
 export function getCustomPackDefinitions(): readonly PackDefinition[] {
   return liveCustomPacks;
 }
-export function setCustomPackDefinitions(custom: readonly CustomPack[]) {
+function setCustomPackDefinitions(custom: readonly CustomPack[]) {
   liveCustomPacks = custom.map(toPackDefinition);
 }
 

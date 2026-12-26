@@ -1,9 +1,14 @@
 import { writeFile } from "node:fs/promises";
 import { packs } from "../src/content/catalog";
-import { renderManifest } from "./manifest-render";
+import { renderManifest, renderPackSummaries } from "./manifest-render";
 
-await writeFile(
-  "src/content/manifest.generated.ts",
-  await renderManifest(packs),
+await Promise.all([
+  writeFile("src/content/manifest.generated.ts", await renderManifest(packs)),
+  writeFile(
+    "src/content/pack-summaries.generated.ts",
+    await renderPackSummaries(packs),
+  ),
+]);
+console.log(
+  `Wrote src/content/manifest.generated.ts and pack-summaries.generated.ts (${packs.length} packs).`,
 );
-console.log(`Wrote src/content/manifest.generated.ts (${packs.length} packs).`);

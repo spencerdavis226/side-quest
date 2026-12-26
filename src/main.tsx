@@ -7,8 +7,8 @@ import React, {
   type CSSProperties,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { packs } from "./content/manifest.generated";
-import { loadedPackCards, loadPackCards } from "./content/loaders";
+import { packSummaries as packs } from "./content/pack-summaries.generated";
+import { loadedPackBundle, loadPackBundle } from "./content/loaders";
 import {
   ballad,
   chronicleNews,
@@ -75,7 +75,7 @@ import { Completion } from "./screens/Completion";
 import { GameDialogs, warmTray, type DialogName } from "./screens/GameDialogs";
 import { useWakeLock } from "./app/wakeLock";
 import { PartyNewsBanner, StageBanner } from "./components/StageBanner";
-import { PartyPulse } from "./components/Crawl";
+import { PartyPulse } from "./components/crawl/PartyPulse";
 import { MomentDirector } from "./components/moments/Director";
 import { Announcer } from "./components/Announcer";
 import { interlude, prologue, runKey } from "./components/prologue";
@@ -86,9 +86,9 @@ import {
   loadCustomPacks,
   saveCustomPacks,
   toPackDefinition,
+  toPackSummary,
   type CustomPack,
 } from "./app/custom-packs";
-import { extractImportPayload } from "./app/pack-share";
 import "./style.css";
 import "./presentation/theme-palettes.css";
 import "./presentation/theme.css";
@@ -284,7 +284,7 @@ function App() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
-  const allPacks = [...packs, ...customPacks.map(toPackDefinition)];
+  const allPacks = [...packs, ...customPacks.map(toPackSummary)];
   const updateCustomPacks = (next: CustomPack[]) => {
     setCustomPacks(next);
     if (!saveCustomPacks(next)) setNotice(true);
@@ -300,7 +300,9 @@ function App() {
   // Detect `#import=<payload>` House Rules deck links on boot or hash change.
   useEffect(() => {
     const readHash = () => {
-      const payload = extractImportPayload(window.location.hash);
+      const hash = window.location.hash;
+      if (!hash.startsWith("#import=")) return;
+      const payload = hash.slice("#import=".length).trim();
       if (!payload) return;
       void import("./app/pack-share")
         .then((m) => m.decodeSharedPack(payload))
@@ -321,12 +323,12 @@ function App() {
     window.addEventListener("hashchange", readHash);
     return () => window.removeEventListener("hashchange", readHash);
   }, []);
-  // Warm the selected official packs' card chunks while setup is open, so Play
-  // starts from memory. Card text never blocks the first screen.
+  // Warm the selected official packs' card chunks and full manifest while setup
+  // is open, so Play starts from memory. Neither blocks the first screen.
   useEffect(() => {
     const officialIds = prefs.config.packIds.filter((id) => !isCustomPackId(id));
     if (!display && officialIds.length)
-      void loadPackCards(officialIds).catch(() => {});
+      void loadPackBundle(officialIds).catch(() => {});
   }, [display, prefs.config.packIds]);
   // A game opens through a View Transition, and so does the way back.
   const begin = (next: SessionState) =>
@@ -363,12 +365,18 @@ function App() {
     const game = crawl ? { ...config, packIds: [crawl] } : config;
     const officialIds = game.packIds.filter((id) => !isCustomPackId(id));
     const houseCards = customCardsFor(customPacks, game.packIds);
-    const ready = officialIds.length ? loadedPackCards(officialIds) : [];
-    const fresh = (cards: Parameters<typeof createSession>[1]) =>
+    const customDefs = customPacks.map(toPackDefinition);
+    const ready = officialIds.length
+      ? loadedPackBundle(officialIds)
+      : { cards: [], packs: [] };
+    const fresh = (bundle: {
+      cards: Parameters<typeof createSession>[1];
+      packs: Parameters<typeof createSession>[2];
+    }) =>
       createSession(
         game,
-        [...cards, ...houseCards],
-        allPacks,
+        [...bundle.cards, ...houseCards],
+        [...bundle.packs, ...customDefs],
         Math.random,
         open,
         rivalMemory(chronicleRef.current),
@@ -376,8 +384,8 @@ function App() {
     if (ready) return begin(fresh(ready));
     setStarting(true);
     setLoadFailed(false);
-    loadPackCards(officialIds)
-      .then((cards) => begin(fresh(cards)))
+    loadPackBundle(officialIds)
+      .then((bundle) => begin(fresh(bundle)))
       .catch(() => setLoadFailed(true))
       .finally(() => setStarting(false));
   };
@@ -388,20 +396,23 @@ function App() {
     if (starting) return;
     setNews(null);
     if (!s.quest?.party) return begin(replaySession(s));
-    const ready = loadedPackCards(s.config.packIds);
-    const fresh = (cards: Parameters<typeof createSession>[1]) =>
+    const ready = loadedPackBundle(s.config.packIds);
+    const fresh = (bundle: {
+      cards: Parameters<typeof createSession>[1];
+      packs: Parameters<typeof createSession>[2];
+    }) =>
       createSession(
         s.config,
-        cards,
-        packs,
+        bundle.cards,
+        bundle.packs,
         Math.random,
         unlocks(chronicleRef.current),
         rivalMemory(chronicleRef.current),
       );
     if (ready) return begin(fresh(ready));
     setStarting(true);
-    loadPackCards(s.config.packIds)
-      .then((cards) => begin(fresh(cards)))
+    loadPackBundle(s.config.packIds)
+      .then((bundle) => begin(fresh(bundle)))
       .catch(() => begin(replaySession(s)))
       .finally(() => setStarting(false));
   };
@@ -743,33 +754,56 @@ if (import.meta.env.DEV && params.get("preview") === "1") {
 } else {
   // The painted surfaces are CSS images, which WebKit only discovers once the
   // element exists and never paints partially: a first launch would show the
-  // flat fallback Play bar and system serif until they arrive. Hold the first
-  // render until what that screen needs is decoded; a resumed game opens on
-  // the table, so it waits for the card surfaces as well.
-  let resuming = false,
-    league = false,
-    realms = false;
+  // fallback table and system serif until they arrive. Hold the first render
+  // until the active theme's surfaces for that screen are decoded.
+  const bootPrefs = loadPreferences();
+  let resuming = false;
+  let savedSession: SessionState | null = null;
   try {
-    const saved = localStorage.getItem(SAVE_KEY);
-    resuming = saved !== null;
-    const savedQuest = saved ? JSON.parse(saved)?.config?.quest : undefined;
-    league = savedQuest === LEAGUE_QUEST;
-    realms = savedQuest === REALMS_QUEST;
+    const raw = localStorage.getItem(SAVE_KEY);
+    resuming = raw !== null;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SessionState> | null;
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        Array.isArray(parsed.order) &&
+        parsed.config &&
+        Array.isArray(parsed.config.packIds)
+      ) {
+        savedSession = parsed as SessionState;
+      }
+    }
   } catch {
     // Storage unavailable or unreadable: the app opens on setup.
   }
+  const savedQuest = savedSession?.config?.quest;
+  const bootQuest = resolveQuestTheme(bootPrefs.questTheme, savedSession);
+  const bootLeague = resolveLeagueTheme(bootPrefs.leagueTheme, savedSession);
+  const bootNight = resolveNightTheme(bootPrefs.theme, savedSession);
   const firstScreen: string[] = resuming
-    ? [
-        ...Object.values(theme.assets)
-          .filter((path) => path !== theme.assets.tankard)
-          .map((path) => orientedArt(path)),
-        ...coreFrameSurfaces(),
-        ...(league ? leagueSurfaces() : []),
-        ...(realms ? questSurfaces() : []),
-      ]
+    ? savedQuest === LEAGUE_QUEST
+      ? [...leagueSurfaces(bootLeague.id)]
+      : savedQuest === REALMS_QUEST
+        ? [
+            ...questSurfaces(bootQuest.id),
+            ...(savedSession?.config?.heroic ? questHeroicSurfaces() : []),
+          ]
+        : [
+            orientedArt(bootNight.tableArt),
+            orientedArt(bootNight.cardBack),
+            nightThemeFrontSurface(bootNight.id),
+          ]
     : [
-        orientedArt(theme.assets.table),
-        theme.assets.button,
+        orientedArt(
+          bootPrefs.choice === "quest" &&
+            bootPrefs.config.quest === REALMS_QUEST
+            ? bootQuest.tableArt
+            : bootPrefs.choice === "quest" &&
+                bootPrefs.config.quest === LEAGUE_QUEST
+              ? bootLeague.tableArt
+              : bootNight.tableArt,
+        ),
         theme.assets.titleCrest,
       ];
   const fonts = ["700 1em Grenze", "italic 600 1em Grenze"].map((font) =>

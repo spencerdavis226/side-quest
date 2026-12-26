@@ -10,7 +10,7 @@ import {
 } from "../game/engine";
 import { describeChange } from "../game/omenText";
 import type { CardDefinition, Offer, SessionState } from "../game/types";
-import { CrawlIcon, gearIcon } from "./Crawl";
+import { CrawlIcon, gearIcon } from "./crawl/shared";
 import { TypeMark } from "./LeagueMarks";
 import {
   type CrawlIconName,

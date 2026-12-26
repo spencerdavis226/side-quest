@@ -92,16 +92,6 @@ export function Atmosphere({
         </Suspense>
       )}
       <AmbientCanvas scene={scene} paused={hidden || idle} />
-      <div className="embers">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <i className={`ember ember-${i}`} key={i} />
-        ))}
-      </div>
-      <div className="dust">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <i className={`dust-${i}`} key={i} />
-        ))}
-      </div>
     </div>
   );
 }
@@ -118,8 +108,8 @@ export function useIdle(ms: number) {
       window.clearTimeout(id);
       id = window.setTimeout(() => setIdle(true), ms);
     };
-    window.addEventListener("pointerdown", wake, true);
-    window.addEventListener("keydown", wake, true);
+    window.addEventListener("pointerdown", wake, { capture: true, passive: true });
+    window.addEventListener("keydown", wake, { capture: true, passive: true });
     return () => {
       window.clearTimeout(id);
       window.removeEventListener("pointerdown", wake, true);

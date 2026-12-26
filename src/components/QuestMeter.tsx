@@ -1,6 +1,6 @@
 import type { SessionState } from "../game/types";
 import { finaleStage, questRecord } from "../game/engine";
-import { packs } from "../content/manifest.generated";
+import { packSummaries as packs } from "../content/pack-summaries.generated";
 import { PackLogo, ModeMark } from "./PackMarks";
 import { badgeArt } from "../presentation/league-art";
 

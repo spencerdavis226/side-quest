@@ -80,8 +80,3 @@ export function preloadUrl(url: string): Promise<void> {
   decoded.set(absolute, promise);
   return promise;
 }
-
-/** Decode a card artwork reference (or any public path) once per session. */
-export function preloadArt(reference: string): Promise<void> {
-  return preloadUrl(resolveArtwork(reference).url);
-}

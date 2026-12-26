@@ -393,6 +393,31 @@ function drawFourPointStar(
   ctx.restore();
 }
 
+/** Cap ambient particle renders to ~60 fps so 120 Hz ProMotion screens don't
+ * burn double GPU/battery on slow background drift. */
+const MIN_FRAME_MS = 1000 / 60 - 0.5;
+const MIST_SPRITE_SIZE = 64;
+const mistSprites = new Map<string, HTMLCanvasElement>();
+
+function getMistSprite(color: string): HTMLCanvasElement {
+  const cached = mistSprites.get(color);
+  if (cached) return cached;
+  const off = document.createElement("canvas");
+  off.width = MIST_SPRITE_SIZE;
+  off.height = MIST_SPRITE_SIZE;
+  const gctx = off.getContext("2d");
+  if (gctx) {
+    const half = MIST_SPRITE_SIZE / 2;
+    const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, "transparent");
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, MIST_SPRITE_SIZE, MIST_SPRITE_SIZE);
+  }
+  mistSprites.set(color, off);
+  return off;
+}
+
 /** GPU-friendly ambient tabletop particle canvas (Phase 10+). Automatically
  * stops animating when hidden, idle, or under Reduced Motion. */
 export function AmbientCanvas({
@@ -403,9 +428,14 @@ export function AmbientCanvas({
   paused: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const controlRef = useRef<{ start: () => void; stop: () => void } | null>(
+    null,
+  );
 
   useEffect(() => {
-    if (paused || stillMotion()) return;
+    if (stillMotion()) return;
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -436,7 +466,16 @@ export function AmbientCanvas({
     let elapsed = 0;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      if (pausedRef.current) {
+        raf = 0;
+        return;
+      }
+      const frameDelta = now - last;
+      if (frameDelta < MIN_FRAME_MS) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, frameDelta / 1000));
       last = now;
       elapsed += dt;
 
@@ -724,20 +763,8 @@ export function AmbientCanvas({
             ctx.fill();
           }
         } else if (spec.behavior === "mist") {
-          const g = ctx.createRadialGradient(
-            m.x,
-            m.y,
-            0,
-            m.x,
-            m.y,
-            m.size * 2.2,
-          );
-          g.addColorStop(0, m.color);
-          g.addColorStop(1, "transparent");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.size * 2.2, 0, Math.PI * 2);
-          ctx.fill();
+          const r = m.size * 2.2;
+          ctx.drawImage(getMistSprite(m.color), m.x - r, m.y - r, r * 2, r * 2);
         } else if (spec.behavior === "champion") {
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
@@ -814,13 +841,30 @@ export function AmbientCanvas({
       raf = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("resize", resize);
-    raf = requestAnimationFrame(tick);
-    return () => {
+    const start = () => {
+      if (raf || pausedRef.current) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (!raf) return;
       cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    controlRef.current = { start, stop };
+    window.addEventListener("resize", resize, { passive: true });
+    if (!pausedRef.current) start();
+    return () => {
+      stop();
+      controlRef.current = null;
       window.removeEventListener("resize", resize);
     };
-  }, [scene, paused]);
+  }, [scene]);
+
+  useEffect(() => {
+    if (paused) controlRef.current?.stop();
+    else controlRef.current?.start();
+  }, [paused]);
 
   return <canvas ref={ref} className="ambient-canvas" aria-hidden="true" />;
 }

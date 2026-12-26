@@ -989,43 +989,7 @@ html .league-deck .study-face.foil-gold {
   transition: filter 400ms ease-out;
 }
 
-/* The title band (2026-11-15, owner: colour the title area by "which
-   pokemon type you're facing, which zone you're in, boss fights"; the old
-   whole-card rainbow foil looked "cheap ... too saturated"). The painted
-   band's enamel is recoloured through its own mask (`title-enamel.webp`,
-   `scripts/enamel-mask.ts`): the frame's texture in grey, multiplied by the
-   accent (`cardAccent`: `--accent` light, `--accent-deep`). The gold, the
-   wood, the parchment and the rules stay as painted. Under the title
-   (z-index 2). A boss's band is foiled: the same colour as brushed metal
-   catching the light (`.foiled`), gilt lettering on the last boss
-   (`.foil-gold`), a quiet iridescence on a rare (`.foil-prism`). */
-.card-enamel {
-  --accent: #5fb8ae;
-  --accent-deep: #0f3a38;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  isolation: isolate;
-  mask: url("./art/title-enamel.webp") 0 0 / 100% 100% no-repeat;
-}
-.accented .card-enamel {
-  --accent: inherit;
-  --accent-deep: inherit;
-}
-.card-enamel i {
-  position: absolute;
-  inset: 0;
-}
-.enamel-ink {
-  background: url("./art/ornate-teal-frame.webp") 0 0 / 100% 100% no-repeat;
-  filter: grayscale(1) brightness(3.1) contrast(1.08);
-}
-.enamel-tint {
-  background: linear-gradient(170deg, var(--accent), var(--accent-deep) 85%);
-  mix-blend-mode: multiply;
-}
-/* On a coloured band the title is ivory, whatever its ribbon's tone: gold
+/* On an accented card the title is ivory, whatever its ribbon's tone: gold
    or pearl lettering loses to an orange or a pale band. */
 .study-face.accented .study-title h2 {
   color: #fff3da;
@@ -1034,53 +998,6 @@ html .league-deck .study-face.foil-gold {
     0 0 8px rgb(0 0 0 / 0.25);
 }
 
-/* Foiled: the band's colour laid on in bands, so it reads as metal that
-   turns with the light; a brushed grain; a soft sheen that follows a
-   finger (`--fx`, read only) and drifts across by itself. */
-.foiled .enamel-ink {
-  filter: grayscale(1) brightness(3.9) contrast(1.25);
-}
-.foiled .enamel-tint {
-  background: linear-gradient(
-      118deg,
-      var(--accent-deep) 0%,
-      var(--accent) 22%,
-      var(--accent-deep) 42%,
-      color-mix(in oklab, var(--accent), white 35%) 58%,
-      var(--accent-deep) 78%,
-      var(--accent) 100%
-    )
-    calc(var(--fx, 0.4) * 100%) 0 / 260% 100% no-repeat;
-}
-.enamel-sheen {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgb(255 255 255 / 0.06) 0 1px,
-      transparent 1px 3px
-    ),
-    linear-gradient(
-        115deg,
-        transparent 35%,
-        rgb(255 255 255 / 0.55) 48%,
-        rgb(255 255 255 / 0.1) 56%,
-        transparent 66%
-      )
-      calc(var(--fx, 0.4) * 100%) 0 / 260% 100% no-repeat;
-  mix-blend-mode: soft-light;
-  animation: enamel-drift 9s ease-in-out 0.8s infinite alternate;
-}
-@keyframes enamel-drift {
-  from {
-    translate: -18% 0;
-  }
-  to {
-    translate: 18% 0;
-  }
-}
-.suspended .enamel-sheen {
-  animation-play-state: paused;
-}
 .foiled .study-title h2 {
   color: #fff6e2;
   text-shadow:
@@ -1103,19 +1020,6 @@ html .league-deck .study-face.foil-gold {
   -webkit-text-fill-color: transparent;
   text-shadow: none;
   filter: drop-shadow(0 1px 0 #2a1600) drop-shadow(0 0 2px rgb(20 10 0 / 0.9));
-}
-/* A rare: the band shifts through a few soft hues instead of one. */
-.foil-prism .enamel-tint {
-  background: linear-gradient(
-      118deg,
-      #3a2a7a 0%,
-      #c49cff 18%,
-      #5ad0c8 36%,
-      #ffe6a0 54%,
-      #ff9ac0 72%,
-      #3a2a7a 100%
-    )
-    calc(var(--fx, 0.4) * 100%) 0 / 300% 100% no-repeat;
 }
 
 /* Dealt face down, a boss's back gives one glint: something big. */
