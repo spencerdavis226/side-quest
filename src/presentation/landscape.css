@@ -892,15 +892,16 @@
 
   /* --- 7. Setup Studio: 2-Column Widescreen Tabletop Dashboard ------------ */
   .app:has(.setup) {
+    --land-pad-x: max(22px, var(--left-safe), var(--right-safe));
     width: min(100%, 1020px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     padding:
       max(12px, var(--top-safe))
-      max(22px, var(--right-safe))
+      var(--land-pad-x)
       max(12px, var(--bottom-safe))
-      max(22px, var(--left-safe));
+      var(--land-pad-x);
   }
   .install-info.icon-button {
     top: max(10px, var(--top-safe));
@@ -1003,15 +1004,16 @@
 
   /* --- 8. Completion & Hall of Fame: 2-Column Widescreen Trophy Spread ---- */
   .app:has(.complete) {
+    --land-pad-x: max(24px, var(--left-safe), var(--right-safe));
     width: min(100%, 1020px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     padding:
       max(12px, var(--top-safe))
-      max(24px, var(--right-safe))
+      var(--land-pad-x)
       max(14px, var(--bottom-safe))
-      max(24px, var(--left-safe));
+      var(--land-pad-x);
   }
   .complete {
     width: min(100%, 920px);
@@ -1021,6 +1023,7 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
     column-gap: clamp(18px, 3.2vw, 40px);
     align-items: center;
+    justify-items: center;
   }
   .complete-main {
     align-items: center;
@@ -1030,23 +1033,35 @@
     width: 100%;
     max-width: 340px;
     justify-self: center;
+    align-self: center;
   }
   .complete-main > img {
     width: min(26%, 116px);
     margin-bottom: 6px;
   }
   .complete h1 {
-    font-size: clamp(2rem, 8vh, 3.6rem);
-    margin-bottom: clamp(6px, 1.6vh, 16px);
+    font-size: clamp(1.85rem, 7.6vh, 3.6rem);
+    margin-bottom: clamp(4px, 1.4vh, 16px);
   }
   .complete-main > p,
   .hall-of-fame .complete-main > p.cards-played {
-    font-size: clamp(0.95rem, 3vh, 1.3rem);
-    margin-bottom: clamp(6px, 1.4vh, 14px);
+    font-size: clamp(0.9rem, 2.9vh, 1.3rem);
+    margin-bottom: clamp(4px, 1.2vh, 14px);
+  }
+  .complete-main > p.crawl-verdict {
+    margin: 0 0 clamp(6px, 1.4vh, 14px);
+  }
+  .complete-main > p.crawl-ballad {
+    margin: clamp(4px, 1vh, 10px) auto;
+    font-size: clamp(0.88rem, 2.8vh, 1.15rem);
+  }
+  .complete-main > p.chronicle-news {
+    margin: 2px 0 clamp(4px, 1vh, 10px);
+    font-size: clamp(0.84rem, 2.6vh, 1rem);
   }
   .complete .crawl-end-mark {
-    width: clamp(40px, 10vh, 68px);
-    height: clamp(40px, 10vh, 68px);
+    width: clamp(36px, 9.5vh, 68px);
+    height: clamp(36px, 9.5vh, 68px);
   }
   .complete .painted-badge-case {
     max-width: 440px;
@@ -1055,7 +1070,7 @@
   .complete .primary {
     display: block;
     width: 100%;
-    min-height: clamp(48px, 12vh, 64px);
+    min-height: clamp(46px, 11.5vh, 64px);
   }
   .complete .text-button {
     min-height: 40px;
@@ -1169,7 +1184,7 @@
     min-height: 48px;
   }
 
-  /* Stage Banners, Timer Blast & Countdown scaled to height on widescreen */
+  /* Stage Banners, Timer Blast, Countdown & Unlock Seal scaled to height */
   .stage-banner-cloth.painted-banner {
     width: min(74vw, 680px);
   }
@@ -1181,5 +1196,29 @@
   }
   .countdown-tick {
     font-size: clamp(120px, 48vh, 340px);
+  }
+  .point-num {
+    font-size: clamp(110px, 46vh, 280px);
+  }
+  .point-ring {
+    width: clamp(120px, 52vh, 300px);
+    height: clamp(120px, 52vh, 300px);
+  }
+  .point-word {
+    font-size: clamp(52px, 26vh, 160px);
+  }
+  .chronicle-seal {
+    gap: clamp(6px, 2vh, 10px);
+    padding: 0 max(20px, var(--left-safe), var(--right-safe));
+  }
+  .chronicle-seal .wax {
+    width: clamp(72px, 24vh, 112px);
+    height: clamp(72px, 24vh, 112px);
+  }
+  .chronicle-seal strong {
+    font-size: clamp(1.35rem, 6vh, 2rem);
+  }
+  .chronicle-seal small {
+    font-size: clamp(0.9rem, 3.2vh, 1.1rem);
   }
 }
