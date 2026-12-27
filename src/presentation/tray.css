@@ -171,7 +171,7 @@ dialog.tray.closing::backdrop {
 .tray-sheet:has(> .menu-body) {
   top: auto;
   max-height: calc(100% - var(--sheet-top) - 24px);
-  grid-template-rows: auto auto minmax(0, auto);
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
 
 /* The pages: a row the width of the viewport per page, moved by the page
@@ -645,7 +645,10 @@ dialog.tray.closing::backdrop {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
-    width: min(100vw - 24px, 760px);
+    width: min(
+      calc(100% - max(24px, var(--left-safe) + var(--right-safe))),
+      760px
+    );
   }
   .tray-sheet:has(.tray-dock) .sheet-grab {
     grid-column: 1 / -1;
@@ -660,6 +663,7 @@ dialog.tray.closing::backdrop {
     border-right: 1px solid var(--t-rim, rgb(255 255 255 / 0.14));
     box-shadow: none;
     overflow-y: auto;
+    touch-action: pan-y;
   }
   .tray-sheet:has(.tray-dock) .tray-dock [role="tablist"] {
     display: flex;
@@ -674,7 +678,7 @@ dialog.tray.closing::backdrop {
     grid-column: 2;
     grid-row: 2;
   }
-  .tray-sheet:has(.tray-dock) .tray-body {
+  .tray-sheet:has(.tray-dock) .tray-viewport {
     grid-column: 2;
     grid-row: 3;
     min-height: 0;
@@ -717,18 +721,67 @@ dialog.tray.closing::backdrop {
       white-space: nowrap;
     }
   }
-  /* Adventure Pause Menu: 2-column action grid in landscape so it never scrolls */
+  /* Adventure Pause Menu: 2-column action grid in landscape */
   .menu-sheet .menu-rows {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   @media (max-height: 540px) {
+    .tray-sheet:has(> .menu-body) {
+      max-height: calc(100% - var(--sheet-top) - 6px);
+    }
     .sheet-grab {
       height: 18px;
     }
     .tray-head {
       padding: 0 var(--t-gutter) 6px;
+    }
+    .lg-lens {
+      width: 42px;
+      height: 42px;
+    }
+    .lg-lens i {
+      inset: 5px;
+    }
+    .lg-display {
+      padding: 4px 10px 5px;
+    }
+    .qt-seal {
+      width: 38px;
+      height: 38px;
+    }
+    .qt-seal .tray-emblem {
+      width: 22px;
+      height: 22px;
+    }
+    .menu-sheet .menu-body {
+      padding-bottom: max(12px, var(--bottom-safe));
+    }
+    .menu-sheet .menu-run {
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .menu-sheet .menu-rows {
+      gap: 6px;
+    }
+    .menu-sheet .menu-row-x {
+      min-height: 44px;
+      padding: 5px 12px 5px 8px;
+      gap: 10px;
+      border-radius: 13px;
+    }
+    .menu-sheet .menu-row-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+    }
+    .menu-sheet .menu-row-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+    .menu-sheet .menu-row-words strong {
+      font-size: 16px;
     }
     .dock-tab {
       min-height: 40px;

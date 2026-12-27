@@ -1090,7 +1090,10 @@
 
   /* --- 9. Widescreen Modals, Pack Picker, 5x2 Theme Gallery & Banners ----- */
   dialog:not(.tray) {
-    width: min(calc(100% - 48px), 740px);
+    width: min(
+      calc(100% - max(48px, var(--left-safe) + var(--right-safe))),
+      740px
+    );
     max-height: calc(var(--app-height) * 0.92);
   }
   .dialog-head {
@@ -1165,14 +1168,18 @@
   .theme-thumb-auto {
     width: clamp(32px, 11vh, 60px);
   }
+  .plain-menu-meta {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
   .plain-menu-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px 8px;
   }
   .plain-menu-row.menu-row {
-    min-height: 50px;
-    padding: 8px 12px;
-    font-size: 1.15rem;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 1.05rem;
   }
   .plain-menu-ask-actions {
     flex-direction: row;
