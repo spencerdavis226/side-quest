@@ -2,6 +2,19 @@
 
 Updated 2026-12-27. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-27: 3D Poké Ball Capture Suspense, Spoiler Fix & Richer PBR Finish
+
+- **No-Spoiler Roll Reveal (`src/components/BallThrow.tsx`, `src/presentation/moments-eager.css`):**
+  - Hid `.ball-3d-face` (the bottom-right rolled number badge) while the Poké Ball is flying, landing, and shaking, revealing it with a pop-in animation only once `landed` is true alongside the catch/break-free verdict.
+  - Raised the 3D stage backstop timer to `STAGE_BACKSTOP_MS` (`7200 ms`, keeping `SPIN_MS + 400` for the 2D fallback) and extended `RESULT_MS` to `2000 ms`.
+- **Pokémon-Style Multi-Shake Pacing (`src/presentation/ball/stage.ts`, `tests/juice.test.ts`):**
+  - Added a `450 ms` tabletop settle beat after the `850 ms` arc throw and an `850 ms` dead-still suspenseful pause (with LED fade-out) after each `520 ms` wobble (`ballStageDurationMs`: ~3.0 s for 1-wobble Critical Capture / wide miss, ~4.3 s for 2 wobbles, ~5.7 s for 3-wobble catch or near-miss).
+- **Richer, Non-Washed-Out 3D Poké Ball Materials (`src/presentation/ball/stage.ts`):**
+  - Deepened shell texture pigments (`#c8161d` crimson Poké Ball, richer Great/Ultra/Master hues), lowered `toneMappingExposure` (`1.04 → 0.88`), key/rim/ambient light intensities, and `envMapIntensity` (`0.18–0.35`) with satin-lacquer clearcoat so the dome stays deep red, the seam stays matte black, and the lower half keeps crisp 3D shading without bright white `RoomEnvironment` glare.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (69/69 files, including updated `tests/juice.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**10,976 KiB runtime**, **184.7 KiB gzip initial**, **596.1 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; tapping anywhere still skips the sequence immediately, and Reduced Motion still skips it outright.
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 7 back-referenced card fronts once Nano Banana quota resets).
+
 ## Done 2026-12-27: iPhone Landscape Adventure Moments Fit & Opening/Ending Screen Centering
 
 - **Opening & Ending Screen Centering (`src/presentation/prologue.css`, `src/presentation/landscape.css`):**

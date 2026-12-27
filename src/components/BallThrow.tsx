@@ -19,10 +19,12 @@ import { flyTo } from "./moments/fly";
 // room flashes red. The Master Ball (2026-11-01) is the same throw in purple,
 // and its face is always 20.
 
-/** How long the ball spins and counts, in ms. */
+/** How long the 2D fallback ball spins and counts, in ms. */
 const SPIN_MS = 2600;
+/** Backstop for the 3D Poké Ball stage (longer than max 3-wobble sequence). */
+const STAGE_BACKSTOP_MS = 7200;
 /** How long the result shows before the table comes back. */
-const RESULT_MS = 1700;
+const RESULT_MS = 2000;
 /** Full laps of 1 to 20 shown before the face. */
 const LAPS = 4;
 /** Turns the ball makes while its number counts to the face. */
@@ -181,10 +183,12 @@ export const ballWords = (b: {
 
 function Ball3DView({
   ball,
+  landed,
   onLanded,
   onFallback,
 }: {
   ball: ThrownBall;
+  landed: boolean;
   onLanded: () => void;
   onFallback: () => void;
 }) {
@@ -212,7 +216,7 @@ function Ball3DView({
   }, [ball]);
   return (
     <div className="ball-3d-host" ref={host} aria-hidden="true">
-      <b className="ball-3d-face">{ball.face}</b>
+      {landed && <b className="ball-3d-face">{ball.face}</b>}
     </div>
   );
 }
@@ -256,7 +260,10 @@ export function BallThrowStage({
     if (!key) return;
     const timers = [
       // Backstop if the animation frames stop (a hidden tab).
-      setTimeout(() => setLanded(true), SPIN_MS + 400),
+      setTimeout(
+        () => setLanded(true),
+        fallback2D ? SPIN_MS + 400 : STAGE_BACKSTOP_MS,
+      ),
     ];
     const away = () => document.hidden && setLive(null);
     document.addEventListener("visibilitychange", away);
@@ -264,7 +271,7 @@ export function BallThrowStage({
       timers.forEach(clearTimeout);
       document.removeEventListener("visibilitychange", away);
     };
-  }, [key]);
+  }, [key, fallback2D]);
   // The table comes back a beat after the result lands.
   const caught = !!live?.ball.caught;
   useEffect(() => {
@@ -319,6 +326,7 @@ export function BallThrowStage({
         ) : (
           <Ball3DView
             ball={thrown}
+            landed={landed}
             onLanded={() => setLanded(true)}
             onFallback={() => setFallback2D(true)}
           />
