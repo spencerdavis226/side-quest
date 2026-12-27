@@ -106,6 +106,12 @@ export function setMuted(muted: boolean): void {
   if (engine) engine.setEngineMuted(muted);
 }
 
+/** Pre-fetch the lazy audio synthesizer chunk so a mid-game PWA update never
+ * fails a late dynamic import on first tap. */
+export function warmAudio(): void {
+  void loadEngine();
+}
+
 /** Unlock the Web Audio context inside a user gesture (`pointerdown` / `keydown`). */
 export function unlockAudio(): void {
   if (mutedState) return;

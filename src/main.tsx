@@ -39,7 +39,7 @@ import {
 import { PresentationController, type Effect } from "./presentation/controller";
 import { usePresentation } from "./presentation/usePresentation";
 import { screenChange } from "./presentation/screenChange";
-import { playSfx, setMuted, unlockAudio } from "./presentation/audio";
+import { playSfx, setMuted, unlockAudio, warmAudio } from "./presentation/audio";
 import { setGyroEnabled } from "./presentation/gyro";
 import { haptic } from "./app/haptics";
 import { theme } from "./presentation/theme";
@@ -210,6 +210,7 @@ function App() {
     setGyroEnabled(!!prefs.gyro);
   }, [prefs.gyro]);
   useEffect(() => {
+    warmAudio();
     const unlock = () => unlockAudio();
     window.addEventListener("pointerdown", unlock, {
       capture: true,
