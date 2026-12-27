@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { wobbleCountFor } from "../src/presentation/ball/stage";
+import {
+  BALL_PAUSE_MS,
+  ballStageDurationMs,
+  wobbleCountFor,
+} from "../src/presentation/ball/stage";
 import { tableShake, vignettePulse } from "../src/presentation/juice";
 import { impulseAmbient } from "../src/components/AmbientCanvas";
 
@@ -20,6 +24,16 @@ describe("3D Poké Ball capture wobble choreography", () => {
   it("scales wobbles down for wider misses", () => {
     expect(wobbleCountFor({ face: 9, need: 14, caught: false })).toBe(2);
     expect(wobbleCountFor({ face: 3, need: 14, caught: false })).toBe(1);
+  });
+
+  it("paces multi-shake captures with suspenseful pauses between shakes", () => {
+    expect(BALL_PAUSE_MS).toBeGreaterThanOrEqual(700);
+    const threeShake = ballStageDurationMs({ face: 15, need: 14, caught: true });
+    const twoShake = ballStageDurationMs({ face: 9, need: 14, caught: false });
+    const oneShake = ballStageDurationMs({ face: 20, need: 14, caught: true });
+    expect(threeShake).toBeGreaterThanOrEqual(5000);
+    expect(threeShake).toBeGreaterThan(twoShake);
+    expect(twoShake).toBeGreaterThan(oneShake);
   });
 });
 

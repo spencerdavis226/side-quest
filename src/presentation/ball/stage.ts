@@ -32,6 +32,13 @@ export interface BallThrowSpec {
   master?: boolean;
 }
 
+export const BALL_THROW_MS = 850;
+export const BALL_SETTLE_MS = 450;
+export const BALL_SHAKE_MS = 520;
+export const BALL_PAUSE_MS = 850;
+export const BALL_RESOLVE_MS = 300;
+const BALL_WOBBLE_CYCLE_MS = BALL_SHAKE_MS + BALL_PAUSE_MS;
+
 /** Pure helper: decide how many tense wobbles to play before resolving.
  * Critical Capture (Nat 20 or Master Ball) gets a snappy 1-wobble lock. */
 export function wobbleCountFor(spec: BallThrowSpec): number {
@@ -43,15 +50,25 @@ export function wobbleCountFor(spec: BallThrowSpec): number {
   return 1;
 }
 
+/** Total 3D Poké Ball sequence duration (throw + settle + wobbles with pauses + resolve), in ms. */
+export function ballStageDurationMs(spec: BallThrowSpec): number {
+  return (
+    BALL_THROW_MS +
+    BALL_SETTLE_MS +
+    wobbleCountFor(spec) * BALL_WOBBLE_CYCLE_MS +
+    BALL_RESOLVE_MS
+  );
+}
+
 function makeTopTexture(kind: BallKind): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 256;
   const g = c.getContext("2d")!;
   if (kind === "great") {
-    g.fillStyle = "#1c6bd6";
+    g.fillStyle = "#134db8";
     g.fillRect(0, 0, 512, 256);
-    g.fillStyle = "#e03038";
+    g.fillStyle = "#d41c24";
     // Iconic angled red stripes on the upper dome.
     g.beginPath();
     g.moveTo(95, 256);
@@ -68,31 +85,31 @@ function makeTopTexture(kind: BallKind): HTMLCanvasElement {
     g.closePath();
     g.fill();
   } else if (kind === "ultra") {
-    g.fillStyle = "#22262e";
+    g.fillStyle = "#151820";
     g.fillRect(0, 0, 512, 256);
-    g.fillStyle = "#f2c438";
+    g.fillStyle = "#e8b422";
     // Golden H-band across the top dome.
     g.fillRect(190, 0, 34, 256);
     g.fillRect(288, 0, 34, 256);
     g.fillRect(190, 62, 132, 34);
   } else if (kind === "master") {
-    g.fillStyle = "#692ea8";
+    g.fillStyle = "#571e96";
     g.fillRect(0, 0, 512, 256);
     // Magenta shoulder arcs + white M crest.
-    g.fillStyle = "#d93b96";
+    g.fillStyle = "#c92884";
     g.beginPath();
     g.ellipse(130, 140, 54, 40, -0.35, 0, Math.PI * 2);
     g.fill();
     g.beginPath();
     g.ellipse(382, 140, 54, 40, 0.35, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = "#f8f4ff";
+    g.fillStyle = "#f4efff";
     g.font = "900 92px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("M", 256, 152);
   } else {
-    g.fillStyle = "#d92b2b";
+    g.fillStyle = "#c8161d";
     g.fillRect(0, 0, 512, 256);
   }
   return c;
@@ -130,7 +147,7 @@ export function mountBallStage(
   renderer.setSize(width, height, false);
   renderer.outputEncoding = sRGBEncoding;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
+  renderer.toneMappingExposure = 0.88;
   renderer.domElement.className = "ball-3d-canvas";
   container.append(renderer.domElement);
 
@@ -143,12 +160,12 @@ export function mountBallStage(
   camera.position.set(0, 0.45, 5.2);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new AmbientLight(0xffffff, 0.25));
-  const key = new DirectionalLight(0xfff4de, 2.0);
-  key.position.set(-3, 5, 6);
+  scene.add(new AmbientLight(0xfff8ee, 0.12));
+  const key = new DirectionalLight(0xfff6e8, 1.15);
+  key.position.set(-2.5, 4.5, 5.5);
   scene.add(key);
-  const rim = new DirectionalLight(0xbcd8ff, 0.85);
-  rim.position.set(4, -2, 3);
+  const rim = new DirectionalLight(0xc8dcff, 0.45);
+  rim.position.set(4, -1.5, 2.5);
   scene.add(rim);
   const ledLight = new PointLight(0xff4444, 0, 4);
   ledLight.position.set(0, 0, 1.35);
@@ -169,32 +186,35 @@ export function mountBallStage(
 
   const topMat = new MeshPhysicalMaterial({
     map: topTex,
-    roughness: 0.16,
-    metalness: kind === "master" || kind === "ultra" ? 0.28 : 0.08,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
-    envMapIntensity: 1.05,
+    roughness: 0.28,
+    metalness: kind === "master" || kind === "ultra" ? 0.22 : 0.04,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.35,
   });
   const botMat = new MeshPhysicalMaterial({
-    color: 0xf4f3ee,
-    roughness: 0.18,
-    metalness: 0.05,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.1,
-    envMapIntensity: 0.95,
+    color: 0xe6e4dc,
+    roughness: 0.32,
+    metalness: 0.02,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 0.32,
   });
   const bandMat = new MeshPhysicalMaterial({
-    color: 0x16181d,
-    roughness: 0.55,
-    metalness: 0.2,
+    color: 0x0f1116,
+    roughness: 0.62,
+    metalness: 0.12,
+    envMapIntensity: 0.18,
   });
   const ledMat = new MeshPhysicalMaterial({
-    color: 0xffffff,
+    color: 0xeae8e2,
     emissive: 0x000000,
     emissiveIntensity: 0,
-    roughness: 0.2,
-    metalness: 0.1,
-    clearcoat: 0.8,
+    roughness: 0.28,
+    metalness: 0.05,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 0.3,
   });
   materials.push(topMat, botMat, bandMat, ledMat);
 
@@ -248,9 +268,9 @@ export function mountBallStage(
   const wobbles = wobbleCountFor(spec);
   const critCapture =
     spec.master || spec.ball === "master" || spec.face === 20;
-  const throwMs = 560;
-  const wobbleMs = 540;
-  const totalMs = throwMs + wobbles * wobbleMs + 260;
+  const wobbleStartMs = BALL_THROW_MS + BALL_SETTLE_MS;
+  const wobbleEndMs = wobbleStartMs + wobbles * BALL_WOBBLE_CYCLE_MS;
+  const totalMs = wobbleEndMs + BALL_RESOLVE_MS;
 
   let disposed = false;
   let frame = 0;
@@ -278,55 +298,76 @@ export function mountBallStage(
   const tick = (now: number) => {
     if (disposed) return;
     const elapsed = now - started;
-    if (elapsed < throwMs) {
-      // Arc drop & bounce onto tabletop.
-      const u = elapsed / throwMs;
+    if (elapsed < BALL_THROW_MS) {
+      // Arc drop & two bounces onto tabletop.
+      const u = elapsed / BALL_THROW_MS;
       const bounce =
-        u < 0.65
-          ? Math.sin((u / 0.65) * Math.PI) * 1.45
-          : Math.sin(((u - 0.65) / 0.35) * Math.PI) * 0.38;
+        u < 0.62
+          ? Math.sin((u / 0.62) * Math.PI) * 1.45
+          : Math.sin(((u - 0.62) / 0.38) * Math.PI) * 0.36;
       ball.position.y = bounce;
       ball.rotation.x = (1 - u) * Math.PI * 2;
-      ball.rotation.z = critCapture && u > 0.3 && u < 0.6
-        ? Math.sin(u * 48) * 0.25
-        : 0;
+      ball.rotation.z =
+        critCapture && u > 0.28 && u < 0.58 ? Math.sin(u * 48) * 0.25 : 0;
       const s = 0.72 + u * 0.28;
       ball.scale.setScalar(s);
       shadow.scale.setScalar(Math.max(0.45, 1 - bounce * 0.22));
       shadowMat.opacity = Math.max(0.18, 0.58 - bounce * 0.2);
-    } else if (elapsed < throwMs + wobbles * wobbleMs) {
+    } else if (elapsed < wobbleStartMs) {
+      // Still anticipation beat on the tabletop before the first shake.
+      ball.scale.setScalar(1);
+      ball.position.set(0, 0, 0);
+      ball.rotation.set(0, 0, 0);
+      shadow.scale.setScalar(1);
+      shadow.position.x = 0;
+      shadowMat.opacity = 0.55;
+      ledMat.emissiveIntensity = 0;
+      ledLight.intensity = 0;
+    } else if (elapsed < wobbleEndMs) {
       ball.scale.setScalar(1);
       ball.position.y = 0;
       ball.rotation.x = 0;
-      const wTime = elapsed - throwMs;
-      const idx = Math.floor(wTime / wobbleMs);
-      const u = (wTime % wobbleMs) / wobbleMs;
+      const wTime = elapsed - wobbleStartMs;
+      const idx = Math.floor(wTime / BALL_WOBBLE_CYCLE_MS);
+      const localMs = wTime % BALL_WOBBLE_CYCLE_MS;
       if (idx !== lastWobble) {
         lastWobble = idx;
         playSfx({ kind: "ball", step: "wobble", index: idx });
       }
-      const dir = idx % 2 === 0 ? 1 : -1;
-      const rock = Math.sin(u * Math.PI * 2) * Math.pow(1 - u, 0.7) * 0.42 * dir;
-      ball.rotation.z = rock;
-      ball.position.x = -rock * 0.45;
-      // Red capture pulse on the center LED during each wobble.
-      const pulse = Math.sin(u * Math.PI);
-      ledMat.emissive.setHex(0xff3838);
-      ledMat.emissiveIntensity = pulse * 1.8;
-      ledLight.color.setHex(0xff3838);
-      ledLight.intensity = pulse * 1.4;
-      shadow.position.x = ball.position.x;
+      if (localMs < BALL_SHAKE_MS) {
+        const u = localMs / BALL_SHAKE_MS;
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const rock =
+          Math.sin(u * Math.PI * 2) * Math.pow(1 - u, 0.7) * 0.44 * dir;
+        ball.rotation.z = rock;
+        ball.position.x = -rock * 0.45;
+        // Red capture pulse on the center LED during each shake.
+        const pulse = Math.sin(u * Math.PI);
+        ledMat.emissive.setHex(0xff3838);
+        ledMat.emissiveIntensity = pulse * 1.9;
+        ledLight.color.setHex(0xff3838);
+        ledLight.intensity = pulse * 1.3;
+        shadow.position.x = ball.position.x;
+      } else {
+        // Tense stillness between shakes (and before the final lock/break).
+        ball.rotation.z = 0;
+        ball.position.x = 0;
+        shadow.position.x = 0;
+        const fade = Math.max(0, 1 - (localMs - BALL_SHAKE_MS) / 140);
+        ledMat.emissiveIntensity = fade * 0.4;
+        ledLight.intensity = fade * 0.3;
+      }
     } else {
       ball.position.x = 0;
       ball.rotation.x = 0;
-      const u = Math.min(1, (elapsed - (throwMs + wobbles * wobbleMs)) / 260);
+      const u = Math.min(1, (elapsed - wobbleEndMs) / BALL_RESOLVE_MS);
       if (spec.caught) {
         ball.rotation.z = 0;
         // Emerald/gold lock click!
         ledMat.emissive.setHex(0x4ade80);
-        ledMat.emissiveIntensity = 1.6 * (1 - u * 0.35);
+        ledMat.emissiveIntensity = 1.7 * (1 - u * 0.35);
         ledLight.color.setHex(0x4ade80);
-        ledLight.intensity = 1.6 * (1 - u * 0.5);
+        ledLight.intensity = 1.5 * (1 - u * 0.5);
         const pop = 1 + Math.sin(u * Math.PI) * 0.08;
         ball.scale.setScalar(pop);
       } else {
@@ -336,7 +377,7 @@ export function mountBallStage(
         ledMat.emissive.setHex(0xff3030);
         ledMat.emissiveIntensity = 2.4;
         ledLight.color.setHex(0xff3030);
-        ledLight.intensity = 2.2;
+        ledLight.intensity = 2.0;
       }
       if (!resolved && elapsed >= totalMs) {
         resolved = true;
