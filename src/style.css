@@ -535,6 +535,47 @@ p {
   opacity: 0;
   transform: none;
 }
+.card-aura {
+  position: absolute;
+  inset: -7%;
+  border-radius: calc(var(--card-radius) * 1.35);
+  z-index: -4;
+  pointer-events: none;
+  opacity: 0.62;
+  filter: blur(26px);
+  transition: opacity 360ms ease;
+}
+.card-aura.aura-gold {
+  background: radial-gradient(
+    ellipse at var(--light-x, 50%) var(--light-y, 45%),
+    rgb(255 212 108 / 0.48),
+    rgb(214 148 44 / 0.16) 58%,
+    transparent 78%
+  );
+}
+.card-aura.aura-silver {
+  background: radial-gradient(
+    ellipse at var(--light-x, 50%) var(--light-y, 45%),
+    rgb(186 218 255 / 0.44),
+    rgb(112 152 214 / 0.16) 58%,
+    transparent 78%
+  );
+}
+.card-aura.aura-prism {
+  background: radial-gradient(
+    ellipse at var(--light-x, 50%) var(--light-y, 45%),
+    rgb(212 152 255 / 0.48),
+    rgb(116 196 255 / 0.22) 55%,
+    transparent 78%
+  );
+}
+.card-aura.aura-accent {
+  background: radial-gradient(
+    ellipse at var(--light-x, 50%) var(--light-y, 45%),
+    color-mix(in srgb, var(--ui-accent-glow, #e8b85c) 55%, transparent),
+    transparent 74%
+  );
+}
 .game-card {
   position: relative;
   width: 100%;
@@ -551,13 +592,25 @@ p {
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
-  transform: translateX(var(--drag-x, 0px)) rotate(var(--drag-rot, 0deg));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0)
+    rotate(var(--drag-rot, 0deg));
+  /* Underdamped spring snap-back when a swipe is released early. */
+  transition: transform 340ms
+    linear(
+      0,
+      0.34 14%,
+      0.79 30%,
+      1.03 48%,
+      1.04 62%,
+      1.01 78%,
+      1
+    );
 }
 .card-stage.dragging .game-card {
   transition: none;
 }
 .card-rotator {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -565,24 +618,61 @@ p {
   height: 100%;
   min-height: 0;
   border-radius: var(--card-radius);
-  /* The lifted card owns its shadow so it foreshortens with the turn instead of
-     reading as a stationary slab behind an edge-on surface. */
+  /* The lifted card owns its shadow so it foreshortens with the turn and
+     shifts opposite the live light/tilt angle. */
   box-shadow:
     0 4px 0 var(--ui-card-shadow-1, #5b3c25),
     0 7px 0 var(--ui-card-shadow-2, #281b11),
-    0 18px 22px #0007,
-    0 35px 48px #0005;
+    var(--shadow-x, 0px) var(--shadow-y, 18px) 24px #0007,
+    calc(var(--shadow-x, 0px) * 1.4) calc(var(--shadow-y, 18px) + 17px) 48px
+      #0005;
   transform-style: preserve-3d;
   transition: transform var(--motion-flip, 560ms)
     cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.card-stage.flip-dragging .card-rotator {
+  transition: none;
+  transform: translateY(-10px) rotateY(var(--flip-drag, 0deg));
 }
 .face .card-rotator {
   transform: rotateX(var(--tilt-x, 0deg))
     rotateY(calc(180deg + var(--tilt-y, 0deg)));
 }
-/* Crisp pointer tilt once the card has settled face up; flip keeps --motion-flip. */
-.card-stage:not(.flip):not(.deal):not(.discard) .face .card-rotator {
-  transition: transform 140ms ease-out;
+/* Crisp pointer/gyro tilt once the card has settled face up; flip keeps --motion-flip. */
+.card-stage:not(.flip):not(.deal):not(.discard):not(.flip-dragging)
+  .face
+  .card-rotator {
+  transition: transform 150ms ease-out;
+}
+/* Physical 3D gilded card stock edges visible mid-flip at ~90deg. */
+.card-edge {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  width: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--ui-metal-lo, #7b582c),
+    var(--ui-metal-hi, #f8e2ad) 32%,
+    var(--ui-metal-mid, #c89b52) 58%,
+    var(--ui-metal-hi, #f8e2ad) 82%,
+    var(--ui-metal-lo, #7b582c)
+  );
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.card-edge-l {
+  left: -1.5px;
+  transform: rotateY(-90deg);
+}
+.card-edge-r {
+  right: -1.5px;
+  transform: rotateY(90deg);
+}
+.card-stage.flip .card-edge,
+.card-stage.flip-dragging .card-edge {
+  opacity: 0.92;
 }
 .card-surface {
   grid-area: 1/1;
@@ -600,11 +690,27 @@ p {
 }
 .card-back {
   background-image: var(--card-back-art, url("/art/card-back.webp"));
-  transform: rotateY(0deg);
+  transform: rotateY(0deg) translateZ(1.5px);
 }
 .card-front {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1.5px);
   color: #372412;
+}
+/* Tilt-reactive radial specular sheen across the revealed card surface. */
+.card-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    circle at var(--light-x, 50%) var(--light-y, 35%),
+    rgb(255 248 232 / 0.14),
+    rgb(255 248 232 / 0.03) 42%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
 }
 .flip .game-card {
   animation: lift-turn var(--motion-flip, 560ms)
@@ -649,17 +755,34 @@ p {
 }
 @keyframes discard {
   0% {
-    transform: translate(0, 0) rotate(0);
+    transform: translate3d(
+        var(--discard-start-x, 0px),
+        var(--discard-start-y, 0px),
+        0
+      )
+      rotate(var(--discard-start-rot, 0deg));
     opacity: 1;
   }
-  40% {
-    transform: translate(calc(var(--discard-dir, -1) * 12%), -7%)
-      rotate(calc(var(--discard-dir, -1) * 6deg));
+  38% {
+    transform: translate3d(
+        calc(var(--discard-start-x, 0px) + var(--discard-dir, -1) * 14%),
+        calc(var(--discard-start-y, 0px) - 6%),
+        0
+      )
+      rotate(
+        calc(var(--discard-start-rot, 0deg) + var(--discard-dir, -1) * 6deg)
+      );
     opacity: 1;
   }
   100% {
-    transform: translate(calc(var(--discard-dir, -1) * 72%), -8%)
-      rotate(calc(var(--discard-dir, -1) * 16deg));
+    transform: translate3d(
+        calc(var(--discard-start-x, 0px) + var(--discard-dir, -1) * 76%),
+        calc(var(--discard-start-y, 0px) - 8%),
+        0
+      )
+      rotate(
+        calc(var(--discard-start-rot, 0deg) + var(--discard-dir, -1) * 16deg)
+      );
     opacity: 0;
   }
 }
@@ -791,8 +914,16 @@ dialog p {
   pointer-events: none;
 }
 /* Screen changes (presentation/screenChange.ts): the old screen and the
-   new crossfade over the table, which is the same in both, so only what
-   changed is seen to move. Never started under Reduced Motion. */
+   new crossfade over the table, while the active deck preview morphs into
+   the center card stage (`hero-deck`). Never started under Reduced Motion. */
+.theme-selector-thumb,
+.card-stage {
+  view-transition-name: hero-deck;
+}
+::view-transition-group(hero-deck) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 260ms;

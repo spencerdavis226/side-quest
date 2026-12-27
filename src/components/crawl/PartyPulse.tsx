@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PartyState } from "../../game/types";
 import { stillMotion } from "../../presentation/motion";
+import { playSfx } from "../../presentation/audio";
 import { burst } from "../moments/particles";
 import { flyTarget } from "../moments/fly";
 import { IDLE_MS, useIdle } from "../Atmosphere";
@@ -21,6 +22,10 @@ export function PartyPulse({
     const before = last.current;
     last.current = party.hearts;
     if (party.hearts === before || hidden) return;
+    playSfx({
+      kind: "moment",
+      beat: party.hearts < before ? "hurt" : "heal",
+    });
     setFlash({
       kind: party.wiped ? "wipe" : party.hearts < before ? "hurt" : "heal",
       at: Date.now(),

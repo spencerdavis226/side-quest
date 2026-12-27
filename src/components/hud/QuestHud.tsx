@@ -10,6 +10,7 @@ import {
 import { crawlTheme } from "../crawlTheme";
 import { hudPlace, hudStatus } from "./model";
 import { HeartSplat, StatusButton, Track } from "./parts";
+import { Odometer } from "../Odometer";
 
 // The rival's medallion carries the Quest's emblem sprite: lazy, so it
 // stays out of the first load.
@@ -73,10 +74,13 @@ export function QuestHud({
           >
             <CrawlIcon name="heart" theme={theme} className="qh-vial-glass" />
             <CrawlIcon name="heart" theme={theme} className="qh-vial-blood" />
+            <span className="qh-vial-wave" />
             <HeartSplat hearts={party.hearts} pulse={pulse} delta={delta} />
           </span>
           <span className="qh-hp-num" aria-hidden="true">
-            <b key={party.hearts}>{party.hearts}</b>
+            <b>
+              <Odometer value={party.hearts} />
+            </b>
             <small>/{party.max}</small>
           </span>
         </button>

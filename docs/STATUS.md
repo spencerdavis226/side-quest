@@ -2,6 +2,76 @@
 
 Updated 2026-12-26. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-26: AAA Polish Phase E — Tabletop Shaders, Fuse Sparks, Ink Secrets & Museum Polish (All 5 AAA Phases Complete)
+
+- **Theme-Specific WebGL2 Tabletop Lighting Shaders (`src/presentation/stage/{scenes,shader}.ts`, `src/components/TableShader.tsx`, `src/components/Atmosphere.tsx`, `src/presentation/theme.css`):**
+  - Added 5 lightweight, center-attenuated GLSL fragment shaders (`caustics`, `canopy`, `arcane`, `hearth`, `aurora`) mapped via eager `scenes.ts` (`< 0.5 kB`) so `TableShader.tsx` (`0.42 kB gzip`) and `shader.ts` (`3.42 kB gzip`) stay 100% lazy. Automatically yields to Dragon Lair shaders and pauses on hidden/idle/Reduced Motion.
+- **Tactile Mechanics (`src/components/CardActions.tsx`, `src/presentation/card-front.css`):**
+  - Added a live rAF perimeter spark emitter tracing the card border while a fuse burns (`fuseLit`).
+  - Upgraded hold-to-read Secrets with a glowing broken wax seal and a warm candlelight invisible-ink dissolve (`@keyframes ink-reveal`).
+- **Setup Studio & Interactive 3D Badges (`src/presentation/theme.css`, `src/components/QuestRecord.tsx`):**
+  - Added a periodic metallic gold sheen across Setup's primary CTA, 3D hover tilt on Theme Studio miniature card backs, and interactive 3D pointer-tilt + specular glow on earned League Gym Badges.
+- **Verified (All 5 AAA Phases A–E):** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**69/69 files**, including `audio`, `card-physics`, `dice-drama`, `juice`, and `shader-scenes`), and `BASE_PATH=/side-quest/ npm run build` (**10,964 KiB runtime** — only +47 KiB total across all 5 phases with 0 KiB new audio/raster assets; **184.6 KiB gzip initial JS**, **595.9 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Next task:** Commit/PR/deploy Phases A–E when authorized by the owner, and finish **Milestone 10.3** (regenerate the remaining 7 back-referenced card fronts once Nano Banana quota resets).
+
+## Done 2026-12-26: AAA Polish Phase D — 3D PBR Poké Ball, Unified Juice, Living HUD, Odometer & Hero Transitions
+
+- **3D PBR Poké Ball Capture Stage (`src/presentation/ball/stage.ts`, `src/components/BallThrow.tsx`, `src/presentation/moments-eager.css`):**
+  - Built a lazy Three.js PBR Poké / Great / Ultra / Master Ball (`2.45 kB gzip` lazy chunk, sharing `RoomEnvironment` with dice & coin) with clearcoat shells, pulsing capture LED, arc throw, 1–3 physics-eased rocking wobbles scaled to `face` vs. `need` (`wobbleCountFor`, with 1-wobble Critical Capture twitch on Nat 20 / Master Ball), emerald lock-click spark burst, and break-free shell pop + shards; retains `DonutBall` as automatic WebGL fallback.
+- **Unified Juice & Fluid Ambient Wakes (`src/presentation/juice.ts`, `src/components/AmbientCanvas.tsx`, `src/presentation/dice/library.ts`, `src/screens/Play.tsx`):**
+  - Added `tableShake()` and `vignettePulse()` (auto-quiet under Reduced Motion) plus `impulseAmbient()` fluid velocity wakes in `AmbientCanvas` triggered by card swipes and heavy 3D dice impacts.
+- **Living HUD Gauges, Odometer & Shared-Element View Transition (`src/components/Odometer.tsx`, `src/components/TopBar.tsx`, `src/components/hud/{QuestHud,LeagueHud}.tsx`, `src/presentation/hud-{quest,league}.css`, `src/presentation/theme.css`, `src/style.css`):**
+  - Built single-node GPU-composited mechanical `Odometer` digits (`data-prev` + `::before`, keeping exact DOM `textContent`) for Plain card counter, Quest hearts, and League Team HP.
+  - Added sloshing liquid meniscus wave (`.qh-vial-wave`) to Quest's heart vial and a 320 ms trailing white/amber ghost damage lag arc (`.ring-ghost`) to League's Team HP ring.
+  - Wired `view-transition-name: hero-deck` morphing Setup's active theme card preview straight into Play's `.card-stage`.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**68/68 files**, including new `tests/juice.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**10,958 KiB runtime**, **184.0 KiB gzip initial JS**, **595.1 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Next task:** **AAA Polish Phase E** — Subtle theme-specific WebGL2 tabletop lighting shaders (`caustics`, `canopy`, `arcane`, `hearth`, `aurora`), live burning fuse spark emitter, invisible-ink secret reveal, Setup studio polish, interactive 3D metallic Gym Badges & Dragon Seals, and Completion wax-seal stamp.
+
+## Done 2026-12-26: AAA Polish Phase C — PBR 3D Dice, Collision Impact FX & Crit Bullet-Time
+
+- **PBR Engraved Dice Skin (`src/presentation/dice/skin.ts`):**
+  - Added `resolveDiceFinish()` mapping tabletop themes to physical roughness/metalness/clearcoat/envMapIntensity profiles (clearcoated enamel, frosted Winter crystal, smoked obsidian VIP, satin Shadow Syndicate metal).
+  - Baked companion tangent-space normal maps (`pbrNormal`) and metalness maps (`pbrMetal`) per cached face so engraved numerals, pip wells, and inlaid bevels catch studio specular light cleanly while keeping 4.5:1 numeral contrast.
+- **PBR Studio Lighting & Impact FX (`src/presentation/dice/library.ts`):**
+  - Upgraded the Three.js dice renderer to `ACESFilmicToneMapping`, `sRGBEncoding`, `PMREMGenerator` + shared `RoomEnvironment` (automatically shared with `coin/stage.ts` in Vite's lazy chunk graph), and `MeshPhysicalMaterial` with full GPU disposal on teardown.
+  - Added 3D-to-screen projected tabletop dust & spark bursts at exact collision frames, directional key-light shadow offset, and golden/crimson spotlight spark bursts on Nat 20 / Nat 1 / doubles settle.
+- **Dramatic Crit Bullet-Time (`src/presentation/dice/trajectory.ts`):**
+  - Added pure `dramaForRoll()` (`crit` on Nat 20, `fumble` on Nat 1, `doubles` on 2d6) and monotonic `warpProgress()` stretching the final 18% landing tumble into smooth ~0.30× slow-motion without altering physics or predetermined outcomes (tap-to-finish still expedites in 240 ms).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**67/67 files**, including new `tests/dice-drama.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**10,947 KiB runtime**, **183.3 KiB gzip initial JS**, **592.1 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Next task:** **AAA Polish Phase D** — 3D PBR Poké Ball capture stage, unified juice controller (`tableShake` / `vignettePulse`), interactive `AmbientCanvas` wakes, mechanical `Odometer` digits, sloshing Quest heart vial, League ghost damage ring, and Setup ↔ Play `hero-deck` View Transition.
+
+## Done 2026-12-26: AAA Polish Phase B — Physical 3D Card Stock, Spring Gestures, Tilt Lighting, Gyro & Reactive Foil
+
+- **Gesture Physics & Unified Tilt Bus (`src/presentation/card-physics.ts`, `src/presentation/gyro.ts`):**
+  - Added pure velocity-tracking swipe-discard (`computeVelocity`, `evaluateSwipeDiscard`) and face-down drag-to-flip (`dragToFlipAngle`, `evaluateDragFlip`).
+  - Built zero-rerender tilt bus (`subscribeTilt`, `setPointerTilt`, `setGyroEnabled`, `requestGyroPermission`, `startIdleFloat`) combining pointer hover/press, optional mobile gyroscope (auto-recentering baseline), and Balatro-style organic idle float (capped ~30fps, paused when hidden or under Reduced Motion).
+- **Physical Card Stock, Continuous Swipe & Dynamic Lighting (`src/screens/Play.tsx`, `src/style.css`):**
+  - Added 3D card slab thickness (`translateZ(1.5px)` separation + gilded `.card-edge-l`/`.card-edge-r` bevels visible at ~90° mid-flip) while preserving WebKit matrix backface culling.
+  - Replaced snap-back swipe discard with continuous velocity-preserving flight from `--discard-start-x`/`--discard-start-y`/`--discard-start-rot` (with underdamped `linear()` spring snap-back on early release) plus interactive drag-to-flip on face-down cards.
+  - Added tilt-reactive opposite-moving drop shadow (`--shadow-x`/`--shadow-y`), radial card-front specular glaze (`--light-x`/`--light-y`), and soft `.card-aura` tabletop ambient glow tinted to card finish/accent.
+- **Tilt-Reactive WebGL2 Foil (`src/presentation/stage/shader.ts`, `src/components/RareFoil.tsx`):**
+  - Added `uniform vec2 tilt` and `uniform float kind` to the WebGL2 `foil` shader and mounted `RareFoil` across `prism`, `gold` (antique gold-leaf), and `silver` (anisotropic moonlit pewter) finishes with live tilt subscription.
+- **Motion Tilt Preference (`src/app/persistence.ts`, `src/main.tsx`, `src/screens/GameDialogs.tsx`, `src/components/tray/Menu.tsx`):**
+  - Added optional `Preferences.gyro?: true` (omitted when off) and `Motion tilt: On / Off` rows in Plain Pause and Crawl Pause menus (triggering iOS `DeviceOrientationEvent.requestPermission()` inside the tap).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**66/66 files**, including new `tests/card-physics.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**10,942 KiB runtime**, **183.2 KiB gzip initial JS**, **590.4 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Next task:** **AAA Polish Phase C** — PBR 3D Dice (`MeshPhysicalMaterial` + `RoomEnvironment` PMREM + engraved normal/roughness/metalness maps), collision-synced tabletop dust/spark bursts, dramatic Nat 20/1/doubles bullet-time slow-motion, and flick-directed throws.
+
+## Done 2026-12-26: AAA Polish Phase A — Procedural Foley & Spatial Audio Engine
+
+- **Zero-asset Web Audio synthesizer (`src/presentation/audio/{index,engine,foley}.ts`):**
+  - Eager lightweight facade (`index.ts`, `< 1 KiB`) lazy-loads `engine.ts` + `foley.ts` (`3.81 kB gzip` lazy chunk) on first user gesture, auto-suspends on `document.hidden` or mute, and degrades cleanly to no-op when Web Audio is unavailable.
+  - Procedurally synthesized master dynamics bus, stereo panner, and per-surface impulse-response `ConvolverNode` reverb mapped across all 15 tabletop themes (`wood`, `felt`, `stone`, `ice`, `sand`, `metal`).
+  - Handcrafted foley patches: 4-card riffle `deal`, cardstock flex + 50% snap `flip`, velocity/pan `discard`, UI micro-ticks, modal-resonator dice impacts (`table`/`wall`/`die`), inharmonic metallic coin bounces/spiral/settle, musical moment stingers (`nat20`, `nat1`, `boss`, `badge`, `heal`, `hurt`, `pot`, `cashout`, `levelup`, `complete`), Poké Ball throw/catch/break, continuous fuse sizzle + boom, and secret wax-seal shimmer.
+- **Physics-synced 3D Dice & Coin integration (`src/presentation/dice/{trajectory,library}.ts`, `src/presentation/coin/stage.ts`):**
+  - Added pure single-pass `detectDiceImpacts()` over recorded Cannon frames to trigger stereo-panned surface-matched dice impact foley at exact visual bounce frames (zero physics mutation).
+  - Wired 3D coin bounces (`t = 0.50`, `0.64`), tightening rim-spiral chatter, and flat settle ping into `coin/stage.ts`.
+- **Controls & Persistence (`src/app/persistence.ts`, `src/main.tsx`, `src/screens/Setup.tsx`, `src/screens/GameDialogs.tsx`, `src/components/tray/Menu.tsx`, `src/presentation/theme.css`):**
+  - Sound defaults to **On** (softly mixed), unlocked on first gesture, with optional `Preferences.muted?: true` (omitted when unmuted so legacy preference shape is unchanged).
+  - Added 1-tap top-left mute stud in Setup and `Sound: On / Off` rows in both Plain Pause and Crawl Pause menus.
+  - Hooked `PresentationController` effects, `MomentDirector`, `PartyPulse`, `CardActions` (fuse/secret), and `BallThrow`.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**65/65 files**, including new `tests/audio.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**10,933 KiB runtime**, **181.4 KiB gzip initial JS**, **589.9 KiB gzip lazy JS**, `engine-*.js` **3.81 kB gzip**; all budgets passed; 0 warnings).
+- **Next task:** **AAA Polish Phase B** — Physical 3D card stock thickness, continuous velocity-preserving swipe discard & drag-to-flip, tilt-reactive specular lighting & shadows, optional iOS Motion Tilt toggle, and tilt-reactive WebGL2 foil (`prism`/`gold`/`silver`).
+
 ## Done 2026-12-26: Overhaul Professor's Quiz & Secret-on-a-Clock Guessing Pools
 
 - **Pokémon League Quiz Overhaul (`src/content/league/whosthat.ts`, `src/content/league/routes.ts`):**

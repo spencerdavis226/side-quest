@@ -4,6 +4,7 @@ import { QuestMeter } from "./QuestMeter";
 import type { StripDialog } from "./Crawl";
 import { LeagueHud } from "./hud/LeagueHud";
 import { QuestHud } from "./hud/QuestHud";
+import { Odometer } from "./Odometer";
 
 /** The play screen's header (2026-10-17): a stud on each side and a plaque
  * between them that says where the game is. In a crawl the left stud is the
@@ -81,7 +82,9 @@ export function TopBar({
                 : "Endless"}
           </small>
           <span className="plaque-count">
-            <strong>{card}</strong>
+            <strong>
+              <Odometer value={card} />
+            </strong>
             <span className="muted"> / {limit ?? "∞"}</span>
           </span>
           {limit ? (

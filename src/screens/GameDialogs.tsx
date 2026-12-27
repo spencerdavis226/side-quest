@@ -19,6 +19,7 @@ import { ThemeStudioModal } from "../components/ThemeStudioModal";
 import { CardFrame } from "../components/Cards";
 import { theme } from "../presentation/theme";
 import { reducedMotion } from "../presentation/motion";
+import { requestGyroPermission, supportsGyro } from "../presentation/gyro";
 // The tray is its own lazy chunk, warmed as a crawl starts (`warmTray`).
 const Tray = lazy(() => import("../components/tray/Tray"));
 const CrawlMenu = lazy(() => import("../components/tray/Menu"));
@@ -133,6 +134,22 @@ export function GameDialogs({
         </Button>
       </Modal>
     );
+  const toggleSound = () => {
+    const nextMuted = !prefs.muted;
+    const { muted: _was, ...rest } = prefs;
+    onChangePrefs(nextMuted ? { ...rest, muted: true } : rest);
+  };
+  const canGyro = supportsGyro();
+  const toggleGyro = () => {
+    if (prefs.gyro) {
+      const { gyro: _was, ...rest } = prefs;
+      onChangePrefs(rest);
+      return;
+    }
+    void requestGyroPermission().then((ok) => {
+      if (ok) onChangePrefs({ ...prefs, gyro: true });
+    });
+  };
   // A crawl's pause menu and its End game question (2026-11-16): one sheet
   // in the mode's look, the question asked on it.
   if ((displayed === "menu" || displayed === "end") && session?.quest?.party)
@@ -142,6 +159,10 @@ export function GameDialogs({
           session={session}
           step={displayed}
           exiting={exiting}
+          muted={!!prefs.muted}
+          onToggleSound={toggleSound}
+          gyro={!!prefs.gyro}
+          onToggleGyro={canGyro ? toggleGyro : undefined}
           onClose={() => setModal(null)}
           onPrevious={
             session.previousId ? () => setModal("previous") : undefined
@@ -222,6 +243,38 @@ export function GameDialogs({
                     <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
                   </svg>
                   <span>Undo last move</span>
+                  <span className="chev" aria-hidden="true">›</span>
+                </Button>
+              )}
+              <Button
+                variant="menu-row"
+                className="plain-menu-row"
+                aria-pressed={!prefs.muted}
+                onClick={toggleSound}
+              >
+                <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                  {prefs.muted ? (
+                    <path d="M16 9l5 6M21 9l-5 6" />
+                  ) : (
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a8.5 8.5 0 0 1 0 12.4" />
+                  )}
+                </svg>
+                <span>{prefs.muted ? "Sound: Off" : "Sound: On"}</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </Button>
+              {canGyro && (
+                <Button
+                  variant="menu-row"
+                  className="plain-menu-row"
+                  aria-pressed={!!prefs.gyro}
+                  onClick={toggleGyro}
+                >
+                  <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="6" y="3" width="12" height="18" rx="2.5" />
+                    <path d="M10 18h4" />
+                  </svg>
+                  <span>{prefs.gyro ? "Motion tilt: On" : "Motion tilt: Off"}</span>
                   <span className="chev" aria-hidden="true">›</span>
                 </Button>
               )}

@@ -26,6 +26,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { questArt, type QuestArt } from "../quest-art.generated";
+import { playSfx } from "../audio";
 
 // The coin (The Quest 2.1): struck metal with an antique finish, its relief
 // a normal map baked from the Quest's emblems so the light moves across the
@@ -460,11 +461,33 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
       return new Promise<number[]>((resolve, reject) => {
         let clock = 0;
         let last = performance.now();
+        let bounce1 = false;
+        let bounce2 = false;
+        let settledSfx = false;
+        let lastSpiralAt = 0.64;
+        const coinPan = Math.max(-0.7, Math.min(0.7, land.x / Math.max(1, halfW)));
         const tick = (now: number) => {
           if (disposed) return reject(new Error("Coin stage disposed"));
           clock += Math.min(48, now - last) * speed;
           last = now;
           const t = Math.min(1, clock / THROW_MS);
+          if (!bounce1 && t >= 0.5) {
+            bounce1 = true;
+            playSfx({ kind: "coin-bounce", energy: 0.95, pan: coinPan });
+          } else if (!bounce2 && t >= 0.64) {
+            bounce2 = true;
+            playSfx({ kind: "coin-bounce", energy: 0.52, pan: coinPan });
+          } else if (t > 0.66 && t < 0.93 && speed === 1) {
+            const u = (t - 0.64) / 0.36;
+            const gap = Math.max(0.028, 0.082 * (1 - u * 0.68));
+            if (t - lastSpiralAt >= gap) {
+              lastSpiralAt = t;
+              playSfx({ kind: "coin-spiral", rate: u, pan: coinPan });
+            }
+          } else if (!settledSfx && t >= 0.95) {
+            settledSfx = true;
+            playSfx({ kind: "coin-settle", pan: coinPan });
+          }
           let z: number;
           let tiltAxis: Vector3;
           let tilt: number;

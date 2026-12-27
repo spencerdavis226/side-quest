@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { stillMotion } from "../presentation/motion";
+import { playSfx } from "../presentation/audio";
 import { useMomentLock } from "./moments/Director";
 import { flyTo } from "./moments/fly";
 
@@ -178,6 +179,44 @@ export const ballWords = (b: {
       ? `${BALL_NAMES[b.ball]} · needs ${b.need}+`
       : `needs ${b.need}+`;
 
+function Ball3DView({
+  ball,
+  onLanded,
+  onFallback,
+}: {
+  ball: ThrownBall;
+  onLanded: () => void;
+  onFallback: () => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const doneRef = useRef(onLanded);
+  const fallbackRef = useRef(onFallback);
+  doneRef.current = onLanded;
+  fallbackRef.current = onFallback;
+  useEffect(() => {
+    let gone = false;
+    let stage: { dispose(): void } | null = null;
+    void import("../presentation/ball/stage")
+      .then(({ mountBallStage }) => {
+        if (gone || !host.current) return;
+        stage = mountBallStage(host.current, ball, () => doneRef.current());
+        if (!stage) fallbackRef.current();
+      })
+      .catch(() => {
+        if (!gone) fallbackRef.current();
+      });
+    return () => {
+      gone = true;
+      stage?.dispose();
+    };
+  }, [ball]);
+  return (
+    <div className="ball-3d-host" ref={host} aria-hidden="true">
+      <b className="ball-3d-face">{ball.face}</b>
+    </div>
+  );
+}
+
 export function BallThrowStage({
   ball,
   throwKey,
@@ -195,6 +234,7 @@ export function BallThrowStage({
     null,
   );
   const [landed, setLanded] = useState(false);
+  const [fallback2D, setFallback2D] = useState(false);
   useEffect(() => {
     const was = seen.current;
     seen.current = throwKey;
@@ -202,6 +242,8 @@ export function BallThrowStage({
       // Snapshot: the throw plays from these values whatever re-renders follow.
       setLive({ key: throwKey, ball: { ...ball } });
       setLanded(false);
+      setFallback2D(false);
+      playSfx({ kind: "ball", step: "throw" });
     }
     // `ball` is a new object every render; only a new throw key starts a throw.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,13 +269,16 @@ export function BallThrowStage({
   const caught = !!live?.ball.caught;
   useEffect(() => {
     if (!landed) return;
+    playSfx({ kind: "ball", step: caught ? "catch" : "break" });
     // A catch: the ball flies into the bag as the table comes back
     // (2026-11-01).
     const fly = caught
       ? setTimeout(
           () =>
             void flyTo(
-              document.querySelector(".ball-stage .ball-donut"),
+              document.querySelector(
+                ".ball-stage .ball-3d-host, .ball-stage .ball-donut",
+              ),
               "satchel",
               {
                 duration: 560,
@@ -265,11 +310,19 @@ export function BallThrowStage({
       }}
     >
       <div className="ball-stage-reel">
-        <DonutBall
-          count={count}
-          landed={landed}
-          onLanded={() => setLanded(true)}
-        />
+        {fallback2D ? (
+          <DonutBall
+            count={count}
+            landed={landed}
+            onLanded={() => setLanded(true)}
+          />
+        ) : (
+          <Ball3DView
+            ball={thrown}
+            onLanded={() => setLanded(true)}
+            onFallback={() => setFallback2D(true)}
+          />
+        )}
         <small>{ballWords(thrown)}</small>
       </div>
       {landed && (

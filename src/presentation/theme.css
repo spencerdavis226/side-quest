@@ -504,6 +504,73 @@ dialog.closing {
     display: none;
   }
 }
+/* Mechanical GPU-composited rolling digit odometer (Odometer.tsx). */
+.odometer {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.1;
+}
+.odometer.odo-up {
+  animation: odo-in-up 280ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.odometer.odo-down {
+  animation: odo-in-down 280ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.odometer[data-prev]::before {
+  content: attr(data-prev);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.odometer.odo-up[data-prev]::before {
+  animation: odo-out-up 240ms ease-out both;
+}
+.odometer.odo-down[data-prev]::before {
+  animation: odo-out-down 240ms ease-out both;
+}
+@keyframes odo-in-up {
+  from {
+    transform: translateY(65%);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes odo-in-down {
+  from {
+    transform: translateY(-65%);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes odo-out-up {
+  from {
+    transform: none;
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes odo-out-down {
+  from {
+    transform: none;
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
 .complete.celebrate {
   animation: celebration var(--motion-complete, 600ms) ease-out;
 }
@@ -741,13 +808,75 @@ dialog.closing {
 .atmosphere.idle .ambient-canvas {
   opacity: 0;
 }
-.atmosphere.suspended .ambient-canvas {
+.atmosphere.suspended .ambient-canvas,
+.atmosphere.suspended .table-shader {
   opacity: 0.2;
 }
+.table-shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 600ms ease;
+}
+.atmosphere.idle .table-shader {
+  opacity: 0;
+}
 @media (prefers-reduced-motion: reduce) {
-  .ambient-canvas {
+  .ambient-canvas,
+  .table-shader {
     display: none;
   }
+}
+/* Setup CTA periodic warm metallic sheen & Theme Studio card tilt polish. */
+.setup > .primary {
+  overflow: hidden;
+}
+.setup > .primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 26%,
+    rgb(255 250 232 / 0.26) 49%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  animation: cta-sheen 6.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes cta-sheen {
+  0%,
+  72%,
+  100% {
+    transform: translateX(-130%);
+  }
+  88% {
+    transform: translateX(130%);
+  }
+}
+.theme-card .theme-thumb {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+.theme-card:hover .theme-thumb,
+.theme-card:focus-visible .theme-thumb {
+  transform: perspective(420px) rotateY(-8deg) rotateX(4deg) translateY(-2px)
+    scale(1.04);
+  box-shadow: 0 8px 16px #000b;
+}
+/* Interactive 3D metallic Gym Badges (QuestRecord.tsx). */
+.badge-slot.earned .badge-medal {
+  transition: transform 160ms ease-out;
+  transform: perspective(360px) rotateX(var(--bx, 0deg))
+    rotateY(var(--by, 0deg));
+}
+.badge-slot.earned:hover .badge-medal {
+  filter: brightness(1.12) drop-shadow(0 4px 10px rgb(255 218 122 / 0.35));
 }
 /* Pokémon League progression & Biome crossfade surface (Phase 9). */
 .biome-surface {
@@ -1760,10 +1889,10 @@ button.quest-meter:active:not(:disabled) {
 .setup {
   position: relative;
 }
-.setup-help.icon-button {
+.setup-help.icon-button,
+.setup-sound.icon-button {
   position: fixed;
   top: max(12px, var(--top-safe));
-  right: max(14px, var(--right-safe));
   z-index: 6;
   width: 44px;
   height: 44px;
@@ -1774,6 +1903,15 @@ button.quest-meter:active:not(:disabled) {
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.16),
     0 4px 10px #0008;
+}
+.setup-help.icon-button {
+  right: max(14px, var(--right-safe));
+}
+.setup-sound.icon-button {
+  left: max(14px, var(--left-safe));
+}
+.setup-sound.icon-button.muted-on {
+  opacity: 0.62;
 }
 /* If iOS install-info stud is also visible, offset setup-help cleanly left of it. */
 .app:has(.install-info) .setup-help.icon-button {
