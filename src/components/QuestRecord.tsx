@@ -56,6 +56,32 @@ export function QuestRecord({
               <li
                 key={card?.id ?? `slot-${i}`}
                 className={`badge-slot${slot ? " earned" : ""}`}
+                onPointerMove={
+                  slot
+                    ? (event) => {
+                        const r = event.currentTarget.getBoundingClientRect();
+                        if (r.width <= 0 || r.height <= 0) return;
+                        const nx = ((event.clientX - r.left) / r.width - 0.5) * 2;
+                        const ny = ((event.clientY - r.top) / r.height - 0.5) * 2;
+                        event.currentTarget.style.setProperty(
+                          "--bx",
+                          `${(-ny * 12).toFixed(1)}deg`,
+                        );
+                        event.currentTarget.style.setProperty(
+                          "--by",
+                          `${(nx * 12).toFixed(1)}deg`,
+                        );
+                      }
+                    : undefined
+                }
+                onPointerLeave={
+                  slot
+                    ? (event) => {
+                        event.currentTarget.style.removeProperty("--bx");
+                        event.currentTarget.style.removeProperty("--by");
+                      }
+                    : undefined
+                }
                 style={
                   painted
                     ? ({

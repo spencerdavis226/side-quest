@@ -36,9 +36,11 @@ import {
   SAVE_KEY,
   SETTINGS_KEY,
 } from "./app/persistence";
-import { PresentationController } from "./presentation/controller";
+import { PresentationController, type Effect } from "./presentation/controller";
 import { usePresentation } from "./presentation/usePresentation";
 import { screenChange } from "./presentation/screenChange";
+import { playSfx, setMuted, unlockAudio, warmAudio } from "./presentation/audio";
+import { setGyroEnabled } from "./presentation/gyro";
 import { haptic } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
@@ -161,6 +163,25 @@ function App() {
     keepChronicle(after);
     if (after.played > before.played) setNews(chronicleNews(before, after));
   };
+  const onEffect = (effect: Effect) => {
+    switch (effect) {
+      case "deal":
+        playSfx({ kind: "deal" });
+        break;
+      case "reveal":
+        playSfx({ kind: "flip" });
+        break;
+      case "discard":
+        playSfx({ kind: "discard" });
+        break;
+      case "press":
+        playSfx({ kind: "ui", tone: "tap" });
+        break;
+      case "complete":
+        playSfx({ kind: "moment", beat: "complete" });
+        break;
+    }
+  };
   const {
     controller,
     session,
@@ -172,11 +193,38 @@ function App() {
     undone,
   } = usePresentation(
     () =>
-      new PresentationController(loaded.session, (next) => {
-        if (!save(SAVE_KEY, next)) setNotice(true);
-        record(next);
-      }),
+      new PresentationController(
+        loaded.session,
+        (next) => {
+          if (!save(SAVE_KEY, next)) setNotice(true);
+          record(next);
+        },
+        onEffect,
+      ),
   );
+  // Sync mute state, gyroscope tilt, and unlock procedural audio on first gesture.
+  useEffect(() => {
+    setMuted(!!prefs.muted);
+  }, [prefs.muted]);
+  useEffect(() => {
+    setGyroEnabled(!!prefs.gyro);
+  }, [prefs.gyro]);
+  useEffect(() => {
+    warmAudio();
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", unlock, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+  }, []);
   const display = outgoing ?? session;
   const active = !!display && display.phase !== "complete";
   // The prologue (2026-11-15, `components/prologue.ts`): the opening cards

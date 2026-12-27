@@ -8,6 +8,7 @@ import {
 import { asset } from "../presentation/theme";
 import { AmbientCanvas } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
+import { tableShaderFor } from "../presentation/stage/scenes";
 
 /** Painted biome & League-stage tabletop surfaces (Phase 9): dissolved over the
  * base mode table whenever a crawl travels into a new region or arena stage. */
@@ -31,6 +32,9 @@ const BIOME_TABLES: Readonly<Record<string, string>> = {
 const NoBackdrop = () => <></>;
 const LairBackdrop = lazy(() =>
   import("./LairBackdrop").catch(() => ({ default: NoBackdrop })),
+);
+const TableShader = lazy(() =>
+  import("./TableShader").catch(() => ({ default: NoBackdrop })),
 );
 
 /** After this long without a tap the table goes still (owner, 2026-10-18). */
@@ -63,6 +67,7 @@ export function Atmosphere({
   const [bright, deep] = dragonColors(lair?.id);
   const rawBiomeArt = scene ? BIOME_TABLES[scene] : undefined;
   const biomeArt = rawBiomeArt ? orientedArt(rawBiomeArt, landscape) : undefined;
+  const shaderSpec = tableShaderFor(scene ?? "tavern", !!lair);
   return (
     <div
       className={`atmosphere${hidden ? " suspended" : ""}${idle ? " idle" : ""}`}
@@ -80,7 +85,7 @@ export function Atmosphere({
         <div className="firelight" />
         <div className="candle" />
       </div>
-      {lair && (
+      {lair ? (
         <Suspense fallback={null}>
           <LairBackdrop
             scene={lair.scene}
@@ -90,7 +95,11 @@ export function Atmosphere({
             paused={hidden || idle}
           />
         </Suspense>
-      )}
+      ) : shaderSpec ? (
+        <Suspense fallback={null}>
+          <TableShader spec={shaderSpec} paused={hidden || idle} />
+        </Suspense>
+      ) : null}
       <AmbientCanvas scene={scene} paused={hidden || idle} />
     </div>
   );

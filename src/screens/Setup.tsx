@@ -158,6 +158,33 @@ export function Setup({
   return (
     <section className="setup">
       <IconButton
+        className={`setup-sound${prefs.muted ? " muted-on" : ""}`}
+        label={prefs.muted ? "Turn sound on" : "Mute sound"}
+        aria-pressed={!!prefs.muted}
+        onClick={() => {
+          const nextMuted = !prefs.muted;
+          const { muted: _was, ...rest } = prefs;
+          onChange(nextMuted ? { ...rest, muted: true } : rest);
+        }}
+      >
+        <svg
+          className="ui-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M11 5L6 9H3v6h3l5 4V5z" />
+          {prefs.muted ? (
+            <path d="M16 9l5 6M21 9l-5 6" />
+          ) : (
+            <>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 5.8a8.5 8.5 0 0 1 0 12.4" />
+            </>
+          )}
+        </svg>
+      </IconButton>
+      <IconButton
         className="setup-help"
         label="How to play"
         onClick={() => setGuideOpen(true)}

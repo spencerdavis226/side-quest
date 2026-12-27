@@ -21,6 +21,7 @@ import {
   momentsBetween,
   type Moment,
 } from "./detect";
+import { playSfx } from "../../presentation/audio";
 
 // The moments director (2026-11-01): one queue for every full-screen moment,
 // so a natural 20, a Felled stamp, a badge and the next boss's entrance play
@@ -158,6 +159,22 @@ export function MomentDirector({
   }, [motion, active, done]);
   useEffect(() => {
     if (!active) return;
+    // Play procedural stinger for milestone moments.
+    if (active.kind === "natural") {
+      playSfx({ kind: "moment", beat: active.nat === 20 ? "nat20" : "nat1" });
+    } else if (
+      active.kind === "entrance" ||
+      active.kind === "enraged" ||
+      active.kind === "dragonmove"
+    ) {
+      playSfx({ kind: "moment", beat: "boss" });
+    } else if (active.kind === "badge") {
+      playSfx({ kind: "moment", beat: "badge" });
+    } else if (active.kind === "evolution") {
+      playSfx({ kind: "moment", beat: "levelup" });
+    } else if (active.kind === "press") {
+      playSfx({ kind: "moment", beat: "pot" });
+    }
     // A held moment (an evolution or a level up) waits for the table's tap.
     const held = active.kind === "evolution";
     const id = held ? undefined : setTimeout(done, BACKSTOP_MS);

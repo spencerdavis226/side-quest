@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { CardDefinition } from "../game/types";
 import { timerSeconds } from "../game/timer";
 import { stillMotion } from "../presentation/motion";
+import { playSfx } from "../presentation/audio";
 import { burst, clearParticles } from "./moments/particles";
 
 // Secret and timed cards. Both are table activities, not game state: nothing
@@ -27,8 +28,10 @@ export function useCardActions(card: CardDefinition, key: string) {
     setHolding(false);
   }
   const countdown = card.timer?.kind === "countdown";
+  const isFuse = card.timer?.kind === "fuse";
   useEffect(() => {
     if (timer.phase !== "running") return;
+    if (isFuse) playSfx({ kind: "fuse", phase: "start" });
     const { endsAt } = timer;
     // Wake only when something shows: a countdown as each second turns over,
     // a fuse (which shows no count) when it goes off. Wall-clock time, so a
@@ -41,16 +44,67 @@ export function useCardActions(card: CardDefinition, key: string) {
       window.clearTimeout(id);
       const t = Date.now();
       setNow(t);
-      if (t >= endsAt) setTimer({ phase: "done", at: t });
-      else id = window.setTimeout(tick, wait(t));
+      if (t >= endsAt) {
+        if (isFuse) playSfx({ kind: "fuse", phase: "boom" });
+        setTimer({ phase: "done", at: t });
+      } else id = window.setTimeout(tick, wait(t));
     };
     id = window.setTimeout(tick, wait(Date.now()));
     document.addEventListener("visibilitychange", tick);
     return () => {
       window.clearTimeout(id);
       document.removeEventListener("visibilitychange", tick);
+      if (isFuse) playSfx({ kind: "fuse", phase: "stop" });
     };
-  }, [timer, countdown]);
+  }, [timer, countdown, isFuse]);
+  // Emit live sizzling sparks along the card perimeter while a fuse burns.
+  useEffect(() => {
+    if (!isFuse || timer.phase !== "running" || stillMotion()) return;
+    let frame = 0;
+    let lastEmit = 0;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (!document.hidden && now - lastEmit >= 165) {
+        lastEmit = now;
+        const cardEl = document.querySelector<HTMLElement>(".game-card");
+        if (cardEl) {
+          const r = cardEl.getBoundingClientRect();
+          const lap = ((now - t0) / 3600) % 1;
+          let sx = r.left;
+          let sy = r.top;
+          if (lap < 0.25) {
+            sx = r.left + (lap / 0.25) * r.width;
+          } else if (lap < 0.5) {
+            sx = r.right;
+            sy = r.top + ((lap - 0.25) / 0.25) * r.height;
+          } else if (lap < 0.75) {
+            sx = r.right - ((lap - 0.5) / 0.25) * r.width;
+            sy = r.bottom;
+          } else {
+            sy = r.bottom - ((lap - 0.75) / 0.25) * r.height;
+          }
+          burst("sparks", {
+            x: sx,
+            y: sy,
+            count: 4,
+            colors: ["#fff4c4", "#ffaa38", "#ff5228"],
+            power: 0.14,
+          });
+        }
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [isFuse, timer.phase]);
+  const prevHolding = useRef(false);
+  useEffect(() => {
+    if (holding === prevHolding.current) return;
+    prevHolding.current = holding;
+    if (card.secret) {
+      playSfx({ kind: "secret", phase: holding ? "hold" : "release" });
+    }
+  }, [holding, card.secret]);
   useEffect(() => {
     // Never leave a secret on screen when the app loses the finger's focus.
     const hide = () => setHolding(false);

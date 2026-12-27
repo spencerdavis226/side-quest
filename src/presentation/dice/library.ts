@@ -1,13 +1,33 @@
+import {
+  ACESFilmicToneMapping,
+  DirectionalLight,
+  MeshPhysicalMaterial,
+  PMREMGenerator,
+  sRGBEncoding,
+  Vector2,
+  Vector3,
+  type Texture,
+} from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import DiceBox from "@3d-dice/dice-box-threejs";
-import { installTrajectoryPlayback } from "./trajectory";
-import { installDiceSkin } from "./skin";
+import {
+  dramaForRoll,
+  installTrajectoryPlayback,
+  type RollDrama,
+} from "./trajectory";
+import { installDiceSkin, resolveDiceFinish } from "./skin";
 import { diceColors } from "./palette";
+import { playSfx } from "../audio";
+import { tableShake } from "../juice";
+import { impulseAmbient } from "../../components/AmbientCanvas";
+import { burst } from "../../components/moments/particles";
 import type { DicePalette } from "../../game/types";
 
-/** Single upstream renderer, with a recorded physical throw and local
+/** Single upstream renderer, with a recorded physical throw and PBR
  * materials, painted in the run's colours when it has a starter or omen. */
 export async function createDiceStage(selector: string, palette?: DicePalette) {
   const colors = diceColors(palette);
+  const finish = resolveDiceFinish();
   const container = document.querySelector<HTMLElement>(selector)!;
   const shortSide = Math.min(container.clientWidth, container.clientHeight);
   const wide = container.clientWidth > container.clientHeight * 1.2;
@@ -39,11 +59,70 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   let disposed = false;
   let shadowCanvas: HTMLCanvasElement | null = null;
   let repaintShadows = () => {};
+  let pmrem: PMREMGenerator | null = null;
+  let environment: Texture | null = null;
   let release: () => void = () => {};
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const playback = installTrajectoryPlayback(box, () => repaintShadows());
+
+  const projectToScreen = (x: number, y: number, z: number) => {
+    if (!box.camera) return null;
+    const v = new Vector3(x, y, z).project(box.camera);
+    const rect = container.getBoundingClientRect();
+    return {
+      x: rect.left + ((v.x + 1) * rect.width) / 2,
+      y: rect.top + ((1 - v.y) * rect.height) / 2,
+    };
+  };
+
+  const playback = installTrajectoryPlayback(
+    box,
+    () => repaintShadows(),
+    (impact) => {
+      const halfW = Math.max(1, container.clientWidth * 0.5);
+      const pan = Math.max(-0.85, Math.min(0.85, impact.x / halfW));
+      playSfx({
+        kind: "dice",
+        energy: impact.energy,
+        hit: impact.hit,
+        pan,
+      });
+      // Project impact point into screen space for subtle tabletop dust/spark puffs.
+      if (impact.energy >= 0.32) {
+        const pt = projectToScreen(impact.x, impact.y, Math.max(0, impact.z));
+        if (pt) {
+          impulseAmbient(
+            pt.x,
+            pt.y,
+            (impact.x > 0 ? 1 : -1) * impact.energy * 95,
+            -impact.energy * 70,
+            210,
+          );
+          if (impact.energy >= 0.68) {
+            tableShake(1.4 + impact.energy * 2.2);
+          }
+          if (impact.hit === "die" || impact.energy >= 0.72) {
+            burst("sparks", {
+              x: pt.x,
+              y: pt.y,
+              count: Math.round(5 + impact.energy * 7),
+              colors: [colors.ink, colors.metal[0], "#fff6dc"],
+              power: 0.22 + impact.energy * 0.16,
+            });
+          } else if (impact.hit === "table") {
+            burst("dust", {
+              x: pt.x,
+              y: pt.y,
+              count: Math.round(3 + impact.energy * 4),
+              colors: [colors.metal[0], "#e8d4b0"],
+              power: 0.16,
+            });
+          }
+        }
+      }
+    },
+  );
 
   // Apply body parameters at creation on BOTH sides of upstream's pre-sim/replay.
   const spawn = box.spawnDice.bind(box);
@@ -114,9 +193,16 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     for (const geometry of Object.values(box.DiceFactory.geometries))
       resources.add(geometry);
     for (const textures of Object.values(box.DiceFactory.materials_cache))
-      for (const texture of Object.values(textures as object))
+      for (const texture of Object.values(textures as object)) {
         if (texture?.dispose) resources.add(texture);
+        if (texture?.pbrNormal?.dispose) resources.add(texture.pbrNormal);
+        if (texture?.pbrMetal?.dispose) resources.add(texture.pbrMetal);
+      }
     for (const resource of resources) resource.dispose();
+    environment?.dispose();
+    pmrem?.dispose();
+    environment = null;
+    pmrem = null;
     if (box.renderer) {
       // Upstream's delayed clearDice paint must be harmless after dismissal.
       box.renderer.render = () => {};
@@ -128,6 +214,17 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   try {
     await document.fonts.load('700 32px "Source Serif 4 Title"');
     await box.initialize();
+    // Upgrade renderer & scene to match coin/stage.ts PBR studio lighting.
+    box.renderer.outputEncoding = sRGBEncoding;
+    box.renderer.toneMapping = ACESFilmicToneMapping;
+    box.renderer.toneMappingExposure = 1.02;
+    pmrem = new PMREMGenerator(box.renderer);
+    environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    box.scene.environment = environment;
+    const keyLight = new DirectionalLight(0xfff1d4, 1.35);
+    keyLight.position.set(-220, 260, 420);
+    box.scene.add(keyLight);
+
     box.camera.position.set(
       box.cameraHeight.far * 0.1,
       -box.cameraHeight.far * 0.12,
@@ -139,16 +236,31 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     const materials = box.DiceFactory.createMaterials.bind(box.DiceFactory);
     box.DiceFactory.createMaterials = (...args: unknown[]) => {
       const result = materials(...args);
-      for (const [index, material] of result.entries()) {
-        material.color.set("#ffffff");
-        material.specular?.set(colors.specular[index === 0 ? 0 : 1]);
-        material.shininess = index === 0 ? 70 : 100;
-        // Readable painted inlays; no mismatched numeral bump beneath d6 pips.
-        material.bumpScale = 0;
-        material.transparent = false;
-        material.depthTest = material.depthWrite = true;
-      }
-      return result;
+      const textures = box.DiceFactory.materials_cache[
+        Object.keys(box.DiceFactory.materials_cache).at(-1) ?? ""
+      ];
+      return result.map((material: any, index: number) => {
+        const isBevel = index === 0;
+        const map = material.map;
+        if (map) map.encoding = sRGBEncoding;
+        const cachedTex = textures?.[index];
+        const pbr = new MeshPhysicalMaterial({
+          map,
+          normalMap: cachedTex?.pbrNormal ?? null,
+          normalScale: new Vector2(0.85, 0.85),
+          metalnessMap: cachedTex?.pbrMetal ?? null,
+          metalness: isBevel ? 0.92 : finish.metalness,
+          roughness: isBevel ? 0.26 : finish.roughness,
+          clearcoat: isBevel ? 0.35 : finish.clearcoat,
+          clearcoatRoughness: isBevel ? 0.28 : finish.clearcoatRoughness,
+          envMapIntensity: finish.envMapIntensity,
+          transparent: false,
+          depthTest: true,
+          depthWrite: true,
+        });
+        material.dispose?.();
+        return pbr;
+      });
     };
     box.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     box.renderer.setSize(container.clientWidth, container.clientHeight);
@@ -182,9 +294,9 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         const center = ground.clone().project(box.camera);
         ground.x += radius;
         const edge = ground.project(box.camera);
-        const cx = (center.x * 0.5 + 0.5) * width;
-        const cy = (1 - (center.y * 0.5 + 0.5)) * height;
         const lift = Math.max(0, die.position.z - radius * 0.6);
+        const cx = (center.x * 0.5 + 0.5) * width + lift * 0.14;
+        const cy = (1 - (center.y * 0.5 + 0.5)) * height + lift * 0.18;
         const spread =
           Math.abs(edge.x - center.x) * width * 0.54 * (1 + lift / 600);
         if (!(spread > 0)) continue;
@@ -212,9 +324,14 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     throw error;
   }
   return {
-    async roll(sides: number, values: readonly number[]) {
+    async roll(
+      sides: number,
+      values: readonly number[],
+      drama: RollDrama | null = dramaForRoll(sides, values),
+    ) {
       // Upstream fixes the face before recorded playback begins. Finishing the
       // throw changes only its clock, never its trajectory or saved outcome.
+      playback.setDrama(drama);
       box.DiceFactory.baseScale = scale * (values.length > 2 ? 0.8 : 1);
       const result = await Promise.race([
         box.roll(`${values.length}d${sides}@${values.join(",")}`),
@@ -226,6 +343,26 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       if (actual.join(",") !== values.join(","))
         throw new Error("Dice rendered face mismatch");
       container.dataset.faceValues = actual.join(",");
+      // Spotlight spark ring at the landed die on dramatic rolls (Nat 20, Nat 1, doubles).
+      if (drama && box.diceList[0]) {
+        const pt = projectToScreen(
+          box.diceList[0].position.x,
+          box.diceList[0].position.y,
+          box.diceList[0].position.z,
+        );
+        if (pt) {
+          burst("sparks", {
+            x: pt.x,
+            y: pt.y,
+            count: drama === "crit" ? 32 : 20,
+            colors:
+              drama === "fumble"
+                ? ["#ff6a52", "#d7382d", "#ffae92"]
+                : ["#fff6d4", "#f5c84c", "#e6a832"],
+            power: drama === "crit" ? 0.52 : 0.36,
+          });
+        }
+      }
       // Project actual mesh vertices for cross-viewport visibility verification.
       container.dataset.landedBounds = JSON.stringify(
         box.diceList.map((die: any) => {

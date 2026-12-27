@@ -1,12 +1,22 @@
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "../presentation/motion";
+import { subscribeTilt } from "../presentation/gyro";
 
-// A rare card's foil (The Quest 2.1): a living thin-film shader over the
-// card in play, in place of the CSS sheen: colour bands that drift, a sheen
-// that sweeps across, glints that twinkle. Lazy; paused when the tab is
-// hidden; a still frame under Reduced Motion; without WebGL2 the CSS foil
-// underneath shows alone. Display only.
-export default function RareFoil() {
+const FOIL_KIND: Record<"prism" | "gold" | "silver", number> = {
+  prism: 0,
+  gold: 1,
+  silver: 2,
+};
+
+// Living tilt-reactive card foil (prism, gold leaf, silver pewter):
+// colour bands & specular sweep that react to pointer/gyro tilt and twinkle
+// with micro-glints. Lazy; paused when hidden; still under Reduced Motion;
+// without WebGL2 the CSS foil underneath shows alone. Display only.
+export default function RareFoil({
+  finish = "prism",
+}: {
+  finish?: "prism" | "gold" | "silver";
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let gone = false;
@@ -17,6 +27,9 @@ export default function RareFoil() {
       if (document.hidden) stage?.pause();
       else stage?.play();
     };
+    const unsubTilt = subscribeTilt(({ nx, ny }) => {
+      stage?.setTilt(nx, ny);
+    });
     void import("../presentation/stage/shader").then(({ runShader }) => {
       if (gone || !ref.current) return;
       try {
@@ -24,7 +37,7 @@ export default function RareFoil() {
           ref.current,
           "foil",
           { bright: "#ffffff", deep: "#000000" },
-          { still: reducedMotion(), alpha: true },
+          { still: reducedMotion(), alpha: true, kind: FOIL_KIND[finish] },
         );
       } catch {
         stage = null;
@@ -33,9 +46,10 @@ export default function RareFoil() {
     document.addEventListener("visibilitychange", hide);
     return () => {
       gone = true;
+      unsubTilt();
       document.removeEventListener("visibilitychange", hide);
       stage?.dispose();
     };
-  }, []);
+  }, [finish]);
   return <canvas ref={ref} className="rare-foil" aria-hidden="true" />;
 }

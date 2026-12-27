@@ -90,6 +90,19 @@ import { cardAccent } from "../components/cardAccent";
 import { useAnnounce } from "../components/Announcer";
 import { burst } from "../components/moments/particles";
 import { reducedMotion } from "../presentation/motion";
+import {
+  dragToFlipAngle,
+  evaluateDragFlip,
+  evaluateSwipeDiscard,
+  type DragSample,
+} from "../presentation/card-physics";
+import {
+  setPointerTilt,
+  startIdleFloat,
+  subscribeTilt,
+} from "../presentation/gyro";
+import { playSfx } from "../presentation/audio";
+import { impulseAmbient } from "../components/AmbientCanvas";
 /** Dev-only: `?flip=native` turns the face culling below off (a device
  * experiment). Always false in a production build. */
 const NATIVE_FLIP =
@@ -216,6 +229,8 @@ export function Play({
       t: number;
       moved: boolean;
       swiping: boolean;
+      flipping: boolean;
+      samples: DragSample[];
     } | null>(null),
     suppressClickUntil = useRef(0);
   // A felling Won on a plaque beat (2026-11-01): the stamp lands first,
@@ -627,27 +642,58 @@ export function Play({
     !awaitingReveal &&
     !(card.dice && !session.roll?.returned);
 
+  const canDragFlip = session.phase === "hidden" && !motion;
   const cardRectRef = useRef<DOMRect | null>(null);
   const tiltFrameRef = useRef(0);
-  const pendingTiltRef = useRef<{ x: number; y: number } | null>(null);
+  const pendingTiltRef = useRef<{ nx: number; ny: number } | null>(null);
 
-  const resetTilt = () => {
+  const applyTiltVars = (stage: HTMLDivElement, nx: number, ny: number) => {
+    const tx = -ny * 5.8;
+    const ty = nx * 5.8;
+    stage.style.setProperty("--tilt-x", `${tx.toFixed(2)}deg`);
+    stage.style.setProperty("--tilt-y", `${ty.toFixed(2)}deg`);
+    stage.style.setProperty("--light-x", `${(50 + nx * 36).toFixed(1)}%`);
+    stage.style.setProperty("--light-y", `${(50 + ny * 36).toFixed(1)}%`);
+    stage.style.setProperty("--shadow-x", `${(-nx * 14).toFixed(1)}px`);
+    stage.style.setProperty("--shadow-y", `${(18 - ny * 10).toFixed(1)}px`);
+  };
+
+  const resetTilt = (keepDiscardStart = false) => {
     if (tiltFrameRef.current) {
       cancelAnimationFrame(tiltFrameRef.current);
       tiltFrameRef.current = 0;
     }
     pendingTiltRef.current = null;
     cardRectRef.current = null;
+    setPointerTilt(null);
     const stage = stageRef.current;
     if (stage) {
       stage.style.removeProperty("--tilt-x");
       stage.style.removeProperty("--tilt-y");
-      stage.classList.remove("dragging");
+      stage.style.removeProperty("--light-x");
+      stage.style.removeProperty("--light-y");
+      stage.style.removeProperty("--shadow-x");
+      stage.style.removeProperty("--shadow-y");
+      stage.style.removeProperty("--flip-drag");
+      stage.classList.remove("dragging", "flip-dragging");
+      if (!keepDiscardStart) {
+        stage.style.removeProperty("--discard-start-x");
+        stage.style.removeProperty("--discard-start-y");
+        stage.style.removeProperty("--discard-start-rot");
+      }
     }
     const el = ref.current;
     if (el) {
       el.style.removeProperty("--drag-x");
+      el.style.removeProperty("--drag-y");
       el.style.removeProperty("--drag-rot");
+      const front = el.querySelector<HTMLElement>(".card-front");
+      const back = el.querySelector<HTMLElement>(".card-back");
+      if (front && back && !motion) {
+        const revealed = session.phase === "revealed";
+        front.style.visibility = revealed ? "visible" : "hidden";
+        back.style.visibility = revealed ? "hidden" : "visible";
+      }
     }
   };
   useEffect(() => {
@@ -660,10 +706,41 @@ export function Play({
       if (tiltFrameRef.current) cancelAnimationFrame(tiltFrameRef.current);
     };
   }, []);
+  // Subscribe to gyroscope & Balatro-style organic idle float while card is still.
   useEffect(() => {
-    resetTilt();
+    if (motion || reducedMotion()) return;
+    const unsub = subscribeTilt(({ nx, ny }) => {
+      const stage = stageRef.current;
+      if (!stage || drag.current?.swiping || drag.current?.flipping) return;
+      applyTiltVars(stage, nx, ny);
+    });
+    const stopFloat =
+      session.phase === "revealed"
+        ? startIdleFloat(() => {
+            /* subscribeTilt above writes CSS vars directly */
+          })
+        : () => {};
+    return () => {
+      unsub();
+      stopFloat();
+    };
+  }, [session.phase, motion]);
+  useEffect(() => {
+    resetTilt(motion === "discard");
     drag.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.discarded, session.phase, motion]);
+
+  const auraTone =
+    finish === "prism"
+      ? "prism"
+      : finish === "gold"
+        ? "gold"
+        : finish === "silver"
+          ? "silver"
+          : accent
+            ? "accent"
+            : null;
 
   return (
     <>
@@ -682,8 +759,12 @@ export function Play({
         <div
           ref={stageRef}
           data-deck={deckDepth(session)}
+          data-aura={auraTone ?? undefined}
           className={`card-stage ${motion ?? ""} ${returning ? "boss-return" : ""} ${choice || verdict || offers || spoils || press || rivalHold || catching || acting || likelyFace || extraList.length > 0 ? "choosing" : ""}`}
         >
+          {auraTone && session.phase === "revealed" && (
+            <div className={`card-aura aura-${auraTone}`} aria-hidden="true" />
+          )}
           <div className="deck-under" aria-hidden="true" />
           <button
             ref={ref}
@@ -697,13 +778,16 @@ export function Play({
               if (event.button && event.button !== 0) return;
               if (ref.current)
                 cardRectRef.current = ref.current.getBoundingClientRect();
+              const now = performance.now();
               drag.current = {
                 id: event.pointerId,
                 x: event.clientX,
                 y: event.clientY,
-                t: performance.now(),
+                t: now,
                 moved: false,
                 swiping: false,
+                flipping: false,
+                samples: [{ x: event.clientX, y: event.clientY, t: now }],
               };
             }}
             onPointerMove={(event) => {
@@ -736,29 +820,61 @@ export function Play({
                       ((event.clientY - r.top) / r.height - 0.5) * 2,
                     ),
                   );
-                  pendingTiltRef.current = { x: -ny * 5.5, y: nx * 5.5 };
+                  pendingTiltRef.current = { nx, ny };
                   if (!tiltFrameRef.current) {
                     tiltFrameRef.current = requestAnimationFrame(() => {
                       tiltFrameRef.current = 0;
                       const tilt = pendingTiltRef.current;
                       const currentStage = stageRef.current;
                       if (!tilt || !currentStage) return;
-                      currentStage.style.setProperty(
-                        "--tilt-y",
-                        `${tilt.y.toFixed(2)}deg`,
-                      );
-                      currentStage.style.setProperty(
-                        "--tilt-x",
-                        `${tilt.x.toFixed(2)}deg`,
-                      );
+                      applyTiltVars(currentStage, tilt.nx, tilt.ny);
+                      setPointerTilt(tilt);
                     });
                   }
                 }
               }
               if (!active || active.id !== event.pointerId) return;
+              const now = performance.now();
+              active.samples.push({ x: event.clientX, y: event.clientY, t: now });
+              if (active.samples.length > 8) active.samples.shift();
               const dx = event.clientX - active.x;
               const dy = event.clientY - active.y;
               if (!active.moved && Math.hypot(dx, dy) > 14) active.moved = true;
+
+              // Interactive drag-to-flip on a face-down card.
+              if (canDragFlip) {
+                if (
+                  !active.flipping &&
+                  Math.abs(dx) > 18 &&
+                  Math.abs(dx) > Math.abs(dy) * 1.4
+                ) {
+                  active.flipping = true;
+                  stage.classList.add("flip-dragging");
+                  try {
+                    el.setPointerCapture(event.pointerId);
+                  } catch {
+                    /* synthetic pointer */
+                  }
+                }
+                if (active.flipping) {
+                  const r =
+                    cardRectRef.current ??
+                    (cardRectRef.current = el.getBoundingClientRect());
+                  const angle = dragToFlipAngle(dx, r.width);
+                  const signed = dx < 0 ? -angle : angle;
+                  stage.style.setProperty("--flip-drag", `${signed.toFixed(1)}deg`);
+                  // Keep WebKit backface culling accurate at 90deg during drag.
+                  const front = el.querySelector<HTMLElement>(".card-front");
+                  const back = el.querySelector<HTMLElement>(".card-back");
+                  if (front && back) {
+                    const pastHalf = angle > 90;
+                    front.style.visibility = pastHalf ? "visible" : "hidden";
+                    back.style.visibility = pastHalf ? "hidden" : "visible";
+                  }
+                }
+                return;
+              }
+
               if (!canSwipeDiscard) return;
               if (
                 !active.swiping &&
@@ -776,8 +892,12 @@ export function Play({
               if (active.swiping) {
                 el.style.setProperty("--drag-x", `${dx.toFixed(1)}px`);
                 el.style.setProperty(
+                  "--drag-y",
+                  `${(dy * 0.22).toFixed(1)}px`,
+                );
+                el.style.setProperty(
                   "--drag-rot",
-                  `${Math.max(-12, Math.min(12, dx * 0.055)).toFixed(2)}deg`,
+                  `${Math.max(-14, Math.min(14, dx * 0.058)).toFixed(2)}deg`,
                 );
               }
             }}
@@ -785,24 +905,80 @@ export function Play({
               const active = drag.current;
               if (!active || active.id !== event.pointerId) return;
               const dx = event.clientX - active.x;
-              const dt = performance.now() - active.t;
-              const committed =
-                active.swiping &&
-                canSwipeDiscard &&
-                (Math.abs(dx) >= 88 || (Math.abs(dx) >= 52 && dt < 240));
+              const dy = event.clientY - active.y;
+              const now = performance.now();
+              active.samples.push({ x: event.clientX, y: event.clientY, t: now });
               drag.current = null;
-              if (committed) {
-                suppressClickUntil.current = performance.now() + 250;
-                stageRef.current?.style.setProperty(
-                  "--discard-dir",
-                  dx > 0 ? "1" : "-1",
-                );
+
+              if (active.flipping && canDragFlip) {
+                const r =
+                  cardRectRef.current ??
+                  (cardRectRef.current =
+                    ref.current?.getBoundingClientRect() ?? null);
+                const angle = dragToFlipAngle(dx, r?.width ?? 300);
+                const vx =
+                  active.samples.length >= 2
+                    ? (active.samples[active.samples.length - 1].x -
+                        active.samples[0].x) /
+                      Math.max(
+                        1,
+                        active.samples[active.samples.length - 1].t -
+                          active.samples[0].t,
+                      )
+                    : 0;
+                suppressClickUntil.current = now + 250;
                 resetTilt();
+                if (evaluateDragFlip(angle, vx)) {
+                  haptic();
+                  onTap();
+                }
+                return;
+              }
+
+              const verdict =
+                active.swiping && canSwipeDiscard
+                  ? evaluateSwipeDiscard(dx, active.samples)
+                  : null;
+              if (verdict?.commit) {
+                suppressClickUntil.current = now + 250;
+                const stage = stageRef.current;
+                if (stage) {
+                  const rot = Math.max(-14, Math.min(14, dx * 0.058));
+                  stage.style.setProperty("--discard-dir", String(verdict.dir));
+                  stage.style.setProperty(
+                    "--discard-start-x",
+                    `${dx.toFixed(1)}px`,
+                  );
+                  stage.style.setProperty(
+                    "--discard-start-y",
+                    `${(dy * 0.22).toFixed(1)}px`,
+                  );
+                  stage.style.setProperty(
+                    "--discard-start-rot",
+                    `${rot.toFixed(2)}deg`,
+                  );
+                }
+                resetTilt(true);
+                const r = stage?.getBoundingClientRect();
+                if (r) {
+                  impulseAmbient(
+                    r.left + r.width / 2,
+                    r.top + r.height / 2,
+                    verdict.dir * Math.min(260, Math.max(120, Math.abs(verdict.vx) * 240)),
+                    -40,
+                    Math.max(240, r.width * 0.9),
+                  );
+                }
+                playSfx({
+                  kind: "discard",
+                  velocity: Math.min(1.8, Math.max(0.6, Math.abs(verdict.vx) * 1.4)),
+                  pan: verdict.dir * 0.45,
+                });
                 haptic();
                 onTap();
               } else {
                 if (active.swiping || active.moved)
-                  suppressClickUntil.current = performance.now() + 250;
+                  suppressClickUntil.current = now + 250;
                 resetTilt();
               }
             }}
@@ -811,7 +987,11 @@ export function Play({
               resetTilt();
             }}
             onPointerLeave={(event) => {
-              if (event.pointerType === "mouse" && !drag.current?.swiping)
+              if (
+                event.pointerType === "mouse" &&
+                !drag.current?.swiping &&
+                !drag.current?.flipping
+              )
                 resetTilt();
             }}
             onClick={(event) => {
@@ -824,6 +1004,9 @@ export function Play({
               }
               suppressClickUntil.current = 0;
               stageRef.current?.style.removeProperty("--discard-dir");
+              stageRef.current?.style.removeProperty("--discard-start-x");
+              stageRef.current?.style.removeProperty("--discard-start-y");
+              stageRef.current?.style.removeProperty("--discard-start-rot");
               if (plaqueBlocked) {
                 // Point at the plaques instead of acting on a stray tap.
                 if (!reducedMotion())
@@ -900,6 +1083,8 @@ export function Play({
               // the face-up rotator would visibly turn it back over.
               key={session.discarded}
             >
+              <span className="card-edge card-edge-l" aria-hidden="true" />
+              <span className="card-edge card-edge-r" aria-hidden="true" />
               <span
                 className={`card-surface card-back${finish && session.phase === "hidden" ? ` foil-teaser foil-${finish}` : ""}`}
                 aria-hidden="true"
@@ -930,9 +1115,9 @@ export function Play({
                     accent={accent}
                   />
                 )}
-                {finish === "prism" && session.phase === "revealed" && (
+                {finish && session.phase === "revealed" && (
                   <Suspense fallback={null}>
-                    <RareFoil />
+                    <RareFoil finish={finish} />
                   </Suspense>
                 )}
                 {fuseLit && (

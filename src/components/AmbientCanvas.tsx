@@ -233,6 +233,9 @@ interface Mote {
   y: number;
   vx: number;
   vy: number;
+  /** Transient wake impulse velocity from card swipes, flips & dice bounces. */
+  wx: number;
+  wy: number;
   size: number;
   phase: number;
   freq: number;
@@ -242,6 +245,30 @@ interface Mote {
   kind: 0 | 1 | 2;
   rot: number;
   spin: number;
+}
+
+interface AmbientImpulse {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+}
+
+const impulseQueue: AmbientImpulse[] = [];
+
+/** Inject a fluid velocity wake into nearby ambient particles (card swipes,
+ * flips, dice bounces). Display only; no-op under Reduced Motion. */
+export function impulseAmbient(
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  radius = 190,
+): void {
+  if (typeof document === "undefined" || stillMotion()) return;
+  if (impulseQueue.length >= 12) impulseQueue.shift();
+  impulseQueue.push({ x, y, vx, vy, radius });
 }
 
 interface ShootingStar {
@@ -317,6 +344,8 @@ function spawnMote(
     y,
     vx,
     vy,
+    wx: 0,
+    wy: 0,
     size,
     phase: rand(0, Math.PI * 2),
     freq: rand(0.8, 2.4),
@@ -501,6 +530,31 @@ export function AmbientCanvas({
                 : 9;
           m.x += (m.vx + sway * swayAmp) * dt;
           m.y += m.vy * dt;
+        }
+        // Apply fluid wake impulses from card swipes, flips & dice impacts.
+        if (impulseQueue.length) {
+          for (let q = 0; q < impulseQueue.length; q++) {
+            const imp = impulseQueue[q];
+            const dx = m.x - imp.x;
+            const dy = m.y - imp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < imp.radius) {
+              const falloff = (1 - dist / imp.radius) * m.depth;
+              m.wx += imp.vx * falloff;
+              m.wy += imp.vy * falloff;
+            }
+          }
+        }
+        if (m.wx !== 0 || m.wy !== 0) {
+          m.x += m.wx * dt;
+          m.y += m.wy * dt;
+          const damp = Math.max(0, 1 - 2.6 * dt);
+          m.wx *= damp;
+          m.wy *= damp;
+          if (Math.abs(m.wx) < 0.2 && Math.abs(m.wy) < 0.2) {
+            m.wx = 0;
+            m.wy = 0;
+          }
         }
 
         // Wrap / recycle motes seamlessly at screen bounds.
@@ -796,6 +850,7 @@ export function AmbientCanvas({
           }
         }
       }
+      if (impulseQueue.length) impulseQueue.length = 0;
 
       // Rare shooting-star streaks for Starlight/Observatory, strictly on outer rim
       if (spec.behavior === "stars") {

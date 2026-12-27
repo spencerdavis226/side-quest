@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { SessionState } from "../../game/types";
 import { questRecord } from "../../game/engine";
 import {
@@ -12,6 +12,7 @@ import { EdgeMark, TypeMark } from "../LeagueMarks";
 import { typeStyle } from "../../presentation/pokemon-types";
 import { hudPlace, hudStatus } from "./model";
 import { HeartSplat, StatusButton, Track } from "./parts";
+import { Odometer } from "../Odometer";
 
 // The League's HUD (2026-11-16, rebuilt from scratch, owner: "much simpler
 // and more elegant ... collapse groups into icons and numbers"): one glass
@@ -44,6 +45,15 @@ export function LeagueHud({
   const form = questRecord(session)!.form;
   const { pulse, delta } = useHeartPulse(party.hearts);
   const share = Math.max(0, Math.min(1, party.hearts / party.max));
+  const [ghostShare, setGhostShare] = useState(share);
+  useEffect(() => {
+    if (share >= ghostShare) {
+      setGhostShare(share);
+      return;
+    }
+    const id = window.setTimeout(() => setGhostShare(share), 320);
+    return () => window.clearTimeout(id);
+  }, [share, ghostShare]);
   const tone = share > 0.5 ? "high" : share > 0.2 ? "mid" : "low";
   return (
     <header
@@ -67,6 +77,14 @@ export function LeagueHud({
             <svg className="lh-ring" viewBox="0 0 48 48">
               <circle className="ring-track" cx="24" cy="24" r="21" />
               <circle
+                className="ring-ghost"
+                cx="24"
+                cy="24"
+                r="21"
+                strokeDasharray={RING}
+                strokeDashoffset={RING * (1 - ghostShare)}
+              />
+              <circle
                 className="ring-live"
                 cx="24"
                 cy="24"
@@ -83,7 +101,9 @@ export function LeagueHud({
             <HeartSplat hearts={party.hearts} pulse={pulse} delta={delta} />
           </span>
           <span className="lh-hp-num" aria-hidden="true">
-            <b key={party.hearts}>{party.hearts}</b>
+            <b>
+              <Odometer value={party.hearts} />
+            </b>
             <small>/{party.max}</small>
           </span>
         </button>

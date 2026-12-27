@@ -63,6 +63,9 @@ const icon = (d: string) => (
 const ICONS = {
   previous: icon("M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"),
   undo: icon("M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"),
+  soundOn: icon("M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a8.5 8.5 0 0 1 0 12.4"),
+  soundOff: icon("M11 5L6 9H3v6h3l5 4V5zM16 9l5 6M21 9l-5 6"),
+  gyro: icon("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 18h4"),
   theme: icon("M4 4h16v16H4zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"),
   guide: icon(
     "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5",
@@ -74,6 +77,10 @@ export default function CrawlMenu({
   session,
   step,
   exiting,
+  muted = false,
+  onToggleSound,
+  gyro = false,
+  onToggleGyro,
   onClose,
   onPrevious,
   onUndo,
@@ -87,6 +94,10 @@ export default function CrawlMenu({
   /** The menu, or the question End game asks. */
   step: "menu" | "end";
   exiting: boolean;
+  muted?: boolean;
+  onToggleSound?: () => void;
+  gyro?: boolean;
+  onToggleGyro?: () => void;
   onClose: () => void;
   onPrevious?: () => void;
   onUndo?: () => void;
@@ -200,6 +211,20 @@ export default function CrawlMenu({
                     onUndo();
                     onClose();
                   }}
+                />
+              )}
+              {onToggleSound && (
+                <Row
+                  icon={muted ? ICONS.soundOff : ICONS.soundOn}
+                  label={muted ? "Sound: Off" : "Sound: On"}
+                  onClick={onToggleSound}
+                />
+              )}
+              {onToggleGyro && (
+                <Row
+                  icon={ICONS.gyro}
+                  label={gyro ? "Motion tilt: On" : "Motion tilt: Off"}
+                  onClick={onToggleGyro}
                 />
               )}
               {onTheme && (
