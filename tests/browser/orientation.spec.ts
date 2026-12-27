@@ -457,3 +457,64 @@ test("iPhone 15 Pro landscape clears Dynamic Island, home bar, and Safari toolba
   expect(Math.abs(safariMetrics.cardCenterX - 852 / 2)).toBeLessThanOrEqual(3);
   expect(safariMetrics.cardRatio).toBeCloseTo(3 / 2, 1);
 });
+
+test("Prologue and Completion stay centered and unclipped on iPhone landscape with asymmetric safe areas", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await page.goto("./");
+  await page.addStyleTag({
+    content: `:root { --top-safe: 0px; --right-safe: 0px; --bottom-safe: 21px; --left-safe: 59px; }`,
+  });
+
+  // Opening Prologue (The Quest): stage and footer centered dead-center, zero overflow.
+  await page.getByRole("button", { name: /^The Quest/ }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.locator(".prologue .pro-title")).toBeVisible();
+  const pro = await page.evaluate(() => {
+    const shell = document.querySelector(".prologue")!;
+    const stage = document.querySelector(".pro-stage")!.getBoundingClientRect();
+    const foot = document.querySelector(".pro-foot")!.getBoundingClientRect();
+    return {
+      overflow: shell.scrollHeight - shell.clientHeight,
+      stageCenterX: stage.left + stage.width / 2,
+      footCenterX: foot.left + foot.width / 2,
+      stageTop: stage.top,
+      footBottom: foot.bottom,
+    };
+  });
+  expect(pro.overflow).toBeLessThanOrEqual(1);
+  expect(Math.abs(pro.stageCenterX - 852 / 2)).toBeLessThanOrEqual(4);
+  expect(Math.abs(pro.footCenterX - 852 / 2)).toBeLessThanOrEqual(4);
+  expect(pro.stageTop).toBeGreaterThanOrEqual(0);
+  expect(pro.footBottom).toBeLessThanOrEqual(393);
+
+  // Ending Completion screen: symmetrically centered even with asymmetric Dynamic Island inset.
+  const [a] = corePlain;
+  let session = createSession(
+    { version: 1, packIds: ["core"], limit: 1 },
+    [a],
+    [{ ...packs[0], cardIds: [a.id] }],
+    rng("orientation:complete"),
+  );
+  session = advance(advance(session));
+  await seedSession(page, session);
+  await page.addStyleTag({
+    content: `:root { --top-safe: 0px; --right-safe: 0px; --bottom-safe: 21px; --left-safe: 59px; }`,
+  });
+  await expect(page.locator(".complete")).toBeVisible();
+  const comp = await page.evaluate(() => {
+    const root = document.querySelector("#root")!;
+    const box = document.querySelector(".complete")!.getBoundingClientRect();
+    return {
+      rootScroll: root.scrollHeight - root.clientHeight,
+      centerX: box.left + box.width / 2,
+      top: box.top,
+      bottom: box.bottom,
+    };
+  });
+  expect(comp.rootScroll).toBe(0);
+  expect(Math.abs(comp.centerX - 852 / 2)).toBeLessThanOrEqual(4);
+  expect(comp.top).toBeGreaterThanOrEqual(0);
+  expect(comp.bottom).toBeLessThanOrEqual(393);
+});

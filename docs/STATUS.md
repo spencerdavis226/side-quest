@@ -1,6 +1,21 @@
 # Current state and implementation plan
 
-Updated 2026-12-26. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2026-12-27. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2026-12-27: iPhone Landscape Adventure Moments Fit & Opening/Ending Screen Centering
+
+- **Opening & Ending Screen Centering (`src/presentation/prologue.css`, `src/presentation/landscape.css`):**
+  - Switched `.prologue`, `.app:has(.setup)`, and `.app:has(.complete)` in landscape to symmetric horizontal safe-area padding (`max(22–24px, var(--left-safe), var(--right-safe))`) so asymmetric iPhone Dynamic Island insets never push opening or ending screens off-center.
+  - Changed `.pro-stage` and `.pro-foot:not(:has(.pro-roads))` in landscape to `width: fit-content; max-width: min(100%, 780px); margin: 0 auto` so short titles/copy stay dead-center instead of anchoring to the left edge of a 780px track; tightened art/typography/road-card clamps for short iPhone Safari toolbar heights (`320px`).
+  - Changed `.app:has(.setup)` and `.app:has(.complete)` to `justify-content: safe center` (preventing top clipping on tall Quest/League recaps) and compacted `.complete-main` crawl spacing and `.chronicle-seal` wax stamp in landscape.
+- **Adventure Scenes, Moments & Endings Landscape Fit (`src/presentation/moments.css`, `src/presentation/landscape.css`):**
+  - Added a comprehensive `@media (orientation: landscape) and (min-aspect-ratio: 6 / 5)` layout block in `src/presentation/moments.css` scaling all adventure moments and endings by `vh` instead of portrait `vw` offsets: **Evolution**, **Level Up / Forge** (fixes `.forge-mark` top clipping and `.forge-line` bottom clipping), **VS Entrance** (replaces width-relative `-14%`/`+16%` `margin-top` with `-3vh`/`+3vh` so hero/foe plates never clip off-screen), **Legendary / Boss Gate / Ambush**, **Type Clash**, **Send In** (fixes `.sendin-bonus` bottom clipping), **Omen / Starter Ball / Adventurer Tarot**, **Badge & Loot**, **Team Faint & Join**, **Jinx**, **Doubles / Door / Press / By a Thread**, **Natural 20 / 1**, **all 5 Endings** (`Hall of Fame`, `Survived`, `Whiteout`, `Wiped`, `Toast`), and **The Quest 2.0/2.1 scenes** (`Lair`, `Enraged`, `Wanted`, `Dragon Move`, `Lore`, `Ally`, `Fallen`, `Map Opens` 300×380 scroll, `Road So Far` + `.company-pennants`, `Echo`, `Hidden`, `Rivals`).
+  - Scaled `.point-countdown` (`.point-num`, `.point-ring`, `.point-word`) and `.chronicle-seal` to `vh` in `landscape.css`.
+- **Tests (`tests/browser/orientation.spec.ts`):**
+  - Added an iPhone 15 Pro landscape test (`852×393` with asymmetric `--left-safe: 59px; --right-safe: 0px`) asserting horizontal centering and zero clipping on both Prologue and Completion screens.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (69/69 files), and `BASE_PATH=/side-quest/ npm run build` (**10,975 KiB runtime**, **184.7 KiB gzip initial**, **595.9 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; portrait rules (`< 6/5` aspect) are completely untouched.
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 7 back-referenced card fronts once Nano Banana quota resets).
 
 ## Done 2026-12-26: AAA Polish Phase E — Tabletop Shaders, Fuse Sparks, Ink Secrets & Museum Polish (All 5 AAA Phases Complete)
 

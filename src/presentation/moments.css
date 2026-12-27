@@ -6326,3 +6326,598 @@
 .rival-fly-items.gone {
   opacity: 0;
 }
+
+/* ==========================================================================
+   Landscape & Short-Viewport Moment & Ending Fit (iPhone / iPad / Apple TV)
+   Portrait rules above size elements with `vw` and vertical offsets assuming
+   a tall portrait phone. In landscape (especially iPhone 844x390 / 852x320),
+   1vw is >2x larger while height is short; scale by `vh` so every adventure
+   scene, moment, and ending stays centered and unclipped.
+   ========================================================================== */
+@media (orientation: landscape) and (min-aspect-ratio: 6 / 5) {
+  .moment {
+    --moment-pad-x: max(20px, var(--left-safe, 0px), var(--right-safe, 0px));
+  }
+  .moment .type-mark {
+    --mark-size: clamp(46px, 21vh, 108px);
+  }
+  .still-plaque {
+    padding: clamp(12px, 3.5vh, 18px) clamp(20px, 4vw, 28px);
+    max-width: min(86vw, 560px);
+  }
+  .still-plaque strong {
+    font-size: clamp(24px, 8.5vh, 42px);
+  }
+
+  /* --- Evolution (League) --- */
+  .evo-kicker {
+    top: max(8px, calc(4% + var(--top-safe, env(safe-area-inset-top))));
+    font-size: clamp(15px, 5vh, 28px);
+  }
+  .evo-rays {
+    top: 38%;
+  }
+  .evo-orb {
+    top: 38%;
+    width: clamp(84px, 32vh, 180px);
+    height: clamp(84px, 32vh, 180px);
+    margin: calc(clamp(84px, 32vh, 180px) / -2) 0 0
+      calc(clamp(84px, 32vh, 180px) / -2);
+  }
+  .evo-title {
+    top: calc(38% + clamp(52px, 19vh, 108px));
+    gap: 4px;
+  }
+  .evo-title strong {
+    font-size: clamp(26px, 11vh, 66px);
+  }
+  .evo-title span {
+    font-size: clamp(13px, 4.2vh, 20px);
+  }
+  .evo-hint {
+    bottom: max(8px, var(--bottom-safe, env(safe-area-inset-bottom)));
+    font-size: clamp(12px, 3.4vh, 17px);
+  }
+
+  /* --- Level Up: The Forge (Quest) --- */
+  .forge-mark {
+    top: max(6px, calc(4% + var(--top-safe, env(safe-area-inset-top))));
+    width: clamp(42px, 14vh, 86px);
+  }
+  .forge-kicker {
+    top: calc(20% + var(--top-safe, env(safe-area-inset-top)));
+    font-size: clamp(15px, 4.8vh, 26px);
+  }
+  .forge-plate {
+    min-width: min(72vw, 440px);
+    padding: clamp(10px, 3vh, 22px) clamp(18px, 4vw, 28px);
+  }
+  .forge-plate > span {
+    font-size: clamp(26px, 9.5vh, 54px);
+  }
+  .forge-change {
+    top: calc(50% + clamp(36px, 13vh, 80px));
+    font-size: clamp(14px, 4.2vh, 20px);
+  }
+  .forge-line {
+    top: calc(50% + clamp(64px, 23vh, 130px));
+    font-size: clamp(13px, 3.8vh, 19px);
+  }
+
+  /* --- VS Entrance (League) --- */
+  .vs-who {
+    gap: clamp(10px, 2.5vw, 18px);
+    padding: 0 calc(12% + var(--moment-pad-x));
+  }
+  .vs-panel.hero .vs-who {
+    margin-top: -3vh;
+  }
+  .vs-panel.foe .vs-who {
+    margin-top: 3vh;
+  }
+  .vs-who .type-mark {
+    --mark-size: clamp(38px, 14vh, 68px);
+  }
+  .vs-who small,
+  .vs-badge {
+    font-size: clamp(12px, 3.6vh, 17px);
+  }
+  .vs-who strong {
+    font-size: clamp(24px, 9vh, 50px);
+  }
+  .vs-badge img {
+    width: clamp(18px, 5.5vh, 26px);
+    height: clamp(18px, 5.5vh, 26px);
+  }
+  .vs-mark {
+    font-size: clamp(54px, 22vh, 136px);
+  }
+
+  /* --- Legendary Entrance (League) --- */
+  .legend-kicker {
+    top: 18%;
+    font-size: clamp(13px, 4vh, 20px);
+  }
+  .legend-name {
+    font-size: clamp(34px, 14vh, 80px);
+  }
+  .moment .legend-type {
+    top: calc(50% + clamp(40px, 15vh, 88px));
+    --mark-size: clamp(38px, 15vh, 68px);
+  }
+
+  /* --- Boss Gate & Ambush (Quest / League) --- */
+  .gate-sign {
+    margin-top: -8vh;
+  }
+  .gate-board {
+    min-width: min(68vw, 420px);
+    padding: clamp(12px, 3.2vh, 20px) clamp(20px, 4vw, 28px);
+  }
+  .gate-board small {
+    font-size: clamp(12px, 3.6vh, 17px);
+  }
+  .gate-board strong {
+    font-size: clamp(26px, 10vh, 52px);
+  }
+  .ambush-word strong {
+    font-size: clamp(44px, 18vh, 98px);
+  }
+  .ambush-word small {
+    font-size: clamp(15px, 5vh, 24px);
+  }
+
+  /* --- Type Clash (League) --- */
+  .clash-side {
+    top: 38%;
+    margin-top: calc(clamp(46px, 21vh, 108px) / -2);
+  }
+  .clash-word {
+    top: calc(38% + clamp(38px, 16vh, 86px));
+    gap: 4px;
+  }
+  .clash-word strong {
+    font-size: clamp(22px, 8.5vh, 46px);
+  }
+  .clash-word small {
+    font-size: clamp(13px, 4vh, 19px);
+  }
+
+  /* --- Send In (League & Quest Ally) --- */
+  .sendin-arc,
+  .sendin-light,
+  .moment .sendin-mark {
+    top: 38%;
+  }
+  .mini-ball {
+    --size: clamp(44px, 16vh, 78px);
+  }
+  .moment .sendin-mark {
+    margin-top: calc(clamp(46px, 21vh, 108px) / -2);
+  }
+  .sendin-medal {
+    width: min(24vh, 110px);
+  }
+  .sendin-word {
+    top: calc(38% + clamp(40px, 16vh, 84px));
+    font-size: clamp(26px, 9.5vh, 52px);
+  }
+  .sendin-bonus {
+    top: calc(38% + clamp(74px, 27vh, 138px));
+    font-size: clamp(18px, 6vh, 30px);
+  }
+
+  /* --- Omen / Starter Ball / Adventurer Tarot --- */
+  .omen-roll,
+  .omen-beam,
+  .tarot {
+    top: 38%;
+  }
+  .omen-ballbody {
+    --size: clamp(66px, 24vh, 126px);
+  }
+  .tarot-back {
+    --w: clamp(56px, 19vh, 112px);
+  }
+  .omen-name {
+    top: calc(38% + clamp(50px, 19vh, 104px));
+  }
+  .omen-name small {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .omen-name strong {
+    font-size: clamp(28px, 10vh, 56px);
+  }
+
+  /* --- Badge & Loot --- */
+  .badge-rays,
+  .badge-coin {
+    top: 38%;
+  }
+  .badge-coin {
+    width: clamp(80px, 28vh, 156px);
+    height: clamp(80px, 28vh, 156px);
+    margin: calc(clamp(80px, 28vh, 156px) / -2) 0 0
+      calc(clamp(80px, 28vh, 156px) / -2);
+  }
+  .badge-words {
+    top: calc(38% + clamp(50px, 18vh, 96px));
+  }
+  .badge-words strong {
+    font-size: clamp(26px, 9.5vh, 50px);
+  }
+  .badge-words small {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .loot-item {
+    top: 38%;
+    width: clamp(56px, 20vh, 98px);
+    height: clamp(56px, 20vh, 98px);
+    margin: calc(clamp(56px, 20vh, 98px) / -2) 0 0
+      calc(clamp(56px, 20vh, 98px) / -2);
+  }
+  .loot-words {
+    top: calc(38% + clamp(38px, 14vh, 72px));
+  }
+  .loot-words small {
+    font-size: clamp(12px, 3.6vh, 17px);
+  }
+  .loot-words strong {
+    font-size: clamp(24px, 8.5vh, 44px);
+  }
+
+  /* --- Team Faint & Join (League) --- */
+  .faint-halo,
+  .faint-mark {
+    top: 34%;
+  }
+  .faint-mark {
+    margin: calc(clamp(46px, 21vh, 108px) / -2) 0 0
+      calc(clamp(46px, 21vh, 108px) / -2);
+  }
+  .faint-words {
+    top: calc(34% + clamp(36px, 15vh, 74px));
+    gap: 4px;
+  }
+  .faint-words small {
+    font-size: clamp(12px, 3.6vh, 17px);
+  }
+  .faint-words strong {
+    font-size: clamp(24px, 8.5vh, 46px);
+  }
+  .faint-words span {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .join-light,
+  .join-vessel,
+  .join-mark {
+    top: 36%;
+  }
+  .join-vessel {
+    --w: clamp(62px, 22vh, 114px);
+  }
+  .join-mark {
+    margin: calc(clamp(46px, 21vh, 108px) / -2) 0 0
+      calc(clamp(46px, 21vh, 108px) / -2);
+  }
+  .join-words {
+    top: calc(36% + clamp(42px, 15vh, 78px));
+  }
+  .join-words small {
+    font-size: clamp(12px, 3.6vh, 17px);
+  }
+  .join-words strong {
+    font-size: clamp(26px, 9vh, 50px);
+  }
+  .join-words span {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+
+  /* --- Jinx, Doubles, Bookcase Door, Press, By a Thread, Milestone --- */
+  .jinx-scroll {
+    padding: clamp(14px, 4vh, 24px) 22px;
+    gap: 6px;
+  }
+  .jinx-scroll small {
+    font-size: clamp(12px, 3.4vh, 16px);
+  }
+  .jinx-scroll strong {
+    font-size: clamp(22px, 7.5vh, 36px);
+  }
+  .jinx-scroll > span:not(.jinx-seal) {
+    font-size: clamp(14px, 4vh, 19px);
+  }
+  .jinx-seal {
+    --s: clamp(40px, 13vh, 60px);
+  }
+  .jinx-lifts {
+    top: calc(50% + clamp(50px, 18vh, 98px));
+    font-size: clamp(22px, 8vh, 40px);
+  }
+  .moment-doubles {
+    --die: clamp(48px, 18vh, 88px);
+  }
+  .pair-word {
+    font-size: clamp(32px, 12vh, 66px);
+  }
+  .door-room strong {
+    font-size: clamp(26px, 10vh, 54px);
+  }
+  .moment-press {
+    --coin: clamp(44px, 15vh, 74px);
+  }
+  .press-words strong {
+    font-size: clamp(26px, 10vh, 54px);
+  }
+  .thread-heart {
+    top: 30%;
+    width: clamp(56px, 19vh, 102px);
+    height: clamp(56px, 19vh, 102px);
+    margin: calc(clamp(56px, 19vh, 102px) / -2) 0 0
+      calc(clamp(56px, 19vh, 102px) / -2);
+  }
+  .thread-trace {
+    top: calc(30% + clamp(36px, 13vh, 66px));
+    height: clamp(26px, 9vh, 48px);
+  }
+  .thread-words {
+    top: calc(30% + clamp(68px, 24vh, 122px));
+  }
+  .thread-words strong {
+    font-size: clamp(26px, 9.5vh, 52px);
+  }
+  .thread-words span {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .moment-milestone {
+    padding-top: max(12px, calc(var(--top-safe, env(safe-area-inset-top)) + 10px));
+  }
+  .milestone-cloth strong {
+    font-size: clamp(24px, 8.5vh, 44px);
+  }
+
+  /* --- Natural 20 & Natural 1 --- */
+  .natural-word {
+    margin-top: -2vh;
+  }
+  .natural-word small {
+    font-size: clamp(14px, 5.5vh, 34px);
+  }
+  .natural-word strong {
+    font-size: clamp(84px, 38vh, 250px);
+  }
+  .fumble .natural-word strong {
+    font-size: clamp(96px, 44vh, 290px);
+  }
+
+  /* --- Endings (Hall of Fame, Survived, Whiteout, Wiped, Toast) --- */
+  .hall-title {
+    top: max(6px, calc(3% + var(--top-safe, env(safe-area-inset-top))));
+  }
+  .hall-title small {
+    font-size: clamp(11px, 3vh, 16px);
+  }
+  .hall-title strong {
+    font-size: clamp(26px, 9.5vh, 68px);
+  }
+  .hall-plinth {
+    top: 23%;
+    gap: clamp(4px, 1.5vh, 12px);
+  }
+  .hall-plinth .type-mark {
+    --mark-size: clamp(44px, 16vh, 100px);
+  }
+  .hall-plinth strong {
+    font-size: clamp(18px, 6.5vh, 44px);
+  }
+  .hall-badges {
+    top: 54%;
+    padding: 0 var(--moment-pad-x);
+  }
+  .hall-badge {
+    width: clamp(24px, 8.5vh, 46px);
+    height: clamp(24px, 8.5vh, 46px);
+  }
+  .ending-stats {
+    top: 68%;
+    max-width: min(92vw, 720px);
+    margin-inline: auto;
+    padding: 0 var(--moment-pad-x);
+    gap: 6px 8px;
+  }
+  .ending-stats dt {
+    font-size: clamp(10px, 2.8vh, 14px);
+  }
+  .ending-stats dd {
+    font-size: clamp(20px, 7.5vh, 40px);
+  }
+  .ending-eye {
+    width: min(44vh, 240px);
+  }
+  .ending-words {
+    top: max(12px, calc(12% + var(--top-safe, env(safe-area-inset-top))));
+    padding: 0 var(--moment-pad-x);
+  }
+  .ending-words small {
+    font-size: clamp(12px, 3.4vh, 17px);
+    margin-bottom: 4px;
+  }
+  .ending-words strong,
+  .ending-words em {
+    font-size: clamp(28px, 10.5vh, 68px);
+  }
+  .ending-trophies {
+    top: 58%;
+    padding: 0 var(--moment-pad-x) 8px;
+    gap: 6px;
+  }
+  .ending-trophy {
+    padding: clamp(4px, 1.2vh, 8px) clamp(8px, 2vw, 12px);
+    font-size: clamp(13px, 3.6vh, 18px);
+  }
+  .whiteout-words {
+    font-size: clamp(32px, 12vh, 68px);
+  }
+  .wiped-words {
+    top: 16%;
+  }
+  .wiped-words .wiped-ballad {
+    margin: 8px 16px 0;
+    font-size: clamp(13px, 3.6vh, 18px);
+  }
+  .wiped-candles {
+    top: 66%;
+  }
+  .wiped-candle {
+    height: clamp(32px, 11vh, 54px);
+  }
+  .toast-mug {
+    top: 38%;
+    width: clamp(110px, 38vh, 220px);
+    margin: calc(clamp(110px, 38vh, 220px) * -0.5) 0 0
+      calc(clamp(110px, 38vh, 220px) * -0.5);
+  }
+  .toast-words {
+    top: calc(38% + clamp(54px, 19vh, 102px));
+    font-size: clamp(32px, 11vh, 66px);
+  }
+
+  /* --- The Quest 2.0 / 2.1 Scenes & Moments (Dragons, Map, Road, Rivals) --- */
+  .moment-entrance.lair {
+    gap: clamp(4px, 1.5vh, 10px);
+    padding: 12px var(--moment-pad-x);
+  }
+  .lair-eye {
+    width: min(70vh, 380px);
+  }
+  .lair-kicker,
+  .lair-tally {
+    font-size: clamp(12px, 3.4vh, 17px);
+  }
+  .lair-name {
+    font-size: clamp(28px, 10.5vh, 60px);
+  }
+  .lair-scales i {
+    width: clamp(12px, 3.8vh, 18px);
+    height: clamp(15px, 4.6vh, 22px);
+  }
+  .moment-enraged {
+    gap: clamp(6px, 2vh, 12px);
+    padding: 0 var(--moment-pad-x);
+  }
+  .enraged-eye {
+    width: min(66vh, 360px);
+  }
+  .enraged-word {
+    font-size: clamp(26px, 10vh, 54px);
+  }
+  .enraged-line {
+    font-size: clamp(13px, 3.8vh, 19px);
+  }
+  .moment-wanted {
+    gap: clamp(6px, 1.8vh, 10px);
+    padding: 0 var(--moment-pad-x);
+  }
+  .wanted-kicker {
+    font-size: clamp(12px, 3.4vh, 17px);
+  }
+  .wanted-name {
+    font-size: clamp(26px, 10vh, 50px);
+  }
+  .wanted-lair {
+    font-size: clamp(14px, 4vh, 20px);
+  }
+  .dragonmove-name {
+    font-size: clamp(26px, 9.5vh, 48px);
+  }
+  .dragonmove-note {
+    font-size: clamp(12px, 3.2vh, 15px);
+  }
+  .moment-lore,
+  .moment-ally,
+  .moment-fallen,
+  .moment-rival {
+    gap: clamp(6px, 2vh, 12px);
+    padding: 0 var(--moment-pad-x);
+  }
+  .lore-stone {
+    width: min(56vh, 260px);
+  }
+  .lore-line {
+    font-size: clamp(20px, 7vh, 36px);
+  }
+  .ally-medal-wrap {
+    width: min(28vh, 134px);
+  }
+  .fallen-medal-wrap {
+    width: min(24vh, 108px);
+  }
+  .ally-name,
+  .fallen-name,
+  .rival-name {
+    font-size: clamp(24px, 9vh, 48px);
+  }
+  .ally-line,
+  .fallen-line,
+  .rival-line {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .fallen-candle {
+    margin-top: clamp(10px, 3vh, 22px);
+  }
+  .moment-map,
+  .moment-road {
+    gap: clamp(6px, 1.8vh, 10px);
+    padding: 0 var(--moment-pad-x);
+  }
+  .map-scroll {
+    width: min(60vh, 280px);
+  }
+  .road-strip {
+    --w: min(54vh, 260px);
+  }
+  .road-name {
+    font-size: clamp(22px, 8vh, 40px);
+  }
+  .road-words {
+    font-size: clamp(13px, 3.8vh, 18px);
+  }
+  .pennant {
+    width: clamp(32px, 10.5vh, 68px);
+  }
+  .echo-quill {
+    top: 14%;
+    width: min(16vh, 76px);
+  }
+  .echo-earlier {
+    font-size: clamp(16px, 5.5vh, 28px);
+  }
+  .echo-title {
+    font-size: clamp(24px, 8.5vh, 44px);
+  }
+  .moment-hidden,
+  .moment-deed {
+    padding: 0 var(--moment-pad-x)
+      max(14px, calc(10vh + var(--bottom-safe, env(safe-area-inset-bottom))));
+  }
+  .hidden-line,
+  .deed-words {
+    font-size: clamp(14px, 4vh, 19px);
+  }
+  .rival-medal-wrap {
+    width: min(28vh, 136px);
+  }
+  .rival-redo .rival-line {
+    margin-top: clamp(8px, 3vh, 22px);
+  }
+  .redo-stamp strong,
+  .betrayal-words {
+    font-size: clamp(30px, 11vh, 62px);
+  }
+  .race-count {
+    height: clamp(46px, 16vh, 92px);
+  }
+  .race-count b {
+    font-size: clamp(40px, 15vh, 84px);
+  }
+}
