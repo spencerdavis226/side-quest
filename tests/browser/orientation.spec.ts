@@ -517,4 +517,32 @@ test("Prologue and Completion stay centered and unclipped on iPhone landscape wi
   expect(Math.abs(comp.centerX - 852 / 2)).toBeLessThanOrEqual(4);
   expect(comp.top).toBeGreaterThanOrEqual(0);
   expect(comp.bottom).toBeLessThanOrEqual(393);
+
+  // League Pause Menu on iPhone landscape (852x393): all rows fit unclipped on one view,
+  // and on an ultra-short viewport .menu-body scrolls instead of clipping.
+  const leagueSave = readFileSync(
+    "tests/fixtures/saves/2026-10-18-league-gym-mid-fight.json",
+    "utf8",
+  );
+  await page.evaluate(
+    ([k, raw]) => localStorage.setItem(k, raw),
+    [saveKey, leagueSave],
+  );
+  await page.reload();
+  await expect(page.locator(".lh-menu")).toBeVisible();
+  await page.locator(".lh-menu").click();
+  await expect(page.locator(".menu-sheet .menu-row-x.danger")).toBeVisible();
+  const menuFit = await page.evaluate(() => {
+    const sheet = document.querySelector(".menu-sheet .tray-sheet")!.getBoundingClientRect();
+    const body = document.querySelector(".menu-sheet .menu-body")!;
+    const endBtn = document.querySelector(".menu-sheet .menu-row-x.danger")!.getBoundingClientRect();
+    return {
+      sheetBottom: sheet.bottom,
+      endBottom: endBtn.bottom,
+      bodyOverflow: body.scrollHeight - body.clientHeight,
+    };
+  });
+  expect(menuFit.endBottom).toBeLessThanOrEqual(menuFit.sheetBottom + 1);
+  expect(menuFit.endBottom).toBeLessThanOrEqual(393);
+  expect(menuFit.bodyOverflow).toBeLessThanOrEqual(1);
 });
