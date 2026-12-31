@@ -764,8 +764,8 @@ export function AmbientCanvas({
         else if (m.x > w + 20) m.x = -20;
 
         // Parallax draw position reacts gently to live tilt / gyro.
-        const px = m.x + tiltX * 16 * m.depth;
-        const py = m.y + tiltY * 12 * m.depth;
+        const px = m.x + tiltX * 11 * m.depth;
+        const py = m.y + tiltY * 8 * m.depth;
 
         const pulse =
           spec.behavior === "stars" ||
@@ -1187,9 +1187,9 @@ export function ForegroundBokeh({
         if (o.x < -pad) o.x = w + pad;
         else if (o.x > w + pad) o.x = -pad;
 
-        // Inverted stronger parallax makes foreground bokeh float in front of the table.
-        const px = o.x - tiltX * 28 * o.depth;
-        const py = o.y - tiltY * 22 * o.depth;
+        // Inverted gentle parallax makes foreground bokeh float in front of the table.
+        const px = o.x - tiltX * 18 * o.depth;
+        const py = o.y - tiltY * 14 * o.depth;
         const mask = rimBokehWeight(px, py, w, h);
         if (mask <= 0.01) continue;
 

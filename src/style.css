@@ -470,7 +470,7 @@ p {
 .card-stage {
   position: relative;
   isolation: isolate;
-  perspective: 1150px;
+  perspective: 1400px;
   /* Width-limited on tall screens, height-limited on short ones (a Safari tab
      with its toolbar showing is about 650px tall on a 6.1in iPhone). The
      220px floor keeps the rules readable on tiny viewports, which scroll. The
