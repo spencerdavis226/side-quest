@@ -469,7 +469,7 @@ p {
 .card-stage {
   position: relative;
   isolation: isolate;
-  perspective: 1600px;
+  perspective: 820px;
   /* Width-limited on tall screens, height-limited on short ones (a Safari tab
      with its toolbar showing is about 650px tall on a 6.1in iPhone). The
      220px floor keeps the rules readable on tiny viewports, which scroll. The
@@ -624,8 +624,8 @@ p {
     0 4px 0 var(--ui-card-shadow-1, #5b3c25),
     0 7px 0 var(--ui-card-shadow-2, #281b11),
     var(--shadow-x, 0px) var(--shadow-y, 18px) 24px #0007,
-    calc(var(--shadow-x, 0px) * 1.4) calc(var(--shadow-y, 18px) + 17px) 48px
-      #0005;
+    calc(var(--shadow-x, 0px) * 1.45) calc(var(--shadow-y, 18px) + 18px) 48px
+      #0006;
   transform-style: preserve-3d;
   transition: transform var(--motion-flip, 560ms)
     cubic-bezier(0.45, 0.05, 0.3, 1);
@@ -634,22 +634,40 @@ p {
   transition: none;
   transform: translateY(-10px) rotateY(var(--flip-drag, 0deg));
 }
+.back .card-rotator {
+  transform: translate3d(
+      var(--tilt-shift-x, 0px),
+      var(--tilt-shift-y, 0px),
+      0
+    )
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+}
 .face .card-rotator {
-  transform: rotateX(var(--tilt-x, 0deg))
+  transform: translate3d(
+      var(--tilt-shift-x, 0px),
+      var(--tilt-shift-y, 0px),
+      0
+    )
+    rotateX(var(--tilt-x, 0deg))
     rotateY(calc(180deg + var(--tilt-y, 0deg)));
 }
-/* Crisp pointer/gyro tilt once the card has settled face up; flip keeps --motion-flip. */
+/* Smooth glide back to rest once settled; flip keeps --motion-flip. */
 .card-stage:not(.flip):not(.deal):not(.discard):not(.flip-dragging)
-  .face
   .card-rotator {
-  transition: transform 150ms ease-out;
+  transition: transform 200ms ease-out;
 }
-/* Physical 3D gilded card stock edges visible mid-flip at ~90deg. */
+/* Live gyro/pointer/idle streams are smoothed in JS at 60fps with zero CSS lag. */
+.card-stage.tilting:not(.flip):not(.deal):not(.discard):not(.flip-dragging)
+  .card-rotator {
+  transition: none;
+}
+/* Physical 3D gilded card stock edges visible mid-flip and during strong tilt. */
 .card-edge {
   position: absolute;
   top: 4%;
   bottom: 4%;
-  width: 3px;
+  width: 4px;
   pointer-events: none;
   background: linear-gradient(
     180deg,
@@ -659,15 +677,15 @@ p {
     var(--ui-metal-hi, #f8e2ad) 82%,
     var(--ui-metal-lo, #7b582c)
   );
-  opacity: 0;
+  opacity: var(--edge-opacity, 0);
   transition: opacity 120ms ease;
 }
 .card-edge-l {
-  left: -1.5px;
+  left: -2px;
   transform: rotateY(-90deg);
 }
 .card-edge-r {
-  right: -1.5px;
+  right: -2px;
   transform: rotateY(90deg);
 }
 .card-stage.flip .card-edge,
@@ -689,14 +707,17 @@ p {
   min-width: 0;
 }
 .card-back {
+  position: relative;
+  overflow: hidden;
   background-image: var(--card-back-art, url("/art/card-back.webp"));
-  transform: rotateY(0deg) translateZ(1.5px);
+  transform: rotateY(0deg) translateZ(2px);
 }
 .card-front {
-  transform: rotateY(180deg) translateZ(1.5px);
+  transform: rotateY(180deg) translateZ(2px);
   color: #372412;
 }
-/* Tilt-reactive radial specular sheen across the revealed card surface. */
+/* Tilt-reactive specular gloss sweep & directional lighting across both faces. */
+.card-back::before,
 .card-front::before {
   content: "";
   position: absolute;
@@ -704,13 +725,40 @@ p {
   border-radius: inherit;
   pointer-events: none;
   z-index: 5;
-  background: radial-gradient(
-    circle at var(--light-x, 50%) var(--light-y, 35%),
-    rgb(255 248 232 / 0.14),
-    rgb(255 248 232 / 0.03) 42%,
-    transparent 68%
-  );
+  opacity: var(--glare-alpha, 0);
+  background:
+    linear-gradient(
+      122deg,
+      transparent calc(var(--glare-pos, 50%) - 26%),
+      rgb(255 248 228 / 0.14) calc(var(--glare-pos, 50%) - 10%),
+      rgb(255 252 242 / 0.42) var(--glare-pos, 50%),
+      rgb(255 248 228 / 0.14) calc(var(--glare-pos, 50%) + 10%),
+      transparent calc(var(--glare-pos, 50%) + 26%)
+    ),
+    radial-gradient(
+      circle at var(--light-x, 50%) var(--light-y, 35%),
+      rgb(255 250 236 / 0.34),
+      rgb(255 248 232 / 0.08) 38%,
+      rgb(18 10 4 / 0.18) 88%
+    );
+  mix-blend-mode: soft-light;
+}
+.card-back::before {
   mix-blend-mode: screen;
+  background:
+    linear-gradient(
+      122deg,
+      transparent calc(var(--glare-pos, 50%) - 24%),
+      rgb(255 246 222 / 0.12) calc(var(--glare-pos, 50%) - 9%),
+      rgb(255 252 238 / 0.32) var(--glare-pos, 50%),
+      rgb(255 246 222 / 0.12) calc(var(--glare-pos, 50%) + 9%),
+      transparent calc(var(--glare-pos, 50%) + 24%)
+    ),
+    radial-gradient(
+      circle at var(--light-x, 50%) var(--light-y, 35%),
+      rgb(255 248 228 / 0.24),
+      transparent 64%
+    );
 }
 .flip .game-card {
   animation: lift-turn var(--motion-flip, 560ms)

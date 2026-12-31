@@ -7,8 +7,13 @@ import {
 } from "../src/presentation/card-physics";
 import {
   getTilt,
+  getTiltSource,
+  mapOrientationAngles,
+  recenterGyro,
+  setGyroEnabled,
   setPointerTilt,
   subscribeTilt,
+  type TiltSource,
 } from "../src/presentation/gyro";
 import {
   chooseLength,
@@ -64,15 +69,83 @@ describe("card gesture physics", () => {
 });
 
 describe("unified tilt bus", () => {
-  it("clamps and broadcasts pointer tilt to subscribers", () => {
-    const seen: { nx: number; ny: number }[] = [];
-    const unsub = subscribeTilt((v) => seen.push(v));
+  it("clamps and broadcasts pointer tilt and source to subscribers", () => {
+    const seen: { nx: number; ny: number; source: TiltSource }[] = [];
+    const unsub = subscribeTilt((v, source) => seen.push({ ...v, source }));
     setPointerTilt({ nx: 1.8, ny: -2.4 });
     expect(getTilt()).toEqual({ nx: 1, ny: -1 });
+    expect(getTiltSource()).toBe("pointer");
     setPointerTilt(null);
     expect(getTilt()).toEqual({ nx: 0, ny: 0 });
+    expect(getTiltSource()).toBe("none");
     expect(seen.length).toBeGreaterThanOrEqual(3);
+    expect(seen.some((e) => e.source === "pointer")).toBe(true);
     unsub();
+  });
+
+  it("maps portrait and landscape device orientation axes to screen roll/pitch", () => {
+    expect(mapOrientationAngles(45, 12, 0)).toEqual({ roll: 12, pitch: 45 });
+    expect(mapOrientationAngles(45, 12, 90)).toEqual({ roll: 45, pitch: -12 });
+    expect(mapOrientationAngles(45, 12, 270)).toEqual({ roll: -45, pitch: 12 });
+    expect(mapOrientationAngles(45, 12, 180)).toEqual({
+      roll: -12,
+      pitch: -45,
+    });
+  });
+
+  it("responds strongly to modest wrist tilts and holds deflection without drifting flat", () => {
+    const handlers: Record<string, Set<(e: unknown) => void>> = {};
+    const prevWindow = globalThis.window;
+    const prevDoc = globalThis.document;
+    Object.defineProperty(globalThis, "document", {
+      value: { hidden: false },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, "window", {
+      value: {
+        DeviceOrientationEvent: function DeviceOrientationEvent() {},
+        screen: { orientation: { angle: 0 } },
+        matchMedia: () => ({ matches: false }),
+        addEventListener: (type: string, fn: (e: unknown) => void) => {
+          (handlers[type] ??= new Set()).add(fn);
+        },
+        removeEventListener: (type: string, fn: (e: unknown) => void) => {
+          handlers[type]?.delete(fn);
+        },
+      },
+      configurable: true,
+    });
+    try {
+      setGyroEnabled(true);
+      const emitOrient = (beta: number, gamma: number) => {
+        for (const fn of handlers["deviceorientation"] ?? []) {
+          fn({ beta, gamma });
+        }
+      };
+      // Establish resting baseline at beta=45, gamma=0.
+      emitOrient(45, 0);
+      expect(getTiltSource()).toBe("gyro");
+      // Tilt 11 degrees right over ~15 frames (~250ms) and hold steady.
+      for (let i = 0; i < 30; i++) emitOrient(45, 11);
+      expect(getTilt().nx).toBeGreaterThan(0.85);
+      // Holding the tilt another ~1 second stays strong instead of flattening out.
+      for (let i = 0; i < 60; i++) emitOrient(45, 11);
+      expect(getTilt().nx).toBeGreaterThan(0.75);
+      // Recentering zeroes out the new posture cleanly.
+      recenterGyro();
+      emitOrient(45, 11);
+      expect(getTilt()).toEqual({ nx: 0, ny: 0 });
+    } finally {
+      setGyroEnabled(false);
+      Object.defineProperty(globalThis, "window", {
+        value: prevWindow,
+        configurable: true,
+      });
+      Object.defineProperty(globalThis, "document", {
+        value: prevDoc,
+        configurable: true,
+      });
+    }
   });
 });
 

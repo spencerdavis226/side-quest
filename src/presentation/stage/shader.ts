@@ -130,19 +130,19 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(q.x * aspect, q.y);
   float t = time * 0.12;
-  float n = fbm(p * 3.0 + t + tilt * 0.35);
-  float shift = dot(tilt, vec2(0.55, -0.45));
-  float bands = q.x * 1.3 + q.y * 0.9 + n * 0.6 - t * 1.8 + shift * 1.4;
+  float n = fbm(p * 3.0 + t + tilt * 0.72);
+  float shift = dot(tilt, vec2(1.15, -0.95));
+  float bands = q.x * 1.3 + q.y * 0.9 + n * 0.6 - t * 1.8 + shift * 1.8;
   // Tilt-driven sheen plus gentle periodic sweep.
-  float sweepPos = fract(t * 0.75) * 2.6 - 0.8 + shift * 0.65;
+  float sweepPos = fract(t * 0.75) * 2.6 - 0.8 + shift * 1.1;
   float diag = (q.x + 1.0 - q.y) * 0.5;
-  float sweep = smoothstep(0.2, 0.0, abs(sweepPos - diag));
-  float spec = smoothstep(0.42, 0.0, length(q - (vec2(0.5) + tilt * vec2(0.32, -0.32))));
-  // Glints: tiny stars that twinkle and shift subtly with tilt.
+  float sweep = smoothstep(0.24, 0.0, abs(sweepPos - diag));
+  float spec = smoothstep(0.48, 0.0, length(q - (vec2(0.5) + tilt * vec2(0.5, -0.5))));
+  // Glints: tiny stars that twinkle and shift vividly with tilt.
   vec2 g = p * vec2(34.0, 34.0);
   vec2 cell = floor(g);
   float h = hash(cell);
-  float tw = 0.5 + 0.5 * sin(time * 3.0 + h * 40.0 + shift * 8.0);
+  float tw = 0.5 + 0.5 * sin(time * 3.0 + h * 40.0 + shift * 11.0);
   float star = step(0.962, h) * smoothstep(0.12, 0.0, length(fract(g) - 0.5)) * tw;
 
   vec3 c;

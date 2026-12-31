@@ -100,6 +100,7 @@ import {
   setPointerTilt,
   startIdleFloat,
   subscribeTilt,
+  type TiltSource,
 } from "../presentation/gyro";
 import { playSfx } from "../presentation/audio";
 import { impulseAmbient } from "../components/AmbientCanvas";
@@ -647,15 +648,57 @@ export function Play({
   const tiltFrameRef = useRef(0);
   const pendingTiltRef = useRef<{ nx: number; ny: number } | null>(null);
 
-  const applyTiltVars = (stage: HTMLDivElement, nx: number, ny: number) => {
-    const tx = -ny * 5.8;
-    const ty = nx * 5.8;
+  const applyTiltVars = (
+    stage: HTMLDivElement,
+    nx: number,
+    ny: number,
+    source: TiltSource,
+  ) => {
+    const isGyro = source === "gyro";
+    const isIdle = source === "idle";
+    const maxY = isGyro ? 22 : isIdle ? 14 : 15;
+    const maxX = isGyro ? 19 : isIdle ? 12 : 13;
+    const shiftX = isGyro ? 14 : isIdle ? 6 : 8;
+    const shiftY = isGyro ? 11 : isIdle ? 5 : 6;
+    const shadowX = isGyro ? 44 : isIdle ? 22 : 32;
+    const shadowY = isGyro ? 30 : isIdle ? 16 : 22;
+    const glareBoost = isGyro ? 1 : isIdle ? 0.55 : 0.9;
+    const tx = -ny * maxX;
+    const ty = nx * maxY;
+    const mag = Math.min(1, Math.hypot(nx, ny));
+    stage.classList.toggle("tilting", source !== "none" && mag > 0.015);
     stage.style.setProperty("--tilt-x", `${tx.toFixed(2)}deg`);
     stage.style.setProperty("--tilt-y", `${ty.toFixed(2)}deg`);
-    stage.style.setProperty("--light-x", `${(50 + nx * 36).toFixed(1)}%`);
-    stage.style.setProperty("--light-y", `${(50 + ny * 36).toFixed(1)}%`);
-    stage.style.setProperty("--shadow-x", `${(-nx * 14).toFixed(1)}px`);
-    stage.style.setProperty("--shadow-y", `${(18 - ny * 10).toFixed(1)}px`);
+    stage.style.setProperty("--tilt-shift-x", `${(nx * shiftX).toFixed(1)}px`);
+    stage.style.setProperty("--tilt-shift-y", `${(ny * shiftY).toFixed(1)}px`);
+    stage.style.setProperty("--light-x", `${(50 + nx * 46).toFixed(1)}%`);
+    stage.style.setProperty("--light-y", `${(50 + ny * 46).toFixed(1)}%`);
+    stage.style.setProperty(
+      "--glare-pos",
+      `${(50 + (nx * 0.72 + ny * 0.48) * 58).toFixed(1)}%`,
+    );
+    stage.style.setProperty("--glare-alpha", `${(mag * glareBoost).toFixed(3)}`);
+    stage.style.setProperty(
+      "--edge-opacity",
+      `${Math.min(0.88, Math.abs(nx) * 1.15).toFixed(2)}`,
+    );
+    stage.style.setProperty("--shadow-x", `${(-nx * shadowX).toFixed(1)}px`);
+    stage.style.setProperty("--shadow-y", `${(22 - ny * shadowY).toFixed(1)}px`);
+  };
+
+  const clearTiltVars = (stage: HTMLDivElement) => {
+    stage.classList.remove("tilting");
+    stage.style.removeProperty("--tilt-x");
+    stage.style.removeProperty("--tilt-y");
+    stage.style.removeProperty("--tilt-shift-x");
+    stage.style.removeProperty("--tilt-shift-y");
+    stage.style.removeProperty("--light-x");
+    stage.style.removeProperty("--light-y");
+    stage.style.removeProperty("--glare-pos");
+    stage.style.removeProperty("--glare-alpha");
+    stage.style.removeProperty("--edge-opacity");
+    stage.style.removeProperty("--shadow-x");
+    stage.style.removeProperty("--shadow-y");
   };
 
   const resetTilt = (keepDiscardStart = false) => {
@@ -665,15 +708,9 @@ export function Play({
     }
     pendingTiltRef.current = null;
     cardRectRef.current = null;
-    setPointerTilt(null);
     const stage = stageRef.current;
     if (stage) {
-      stage.style.removeProperty("--tilt-x");
-      stage.style.removeProperty("--tilt-y");
-      stage.style.removeProperty("--light-x");
-      stage.style.removeProperty("--light-y");
-      stage.style.removeProperty("--shadow-x");
-      stage.style.removeProperty("--shadow-y");
+      clearTiltVars(stage);
       stage.style.removeProperty("--flip-drag");
       stage.classList.remove("dragging", "flip-dragging");
       if (!keepDiscardStart) {
@@ -695,6 +732,7 @@ export function Play({
         back.style.visibility = revealed ? "hidden" : "visible";
       }
     }
+    setPointerTilt(null);
   };
   useEffect(() => {
     const clearRect = () => {
@@ -706,13 +744,18 @@ export function Play({
       if (tiltFrameRef.current) cancelAnimationFrame(tiltFrameRef.current);
     };
   }, []);
+  useEffect(() => {
+    resetTilt(motion === "discard");
+    drag.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.discarded, session.phase, motion]);
   // Subscribe to gyroscope & Balatro-style organic idle float while card is still.
   useEffect(() => {
     if (motion || reducedMotion()) return;
-    const unsub = subscribeTilt(({ nx, ny }) => {
+    const unsub = subscribeTilt(({ nx, ny }, source) => {
       const stage = stageRef.current;
       if (!stage || drag.current?.swiping || drag.current?.flipping) return;
-      applyTiltVars(stage, nx, ny);
+      applyTiltVars(stage, nx, ny, source);
     });
     const stopFloat =
       session.phase === "revealed"
@@ -725,11 +768,6 @@ export function Play({
       stopFloat();
     };
   }, [session.phase, motion]);
-  useEffect(() => {
-    resetTilt(motion === "discard");
-    drag.current = null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.discarded, session.phase, motion]);
 
   const auraTone =
     finish === "prism"
@@ -795,12 +833,12 @@ export function Play({
               const stage = stageRef.current;
               const el = ref.current;
               if (!stage || !el) return;
-              // Gentle 3D tilt-to-inspect on revealed cards (mouse hover or touch hold).
+              // Vivid 3D tilt-to-inspect on both face-down and revealed cards.
               const active = drag.current;
               if (
-                session.phase === "revealed" &&
-                (event.pointerType === "mouse" ||
-                  (active?.id === event.pointerId && !active.swiping))
+                !active?.swiping &&
+                !active?.flipping &&
+                (event.pointerType === "mouse" || active?.id === event.pointerId)
               ) {
                 const r =
                   cardRectRef.current ??
@@ -825,9 +863,7 @@ export function Play({
                     tiltFrameRef.current = requestAnimationFrame(() => {
                       tiltFrameRef.current = 0;
                       const tilt = pendingTiltRef.current;
-                      const currentStage = stageRef.current;
-                      if (!tilt || !currentStage) return;
-                      applyTiltVars(currentStage, tilt.nx, tilt.ny);
+                      if (!tilt || !stageRef.current) return;
                       setPointerTilt(tilt);
                     });
                   }
@@ -1018,7 +1054,10 @@ export function Play({
                     ],
                     { duration: 240, easing: "ease-out" },
                   );
-              } else if (!awaitingReveal) onTap();
+              } else if (!awaitingReveal) {
+                if (stageRef.current) clearTiltVars(stageRef.current);
+                onTap();
+              }
             }}
             aria-disabled={
               !!choice ||

@@ -2,6 +2,23 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Drastically Stronger 3D Motion Tilt, Landscape Gyro & Specular Glare
+
+- **Gyroscope Engine & iOS Recovery (`src/presentation/gyro.ts`, `src/screens/GameDialogs.tsx`):**
+  - Mapped device `(beta, gamma)` into screen-aligned `(roll, pitch)` across portrait (`0°`/`180°`) and landscape (`90°`/`270°`) orientations (`mapOrientationAngles`), resetting the resting baseline on orientation change (`recenterGyro`).
+  - Increased sensitivity (`22° → 11°` full-scale wrist tilt), replaced fast per-frame baseline drift (`0.008`/frame, which cancelled held tilts within ~1.4 s) with slow time-based drift (`τ = 16 s`, 5× slower while actively tilted), and added snappy `50 ms` JS low-pass smoothing.
+  - Added automatic one-shot iOS Safari `DeviceOrientationEvent.requestPermission()` recovery on the first tap when `prefs.gyro` was restored from storage without active sensor events (e.g., after PWA relaunch), plus immediate `setGyroEnabled(true)` on toggle grant.
+  - Added `TiltSource` (`"gyro" | "pointer" | "idle" | "none"`) broadcast so gyro, pointer, and idle float scale independently.
+- **Dramatic 3D Tilt, Face-Down Support, Glare & Foil (`src/screens/Play.tsx`, `src/style.css`, `src/presentation/landscape.css`, `src/presentation/stage/shader.ts`):**
+  - Tightened 3D perspective (`1600px → 820px` portrait, `960px` landscape) and expanded max tilt (`5.8° → ±22° Y / ±19° X` for gyro, `±15° / ±13°` for pointer, `±5°` for idle float) alongside floating parallax shift over the deck (`±14px / ±11px`), wider moving tabletop shadows (`±44px / ±30px`), and gilded 3D card edges (`--edge-opacity`) visible during strong tilt.
+  - Enabled 3D tilt and specular lighting on **both face-down (`.back`) and face-up (`.face`) cards**, replaced the laggy `150ms` CSS transition fighting 60 Hz gyro updates with zero-lag `.tilting` streaming (keeping `200ms` glide-back on release and `560ms` `.flip` untouched), and fixed `resetTilt` ordering so live gyro isn't wiped on card settle.
+  - Replaced the subtle `0.14` front radial glow with a moving diagonal specular gloss sweep + directional lighting across both `.card-front::before` and `.card-back::before`, and boosted WebGL2 `RareFoil` tilt coupling.
+- **Tests & Verification (`tests/card-physics.test.ts`):**
+  - Added unit tests for portrait/landscape axis mapping, tilt source tracking, high-sensitivity wrist tilt, and held-tilt stability.
+  - Verified: `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (69/69 files, 879/879 tests), and `BASE_PATH=/side-quest/ npm run build` (**11,001 KiB runtime**, **185.6 KiB gzip initial**, **596.1 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; Reduced Motion still disables tilt and idle float cleanly, and `.flip` clears tilt vars synchronously before turning.
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 6 back-referenced card fronts once Nano Banana quota resets; see below).
+
 ## Done 2026-12-31: Milestone 10.3 (WIP — 9 of 15): Ship Back-Referenced VIP Card Front
 
 - **VIP Back-Referenced Playing-Card Front (`src/presentation/art/vip-front.webp`, `src/presentation/art/landscape/vip-front.webp`, `scripts/deck-pairs-art.ts`):**
