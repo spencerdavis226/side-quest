@@ -69,6 +69,7 @@ import {
   loadInstallHelpDismissed,
 } from "./app/install-help";
 import { Atmosphere } from "./components/Atmosphere";
+import { computeTension } from "./presentation/lighting";
 import { crawlScene, lairScene } from "./components/crawlTheme";
 import { dragonStyle } from "./presentation/dragon-colors";
 import { Setup } from "./screens/Setup";
@@ -485,6 +486,8 @@ function App() {
               : (crawlScene(display) ??
                 (activeQuest ? undefined : nightTheme.scene))
         }
+        tableTheme={tableMode ?? "tavern"}
+        tension={computeTension(display)}
         lair={lair}
       />
       <Announcer />

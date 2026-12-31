@@ -103,6 +103,7 @@ import {
   type TiltSource,
 } from "../presentation/gyro";
 import { playSfx } from "../presentation/audio";
+import { flashLight } from "../presentation/lighting";
 import { impulseAmbient } from "../components/AmbientCanvas";
 /** Dev-only: `?flip=native` turns the face culling below off (a device
  * experiment). Always false in a production build. */
@@ -139,13 +140,16 @@ const STAMP_MS = 1100;
 /** Tactile particle micro-burst (Phase 10); automatically quiet under Reduced
  * Motion or in hidden tabs. */
 function emitBurst(
-  preset: "sparks" | "coins" | "confetti" | "motes",
+  preset: "sparks" | "coins" | "confetti" | "motes" | "dust" | "flare",
   options?: {
     x?: number;
     y?: number;
     count?: number;
     colors?: string[];
     power?: number;
+    angle?: number;
+    spread?: number;
+    radius?: number;
   },
 ) {
   if (reducedMotion()) return;
@@ -286,7 +290,28 @@ export function Play({
     const rect = stageRef.current?.getBoundingClientRect();
     const cx = rect ? rect.left + rect.width / 2 : undefined;
     const cy = rect ? rect.top + rect.height * 0.36 : undefined;
+    const midY = rect ? rect.top + rect.height * 0.5 : undefined;
+    // Every card flip kicks a subtle deck-edge dust puff and soft tabletop glow.
+    if (cx !== undefined && midY !== undefined) {
+      impulseAmbient(cx, midY, 0, -90, Math.max(200, (rect?.width ?? 240) * 0.95));
+      emitBurst("dust", {
+        x: cx,
+        y: midY,
+        count: 6,
+        colors: ["#f5e2ba", "#d9b882"],
+        power: 0.24,
+      });
+      flashLight({
+        x: cx,
+        y: midY,
+        color: finish === "prism" ? "#d6a4ff" : finish === "silver" ? "#b8dcff" : "#ffe2a4",
+        intensity: finish ? 0.68 : 0.32,
+        radius: finish ? 0.46 : 0.36,
+        duration: finish ? 480 : 320,
+      });
+    }
     if (card.lastCall) {
+      emitBurst("flare", { x: cx, y: cy, colors: ["#fff4c4", "#f5c84c"] });
       emitBurst("confetti", {
         x: cx,
         y: cy,
@@ -302,6 +327,7 @@ export function Play({
         power: 0.7,
       });
     } else if (card.pot) {
+      emitBurst("flare", { x: cx, y: cy, colors: ["#ffe090", "#ff6878"] });
       emitBurst("sparks", {
         x: cx,
         y: cy,
@@ -310,6 +336,7 @@ export function Play({
         power: 0.62,
       });
     } else if (card.planted) {
+      emitBurst("flare", { x: cx, y: cy, colors: ["#d8b4ff", "#98c8ff"] });
       emitBurst("sparks", {
         x: cx,
         y: cy,
@@ -325,8 +352,31 @@ export function Play({
         colors: ["#a8c8ff", "#d4e4ff", "#8aa4e8"],
         power: 0.55,
       });
+    } else if (finish) {
+      const foilColors =
+        finish === "prism"
+          ? ["#e2b8ff", "#8ee0ff", "#fff6d8"]
+          : finish === "silver"
+            ? ["#d6ecff", "#9ac4f8", "#ffffff"]
+            : ["#fff2b8", "#f5c84c", "#e09a28"];
+      emitBurst("flare", { x: cx, y: cy, colors: foilColors });
+      emitBurst("sparks", {
+        x: cx,
+        y: cy,
+        count: 18,
+        colors: foilColors,
+        power: 0.52,
+      });
     }
-  }, [session.phase, card.id, card.lastCall, card.pot, card.planted, card.secret]);
+  }, [
+    session.phase,
+    card.id,
+    card.lastCall,
+    card.pot,
+    card.planted,
+    card.secret,
+    finish,
+  ]);
   useEffect(() => {
     const returned = !!session.roll?.returned;
     const justSettled = !prevReturnedRef.current && returned;
@@ -682,6 +732,9 @@ export function Play({
       "--edge-opacity",
       `${Math.min(0.55, Math.abs(nx) * 0.65).toFixed(2)}`,
     );
+    stage.style.setProperty("--rim-x", `${(nx * 6.5).toFixed(2)}px`);
+    stage.style.setProperty("--rim-y", `${(ny * 6.5).toFixed(2)}px`);
+    stage.style.setProperty("--aura-opacity", `${(0.56 + mag * 0.36).toFixed(2)}`);
     stage.style.setProperty("--shadow-x", `${(-nx * shadowX).toFixed(1)}px`);
     stage.style.setProperty("--shadow-y", `${(19 - ny * shadowY).toFixed(1)}px`);
   };
@@ -697,6 +750,9 @@ export function Play({
     stage.style.removeProperty("--glare-pos");
     stage.style.removeProperty("--glare-alpha");
     stage.style.removeProperty("--edge-opacity");
+    stage.style.removeProperty("--rim-x");
+    stage.style.removeProperty("--rim-y");
+    stage.style.removeProperty("--aura-opacity");
     stage.style.removeProperty("--shadow-x");
     stage.style.removeProperty("--shadow-y");
   };
@@ -997,13 +1053,32 @@ export function Play({
                 resetTilt(true);
                 const r = stage?.getBoundingClientRect();
                 if (r) {
+                  const sx = r.left + r.width / 2;
+                  const sy = r.top + r.height / 2;
                   impulseAmbient(
-                    r.left + r.width / 2,
-                    r.top + r.height / 2,
+                    sx,
+                    sy,
                     verdict.dir * Math.min(260, Math.max(120, Math.abs(verdict.vx) * 240)),
                     -40,
                     Math.max(240, r.width * 0.9),
                   );
+                  emitBurst("sparks", {
+                    x: sx + verdict.dir * r.width * 0.25,
+                    y: sy,
+                    count: 9,
+                    colors: ["#fff4d0", "#f2c96a", "#ffe6a8"],
+                    power: 0.42,
+                    angle: verdict.dir > 0 ? 0 : Math.PI,
+                    spread: 0.85,
+                  });
+                  flashLight({
+                    x: sx + verdict.dir * r.width * 0.35,
+                    y: sy,
+                    color: "#ffe2a0",
+                    intensity: 0.36,
+                    radius: 0.32,
+                    duration: 280,
+                  });
                 }
                 playSfx({
                   kind: "discard",

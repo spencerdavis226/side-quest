@@ -35,9 +35,10 @@
   --stud-size: 56px;
   /* The crawl's strip of chips under the header. */
   --strip-h: 34px;
-  /* Stacking above the table: banners, the dice, the party's flush, the
-     moments layer (one full-screen moment, its particles, a prize flying
+  /* Stacking above the table: rim foreground bokeh, banners, the dice, the party's
+     flush, the moments layer (one full-screen moment, its particles, a prize flying
      into the strip) and the timer's blast. */
+  --z-foreground-fx: 4;
   --z-banner: 5;
   --z-dice: 40;
   --z-pulse: 41;
@@ -537,43 +538,47 @@ p {
 }
 .card-aura {
   position: absolute;
-  inset: -7%;
-  border-radius: calc(var(--card-radius) * 1.35);
+  inset: -8%;
+  border-radius: calc(var(--card-radius) * 1.4);
   z-index: -4;
   pointer-events: none;
-  opacity: 0.62;
-  filter: blur(26px);
-  transition: opacity 360ms ease;
+  opacity: var(--aura-opacity, 0.62);
+  filter: blur(28px);
+  transition: opacity 280ms ease;
 }
 .card-aura.aura-gold {
   background: radial-gradient(
     ellipse at var(--light-x, 50%) var(--light-y, 45%),
-    rgb(255 212 108 / 0.48),
-    rgb(214 148 44 / 0.16) 58%,
+    rgb(255 218 118 / 0.56),
+    rgb(214 148 44 / 0.2) 56%,
     transparent 78%
   );
 }
 .card-aura.aura-silver {
   background: radial-gradient(
     ellipse at var(--light-x, 50%) var(--light-y, 45%),
-    rgb(186 218 255 / 0.44),
-    rgb(112 152 214 / 0.16) 58%,
+    rgb(194 224 255 / 0.52),
+    rgb(112 152 214 / 0.2) 56%,
     transparent 78%
   );
 }
 .card-aura.aura-prism {
   background: radial-gradient(
     ellipse at var(--light-x, 50%) var(--light-y, 45%),
-    rgb(212 152 255 / 0.48),
-    rgb(116 196 255 / 0.22) 55%,
+    rgb(218 162 255 / 0.56),
+    rgb(116 196 255 / 0.26) 54%,
     transparent 78%
   );
 }
 .card-aura.aura-accent {
   background: radial-gradient(
     ellipse at var(--light-x, 50%) var(--light-y, 45%),
-    color-mix(in srgb, var(--ui-accent-glow, #e8b85c) 55%, transparent),
-    transparent 74%
+    color-mix(
+      in srgb,
+      var(--light-bounce, var(--ui-accent-glow, #e8b85c)) 58%,
+      transparent
+    ),
+    transparent 75%
   );
 }
 .game-card {
@@ -618,13 +623,13 @@ p {
   height: 100%;
   min-height: 0;
   border-radius: var(--card-radius);
-  /* The lifted card owns its shadow so it foreshortens with the turn and
-     shifts opposite the live light/tilt angle. */
+  /* Two-layer grounded contact AO + lifted cast shadow shifting opposite tilt. */
   box-shadow:
+    0 2px 5px rgb(0 0 0 / 0.52),
     0 4px 0 var(--ui-card-shadow-1, #5b3c25),
     0 7px 0 var(--ui-card-shadow-2, #281b11),
     var(--shadow-x, 0px) var(--shadow-y, 18px) 24px #0007,
-    calc(var(--shadow-x, 0px) * 1.45) calc(var(--shadow-y, 18px) + 18px) 48px
+    calc(var(--shadow-x, 0px) * 1.45) calc(var(--shadow-y, 18px) + 18px) 52px
       #0006;
   transform-style: preserve-3d;
   transition: transform var(--motion-flip, 560ms)
@@ -716,7 +721,9 @@ p {
   transform: rotateY(180deg) translateZ(2px);
   color: #372412;
 }
-/* Tilt-reactive specular gloss sweep & directional lighting across both faces. */
+/* Material-aware tilt specular sweep + colored Fresnel rim light across both faces.
+   Outer metallic frame rails & clasps catch bright theme-key glints while the
+   matte parchment center stays velvety and crisp to read. */
 .card-back::before,
 .card-front::before {
   content: "";
@@ -726,6 +733,11 @@ p {
   pointer-events: none;
   z-index: 5;
   opacity: var(--glare-alpha, 0);
+  box-shadow:
+    inset var(--rim-x, 0px) var(--rim-y, 0px) 16px -4px
+      color-mix(in srgb, var(--light-rim, #ffd488) 76%, transparent),
+    inset calc(var(--rim-x, 0px) * -0.45) calc(var(--rim-y, 0px) * -0.45) 14px
+      -6px rgb(8 4 2 / 0.48);
   background:
     linear-gradient(
       122deg,
@@ -745,6 +757,11 @@ p {
 }
 .card-back::before {
   mix-blend-mode: screen;
+  box-shadow:
+    inset var(--rim-x, 0px) var(--rim-y, 0px) 22px -3px
+      color-mix(in srgb, var(--light-rim, #ffd488) 90%, transparent),
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--light-rim, #ffd488) 32%, transparent);
   background:
     linear-gradient(
       122deg,

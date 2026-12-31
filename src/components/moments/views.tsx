@@ -18,6 +18,7 @@ import {
   type BurstOptions,
 } from "./particles";
 import { flyTo, flyTarget } from "./fly";
+import { flashLight } from "../../presentation/lighting";
 import { reducedMotion } from "../../presentation/motion";
 import {
   pokemonTypes,
@@ -466,17 +467,44 @@ function Natural({ m, scale, onDone }: ViewProps<"natural">) {
   useTimeline(
     crit
       ? [
-          [260, () => at(word.current, "sparks", { count: 70, power: 1.2 })],
+          [
+            260,
+            () => {
+              flashLight({
+                color: "#ffe47a",
+                intensity: 1.3,
+                radius: 0.68,
+                duration: 680,
+              });
+              at(word.current, "shockwave", {
+                count: 2,
+                colors: ["#fff6d4", "#f2c94c"],
+              });
+              at(word.current, "flare", { colors: ["#fff8dc", "#f2c94c"] });
+              at(word.current, "sparks", { count: 70, power: 1.2 });
+            },
+          ],
           [300, () => at(word.current, "confetti", { count: 36, power: 0.9 })],
         ]
       : [
           [
             520,
-            () =>
+            () => {
+              flashLight({
+                color: "#e62420",
+                intensity: 1.15,
+                radius: 0.6,
+                duration: 580,
+              });
+              at(word.current, "shockwave", {
+                count: 1,
+                colors: ["#ff4438", "#8a1a10"],
+              });
               at(word.current, "shards", {
                 count: 22,
                 colors: ["#5a0a06", "#2a0402", "#8a1a10"],
-              }),
+              });
+            },
           ],
         ],
     scale,
@@ -902,6 +930,13 @@ function Gate({ m, scale, onDone }: ViewProps<"entrance">) {
       [
         470,
         () => {
+          flashLight({
+            y: window.innerHeight * 0.94,
+            color: "#ff9a38",
+            intensity: 1.05,
+            radius: 0.56,
+            duration: 540,
+          });
           burst("streaks", {
             y: window.innerHeight * 0.97,
             count: 22,
@@ -1011,7 +1046,30 @@ function Clash({ m, scale, onDone }: ViewProps<"clash">) {
             count: even ? 30 : 56,
             power: even ? 0.6 : 1,
           });
-          if (!even) burst("streaks", { x, y, count: 24, power: 1.2 });
+          if (!even) {
+            flashLight({
+              x,
+              y,
+              color:
+                m.edge === "advantage"
+                  ? pokemonTypes[m.mine].light
+                  : pokemonTypes[m.theirs].light,
+              intensity: 1.1,
+              radius: 0.54,
+              duration: 500,
+            });
+            burst("flare", {
+              x,
+              y,
+              colors: [
+                m.edge === "advantage"
+                  ? pokemonTypes[m.mine].light
+                  : pokemonTypes[m.theirs].light,
+                "#ffffff",
+              ],
+            });
+            burst("streaks", { x, y, count: 24, power: 1.2 });
+          }
           if (!even)
             at(loser.current, "shards", {
               count: 22,
@@ -1235,7 +1293,21 @@ function Badge({ m, scale, onDone }: ViewProps<"badge">) {
   const [gone, setGone] = useState(false);
   useTimeline(
     [
-      [520, () => at(coin.current, "sparks", { count: 64, power: 1.1 })],
+      [
+        520,
+        () => {
+          flashLight({
+            color: pokemonTypes[m.type ?? "normal"].light,
+            intensity: 1.1,
+            radius: 0.6,
+            duration: 600,
+          });
+          at(coin.current, "flare", {
+            colors: ["#fff8dc", pokemonTypes[m.type ?? "normal"].light],
+          });
+          at(coin.current, "sparks", { count: 64, power: 1.1 });
+        },
+      ],
       [
         1350,
         () => {

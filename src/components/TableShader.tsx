@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "../presentation/motion";
+import { subscribeTilt } from "../presentation/gyro";
 import type { TableShaderSpec } from "../presentation/stage/scenes";
 
-/** Lazy low-res WebGL2 tabletop lighting overlay (caustics, canopy god-rays,
- * arcane sigil rings, hearth waves, celestial aurora). Automatically pauses
- * when hidden/idle or under Reduced Motion, and degrades cleanly without WebGL2. */
+/** Lazy low-res WebGL2 tabletop lighting overlay (caustics, canopy, arcane,
+ * hearth, aurora, speakeasy, vip, cathedral, stadium, syndicate, mist) with
+ * live 4-slot dynamic point lights, gyro light parallax, and tension coupling.
+ * Automatically pauses when hidden/idle or under Reduced Motion. */
 export default function TableShader({
   spec,
   paused,
@@ -20,6 +22,9 @@ export default function TableShader({
   useEffect(() => {
     if (reducedMotion()) return;
     let gone = false;
+    const unsubTilt = subscribeTilt(({ nx, ny }) => {
+      stageRef.current?.setTilt(nx, ny);
+    });
     void import("../presentation/stage/shader").then(({ runShader }) => {
       if (gone || !ref.current) return;
       try {
@@ -27,7 +32,7 @@ export default function TableShader({
           ref.current,
           spec.scene,
           { bright: spec.bright, deep: spec.deep },
-          { still: false, alpha: true },
+          { still: false, alpha: true, sceneLights: true },
         );
         stageRef.current = s;
         if (paused) s?.pause();
@@ -37,6 +42,7 @@ export default function TableShader({
     });
     return () => {
       gone = true;
+      unsubTilt();
       stageRef.current?.dispose();
       stageRef.current = null;
     };

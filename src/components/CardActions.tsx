@@ -4,6 +4,7 @@ import type { CardDefinition } from "../game/types";
 import { timerSeconds } from "../game/timer";
 import { stillMotion } from "../presentation/motion";
 import { playSfx } from "../presentation/audio";
+import { flashLight } from "../presentation/lighting";
 import { burst, clearParticles } from "./moments/particles";
 
 // Secret and timed cards. Both are table activities, not game state: nothing
@@ -86,9 +87,24 @@ export function useCardActions(card: CardDefinition, key: string) {
           burst("sparks", {
             x: sx,
             y: sy,
-            count: 4,
-            colors: ["#fff4c4", "#ffaa38", "#ff5228"],
-            power: 0.14,
+            count: 5,
+            colors: ["#fff6cc", "#ffaa38", "#ff5228"],
+            power: 0.16,
+          });
+          burst("smoke", {
+            x: sx,
+            y: sy,
+            count: 1,
+            colors: ["#d8c4a8"],
+            power: 0.12,
+          });
+          flashLight({
+            x: sx,
+            y: sy,
+            color: "#ff9a34",
+            intensity: 0.62,
+            radius: 0.25,
+            duration: 240,
           });
         }
       }
@@ -104,6 +120,48 @@ export function useCardActions(card: CardDefinition, key: string) {
     if (card.secret) {
       playSfx({ kind: "secret", phase: holding ? "hold" : "release" });
     }
+  }, [holding, card.secret]);
+  // Interactive warm candlelight lantern while holding to read a Secret card.
+  useEffect(() => {
+    if (!holding || !card.secret) return;
+    document.documentElement.classList.add("secret-candlelight");
+    if (stillMotion()) {
+      return () => {
+        document.documentElement.classList.remove("secret-candlelight");
+      };
+    }
+    let frame = 0;
+    let lastEmit = 0;
+    const step = (now: number) => {
+      if (!document.hidden && now - lastEmit >= 210) {
+        lastEmit = now;
+        const cardEl = document.querySelector<HTMLElement>(".game-card");
+        const r = cardEl?.getBoundingClientRect();
+        const cx = r ? r.left + r.width / 2 : window.innerWidth / 2;
+        const cy = r ? r.top + r.height * 0.52 : window.innerHeight * 0.5;
+        flashLight({
+          x: cx + (Math.random() - 0.5) * 28,
+          y: cy + (Math.random() - 0.5) * 22,
+          color: "#ffba58",
+          intensity: 0.58 + Math.random() * 0.18,
+          radius: 0.44,
+          duration: 300,
+        });
+        burst("embers", {
+          x: cx + (Math.random() - 0.5) * (r ? r.width * 0.4 : 80),
+          y: cy + (r ? r.height * 0.15 : 40),
+          count: 2,
+          colors: ["#ffe6a4", "#ffaa44", "#fff4d0"],
+          power: 0.18,
+        });
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.documentElement.classList.remove("secret-candlelight");
+    };
   }, [holding, card.secret]);
   useEffect(() => {
     // Never leave a secret on screen when the app loses the finger's focus.
@@ -297,6 +355,17 @@ function Blast({ fuse }: { fuse: boolean }) {
     if (stillMotion()) return;
     const main = document.querySelector("main.app");
     if (fuse) {
+      flashLight({
+        color: "#ff8c2c",
+        intensity: 1.35,
+        radius: 0.72,
+        duration: 680,
+      });
+      burst("shockwave", {
+        count: 2,
+        colors: ["#fff0b8", "#ff6a1a"],
+      });
+      burst("flare", { colors: ["#fff4cc", "#ffaa38"] });
       burst("sparks", {
         count: 120,
         power: 1.4,
@@ -320,6 +389,12 @@ function Blast({ fuse }: { fuse: boolean }) {
         { duration: 420, easing: "ease-out" },
       );
     } else {
+      flashLight({
+        color: "#9ae8e8",
+        intensity: 0.9,
+        radius: 0.56,
+        duration: 460,
+      });
       burst("sparks", { count: 50, colors: ["#f5e5bd", "#7fd0d0"] });
       main?.animate?.(
         [
@@ -354,8 +429,20 @@ export function PointCountdown({ onDone }: { onDone: () => void }) {
     const ids = [
       setTimeout(() => {
         const r = word.current?.getBoundingClientRect();
+        const cx = r ? r.left + r.width / 2 : undefined;
+        const cy = r ? r.top + r.height / 2 : undefined;
+        flashLight({
+          x: cx,
+          y: cy,
+          color: "#ffe47a",
+          intensity: 1.15,
+          radius: 0.64,
+          duration: 560,
+        });
+        burst("flare", { x: cx, y: cy, colors: ["#fff6cc", "#f2c94c"] });
         burst("sparks", {
-          ...(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : {}),
+          x: cx,
+          y: cy,
           count: 90,
           power: 1.3,
         });

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { dragonColors } from "../presentation/dragon-colors";
 import {
   isLandscapeViewport,
@@ -6,9 +6,10 @@ import {
   orientedArt,
 } from "../presentation/frame-surfaces";
 import { asset } from "../presentation/theme";
-import { AmbientCanvas } from "./AmbientCanvas";
+import { AmbientCanvas, ForegroundBokeh } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
 import { tableShaderFor } from "../presentation/stage/scenes";
+import { setTableTension, themeLightFor } from "../presentation/lighting";
 
 /** Painted biome & League-stage tabletop surfaces (Phase 9): dissolved over the
  * base mode table whenever a crawl travels into a new region or arena stage. */
@@ -47,10 +48,16 @@ export const IDLE_MS = 60_000;
 export function Atmosphere({
   hidden,
   scene,
+  tableTheme,
+  tension = 0,
   lair,
 }: {
   hidden: boolean;
   scene?: string;
+  /** Active tabletop theme id (e.g. "dragonhold", "ancient-temple", "tavern"). */
+  tableTheme?: string;
+  /** Dramatic chiaroscuro lighting tension (0..1) from current game state. */
+  tension?: number;
   /** The dragon battle in play (The Quest 2.1): its lair, living. */
   lair?: ReturnType<typeof lairScene>;
 }) {
@@ -64,14 +71,32 @@ export function Atmosphere({
     mql.addEventListener("change", update);
     return () => mql.removeEventListener("change", update);
   }, []);
+  const effectiveScene = scene ?? tableTheme ?? "tavern";
+  const lightRig = themeLightFor(scene, tableTheme);
+  useEffect(() => {
+    setTableTension(tension);
+  }, [tension]);
+  // Expose theme light rig colors on :root so cards, HUD, and CSS glare share
+  // the exact same color temperature as the tabletop shader and 3D stage.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--light-key", lightRig.key);
+    root.setProperty("--light-rim", lightRig.rim);
+    root.setProperty("--light-bounce", lightRig.bounce);
+  }, [lightRig.key, lightRig.rim, lightRig.bounce]);
+
   const [bright, deep] = dragonColors(lair?.id);
   const rawBiomeArt = scene ? BIOME_TABLES[scene] : undefined;
   const biomeArt = rawBiomeArt ? orientedArt(rawBiomeArt, landscape) : undefined;
-  const shaderSpec = tableShaderFor(scene ?? "tavern", !!lair);
+  const shaderSpec = tableShaderFor(effectiveScene, !!lair);
+  const tensionStyle = {
+    "--table-tension": tension.toFixed(2),
+  } as CSSProperties;
   return (
     <div
       className={`atmosphere${hidden ? " suspended" : ""}${idle ? " idle" : ""}`}
       data-scene={scene}
+      style={tensionStyle}
       aria-hidden="true"
     >
       {biomeArt && (
@@ -85,6 +110,7 @@ export function Atmosphere({
         <div className="firelight" />
         <div className="candle" />
       </div>
+      <div className="tension-spotlight" />
       {lair ? (
         <Suspense fallback={null}>
           <LairBackdrop
@@ -100,7 +126,12 @@ export function Atmosphere({
           <TableShader spec={shaderSpec} paused={hidden || idle} />
         </Suspense>
       ) : null}
-      <AmbientCanvas scene={scene} paused={hidden || idle} />
+      <AmbientCanvas scene={effectiveScene} paused={hidden || idle} />
+      <ForegroundBokeh
+        scene={effectiveScene}
+        paused={hidden || idle}
+        dimmed={hidden}
+      />
     </div>
   );
 }

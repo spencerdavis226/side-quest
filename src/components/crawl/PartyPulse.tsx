@@ -3,12 +3,14 @@ import { createPortal } from "react-dom";
 import type { PartyState } from "../../game/types";
 import { stillMotion } from "../../presentation/motion";
 import { playSfx } from "../../presentation/audio";
-import { burst } from "../moments/particles";
+import { flashLight } from "../../presentation/lighting";
+import { burst, stream } from "../moments/particles";
 import { flyTarget } from "../moments/fly";
 import { IDLE_MS, useIdle } from "../Atmosphere";
 
 /** The table feels a heart change: the screen's edges flush red when the
- * party is hurt and warm gold when it heals. Never takes a tap. */
+ * party is hurt and warm gold when it heals, with homing heal wisps streaming
+ * from the card straight into the heart vial / HP ring. Never takes a tap. */
 export function PartyPulse({
   party,
   hidden,
@@ -31,9 +33,6 @@ export function PartyPulse({
       at: Date.now(),
     });
     if (stillMotion()) return;
-    // The table feels it (2026-11-01): a hit holds a beat, then the play
-    // area shakes by how hard it landed and the heart throws shards; a heal
-    // draws green motes up into the heart.
     const lost = before - party.hearts;
     const stud = flyTarget("hearts");
     if (lost > 0) {
@@ -52,27 +51,78 @@ export function PartyPulse({
             ],
             { duration: 260, easing: "ease-out" },
           );
-        if (stud)
+        if (stud) {
+          flashLight({
+            x: stud.x,
+            y: stud.y,
+            color: "#ff3830",
+            intensity: 0.95,
+            radius: 0.42,
+            duration: 460,
+          });
           burst("shards", {
             ...stud,
             count: Math.min(30, 6 + lost * 5),
             power: 0.35,
             colors: ["#ff6a52", "#d7382d", "#7d1410", "#ffd0c4"],
           });
+          burst("embers", {
+            ...stud,
+            count: Math.min(18, 5 + lost * 3),
+            power: 0.28,
+            colors: ["#ff6a52", "#ffaa78"],
+          });
+        }
       }, 70);
       return () => clearTimeout(id);
     }
     if (stud) {
+      const cardRect = document
+        .querySelector<HTMLElement>(".game-card")
+        ?.getBoundingClientRect();
+      const fromX = cardRect
+        ? cardRect.left + cardRect.width / 2
+        : window.innerWidth / 2;
+      const fromY = cardRect
+        ? cardRect.top + cardRect.height * 0.48
+        : window.innerHeight * 0.5;
+      flashLight({
+        x: fromX,
+        y: fromY,
+        color: "#80f4a8",
+        intensity: 0.62,
+        radius: 0.4,
+        duration: 420,
+      });
+      stream({
+        fromX,
+        fromY,
+        toX: stud.x,
+        toY: stud.y,
+        count: 14,
+        colors: ["#b8f5c4", "#7bd389", "#ffe8a4", "#e8fff0"],
+        duration: 0.54,
+        onArrive: () => {
+          flashLight({
+            x: stud.x,
+            y: stud.y,
+            color: "#8cf8b0",
+            intensity: 0.85,
+            radius: 0.34,
+            duration: 380,
+          });
+          burst("sparks", {
+            ...stud,
+            count: 18,
+            power: 0.26,
+            colors: ["#b8f5c4", "#ffffff", "#ffe8a4"],
+          });
+        },
+      });
       burst("motes", {
         x: stud.x,
-        count: 22,
+        count: 14,
         colors: ["#b8f5c4", "#7bd389", "#e8fff0"],
-      });
-      burst("sparks", {
-        ...stud,
-        count: 18,
-        power: 0.25,
-        colors: ["#b8f5c4", "#ffffff"],
       });
     }
   }, [party.hearts, party.wiped, hidden]);
@@ -81,8 +131,6 @@ export function PartyPulse({
     const id = setTimeout(() => setFlash(null), 1400);
     return () => clearTimeout(id);
   }, [flash]);
-  // Two hearts or fewer: a slow heartbeat at the screen's edge until healed,
-  // still while nobody touches the phone or the tab is away.
   const idle = useIdle(IDLE_MS);
   const low = party.hearts > 0 && party.hearts <= 2 && !party.wiped;
   return createPortal(

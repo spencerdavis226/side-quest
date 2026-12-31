@@ -2,13 +2,10 @@ import {
   ACESFilmicToneMapping,
   DirectionalLight,
   MeshPhysicalMaterial,
-  PMREMGenerator,
   sRGBEncoding,
   Vector2,
   Vector3,
-  type Texture,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import DiceBox from "@3d-dice/dice-box-threejs";
 import {
   dramaForRoll,
@@ -17,8 +14,11 @@ import {
 } from "./trajectory";
 import { installDiceSkin, resolveDiceFinish } from "./skin";
 import { diceColors } from "./palette";
+import { createThemeEnvironment } from "../stage/env3d";
 import { playSfx } from "../audio";
 import { tableShake } from "../juice";
+import { flashLight } from "../lighting";
+import { subscribeTilt } from "../gyro";
 import { impulseAmbient } from "../../components/AmbientCanvas";
 import { burst } from "../../components/moments/particles";
 import type { DicePalette } from "../../game/types";
@@ -59,8 +59,8 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   let disposed = false;
   let shadowCanvas: HTMLCanvasElement | null = null;
   let repaintShadows = () => {};
-  let pmrem: PMREMGenerator | null = null;
-  let environment: Texture | null = null;
+  let env3d: ReturnType<typeof createThemeEnvironment> | null = null;
+  let unsubTilt: (() => void) | null = null;
   let release: () => void = () => {};
   const released = new Promise<void>((resolve) => {
     release = resolve;
@@ -88,7 +88,7 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         hit: impact.hit,
         pan,
       });
-      // Project impact point into screen space for subtle tabletop dust/spark puffs.
+      // Project impact point into screen space for tabletop dust/spark bursts & flash.
       if (impact.energy >= 0.32) {
         const pt = projectToScreen(impact.x, impact.y, Math.max(0, impact.z));
         if (pt) {
@@ -99,6 +99,16 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
             -impact.energy * 70,
             210,
           );
+          if (impact.energy >= 0.58) {
+            flashLight({
+              x: pt.x,
+              y: pt.y,
+              color: colors.metal[0],
+              intensity: 0.32 + impact.energy * 0.34,
+              radius: 0.28,
+              duration: 280,
+            });
+          }
           if (impact.energy >= 0.68) {
             tableShake(1.4 + impact.energy * 2.2);
           }
@@ -106,9 +116,9 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
             burst("sparks", {
               x: pt.x,
               y: pt.y,
-              count: Math.round(5 + impact.energy * 7),
+              count: Math.round(6 + impact.energy * 8),
               colors: [colors.ink, colors.metal[0], "#fff6dc"],
-              power: 0.22 + impact.energy * 0.16,
+              power: 0.24 + impact.energy * 0.16,
             });
           } else if (impact.hit === "table") {
             burst("dust", {
@@ -199,10 +209,10 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         if (texture?.pbrMetal?.dispose) resources.add(texture.pbrMetal);
       }
     for (const resource of resources) resource.dispose();
-    environment?.dispose();
-    pmrem?.dispose();
-    environment = null;
-    pmrem = null;
+    unsubTilt?.();
+    unsubTilt = null;
+    env3d?.dispose();
+    env3d = null;
     if (box.renderer) {
       // Upstream's delayed clearDice paint must be harmless after dismissal.
       box.renderer.render = () => {};
@@ -214,16 +224,26 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   try {
     await document.fonts.load('700 32px "Source Serif 4 Title"');
     await box.initialize();
-    // Upgrade renderer & scene to match coin/stage.ts PBR studio lighting.
+    // Upgrade renderer & scene to theme-matched PBR studio lighting.
     box.renderer.outputEncoding = sRGBEncoding;
     box.renderer.toneMapping = ACESFilmicToneMapping;
-    box.renderer.toneMappingExposure = 1.02;
-    pmrem = new PMREMGenerator(box.renderer);
-    environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    box.scene.environment = environment;
-    const keyLight = new DirectionalLight(0xfff1d4, 1.35);
+    box.renderer.toneMappingExposure = 1.04;
+    env3d = createThemeEnvironment(box.renderer);
+    box.scene.environment = env3d.texture;
+    const keyLight = new DirectionalLight(env3d.palette.key, 1.38);
     keyLight.position.set(-220, 260, 420);
     box.scene.add(keyLight);
+    const rimLight = new DirectionalLight(env3d.palette.rim, 0.58);
+    rimLight.position.set(240, -180, 260);
+    box.scene.add(rimLight);
+    // Live gyro/pointer tilt shifts the 3D key light so settled dice gleam as you tilt.
+    unsubTilt = subscribeTilt(({ nx, ny }) => {
+      if (disposed) return;
+      keyLight.position.set(-220 + nx * 180, 260 - ny * 160, 420);
+      if (!box.rolling && box.diceList.length) {
+        box.renderer.render(box.scene, box.camera);
+      }
+    });
 
     box.camera.position.set(
       box.cameraHeight.far * 0.1,
@@ -343,7 +363,7 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       if (actual.join(",") !== values.join(","))
         throw new Error("Dice rendered face mismatch");
       container.dataset.faceValues = actual.join(",");
-      // Spotlight spark ring at the landed die on dramatic rolls (Nat 20, Nat 1, doubles).
+      // Spotlight shockwave, flare & spark ring at the landed die on dramatic rolls.
       if (drama && box.diceList[0]) {
         const pt = projectToScreen(
           box.diceList[0].position.x,
@@ -351,15 +371,37 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
           box.diceList[0].position.z,
         );
         if (pt) {
+          const isFumble = drama === "fumble";
+          const burstColors = isFumble
+            ? ["#ff6a52", "#d7382d", "#ffae92"]
+            : ["#fff6d4", "#f5c84c", "#e6a832"];
+          flashLight({
+            x: pt.x,
+            y: pt.y,
+            color: isFumble ? "#ff3e30" : "#ffe272",
+            intensity: drama === "crit" ? 1.25 : 0.9,
+            radius: 0.54,
+            duration: 620,
+          });
+          burst("shockwave", {
+            x: pt.x,
+            y: pt.y,
+            count: drama === "crit" ? 2 : 1,
+            colors: burstColors,
+          });
+          if (!isFumble) {
+            burst("flare", {
+              x: pt.x,
+              y: pt.y,
+              colors: burstColors,
+            });
+          }
           burst("sparks", {
             x: pt.x,
             y: pt.y,
-            count: drama === "crit" ? 32 : 20,
-            colors:
-              drama === "fumble"
-                ? ["#ff6a52", "#d7382d", "#ffae92"]
-                : ["#fff6d4", "#f5c84c", "#e6a832"],
-            power: drama === "crit" ? 0.52 : 0.36,
+            count: drama === "crit" ? 36 : 24,
+            colors: burstColors,
+            power: drama === "crit" ? 0.56 : 0.4,
           });
         }
       }
