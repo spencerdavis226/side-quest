@@ -121,6 +121,48 @@ export function useCardActions(card: CardDefinition, key: string) {
       playSfx({ kind: "secret", phase: holding ? "hold" : "release" });
     }
   }, [holding, card.secret]);
+  // Interactive warm candlelight lantern while holding to read a Secret card.
+  useEffect(() => {
+    if (!holding || !card.secret) return;
+    document.documentElement.classList.add("secret-candlelight");
+    if (stillMotion()) {
+      return () => {
+        document.documentElement.classList.remove("secret-candlelight");
+      };
+    }
+    let frame = 0;
+    let lastEmit = 0;
+    const step = (now: number) => {
+      if (!document.hidden && now - lastEmit >= 210) {
+        lastEmit = now;
+        const cardEl = document.querySelector<HTMLElement>(".game-card");
+        const r = cardEl?.getBoundingClientRect();
+        const cx = r ? r.left + r.width / 2 : window.innerWidth / 2;
+        const cy = r ? r.top + r.height * 0.52 : window.innerHeight * 0.5;
+        flashLight({
+          x: cx + (Math.random() - 0.5) * 28,
+          y: cy + (Math.random() - 0.5) * 22,
+          color: "#ffba58",
+          intensity: 0.58 + Math.random() * 0.18,
+          radius: 0.44,
+          duration: 300,
+        });
+        burst("embers", {
+          x: cx + (Math.random() - 0.5) * (r ? r.width * 0.4 : 80),
+          y: cy + (r ? r.height * 0.15 : 40),
+          count: 2,
+          colors: ["#ffe6a4", "#ffaa44", "#fff4d0"],
+          power: 0.18,
+        });
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.documentElement.classList.remove("secret-candlelight");
+    };
+  }, [holding, card.secret]);
   useEffect(() => {
     // Never leave a secret on screen when the app loses the finger's focus.
     const hide = () => setHolding(false);

@@ -634,6 +634,10 @@ dialog.closing {
     rgb(4 2 2 / 0.56) 96%
   );
 }
+html.secret-candlelight .tension-spotlight {
+  opacity: 0.92;
+  transition: opacity 260ms ease;
+}
 .suspended *,
 .suspended:before,
 .suspended:after {
