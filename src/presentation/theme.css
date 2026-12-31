@@ -1641,7 +1641,8 @@ button.quest-meter:active:not(:disabled) {
 }
 
 /* The Hall of Fame: the completion screen for a beaten quest. */
-.complete > p.hall-kicker {
+.complete > p.hall-kicker,
+.complete-main > p.hall-kicker {
   margin: 0 0 6px;
   color: var(--ui-ink-heading, #d9b877);
   font: 600 1rem/1 var(--font-tavern);
@@ -1654,7 +1655,8 @@ button.quest-meter:active:not(:disabled) {
 .hall-of-fame .quest-record {
   margin-bottom: 18px;
 }
-.hall-of-fame > p.cards-played {
+.hall-of-fame > p.cards-played,
+.hall-of-fame .complete-main > p.cards-played {
   margin-bottom: 20px;
 }
 .painted-hall {
@@ -2202,11 +2204,30 @@ dialog:not(.tray):has(.modal-scroll) .dialog-head {
 }
 .complete-secondary .complete-setup-btn,
 .complete-secondary .poster-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   width: 100%;
   min-height: 50px;
-  justify-content: center;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ui-chrome-border-hi, #c9a86a);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    var(--ui-chrome-1, #26463e),
+    var(--ui-chrome-2, #172a27)
+  );
+  color: var(--ui-ink, #f6e7c2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 244 210 / 0.2),
+    0 4px 12px rgb(0 0 0 / 0.35);
+  font: 700 1.05rem / 1.1 var(--font-tavern);
   text-align: center;
-  font-size: 1.05rem;
-  padding: 8px 10px;
+  cursor: pointer;
+}
+.complete-secondary .complete-setup-btn:active:not(:disabled),
+.complete-secondary .poster-share:active:not(:disabled) {
+  filter: brightness(1.15);
+  transform: scale(0.98);
 }

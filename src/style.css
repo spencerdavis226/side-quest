@@ -845,7 +845,8 @@ dialog p {
   text-align: center;
   padding: 20px 0;
 }
-.complete > img {
+.complete > img,
+.complete-main > img {
   display: block;
   width: 65%;
   max-width: 240px;
@@ -862,7 +863,8 @@ dialog p {
 .complete em {
   color: var(--ui-metal-mid, #d6ac65);
 }
-.complete > p {
+.complete > p,
+.complete-main > p {
   font-size: 1.2rem;
   margin-bottom: 28px;
 }

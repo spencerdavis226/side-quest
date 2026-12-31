@@ -6735,8 +6735,11 @@
     width: min(44vh, 240px);
   }
   .ending-words {
+    left: 0;
+    right: 0;
     top: max(12px, calc(12% + var(--top-safe, env(safe-area-inset-top))));
     padding: 0 var(--moment-pad-x);
+    text-align: center;
   }
   .ending-words small {
     font-size: clamp(12px, 3.4vh, 17px);
@@ -6756,6 +6759,10 @@
     font-size: clamp(13px, 3.6vh, 18px);
   }
   .whiteout-words {
+    left: 0;
+    right: 0;
+    text-align: center;
+    padding: 0 var(--moment-pad-x);
     font-size: clamp(32px, 12vh, 68px);
   }
   .wiped-words {
@@ -6766,6 +6773,9 @@
     font-size: clamp(13px, 3.6vh, 18px);
   }
   .wiped-candles {
+    left: 0;
+    right: 0;
+    justify-content: center;
     top: 66%;
   }
   .wiped-candle {
@@ -6778,6 +6788,9 @@
       calc(clamp(110px, 38vh, 220px) * -0.5);
   }
   .toast-words {
+    left: 0;
+    right: 0;
+    text-align: center;
     top: calc(38% + clamp(54px, 19vh, 102px));
     font-size: clamp(32px, 11vh, 66px);
   }
