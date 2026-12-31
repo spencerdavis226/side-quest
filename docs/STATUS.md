@@ -1,6 +1,16 @@
 # Current state and implementation plan
 
-Updated 2026-12-27. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2026-12-31: Milestone 10.3 (WIP — 9 of 15): Ship Back-Referenced VIP Card Front
+
+- **VIP Back-Referenced Playing-Card Front (`src/presentation/art/vip-front.webp`, `src/presentation/art/landscape/vip-front.webp`, `scripts/deck-pairs-art.ts`):**
+  - Regenerated **VIP** from `public/art/card-back-vip.webp` (`vip_front_v2_1798746267957.jpg`) with 1:1 physical frame unity: black onyx rails, antique gold bevels, baroque gold acanthus corner scrollwork (no extra corner gems), 4 oval faceted purple amethyst side/top/bottom clasps, smooth royal plum leather header, curved gold divider with centered oval amethyst clasp, and clean luxury cream vellum.
+  - Built portrait (`768×1152`, `64.6 KiB`, `parchY 306→305`) and 3:2 landscape (`960×640`, `33.3 KiB`) assets via `scripts/deck-pairs-art.ts` + `scripts/landscape-art.ts` and visually audited both pairs against `card-back-vip.webp` and `landscape/card-back-vip.webp`.
+  - Discarded a **Cabin** draft that bled Tavern walnut rails, brass studs, and hop cones from `ornate-teal-frame.webp`. **Lesson for the remaining 6 themes:** pass `src/presentation/art/speakeasy-front.webp` (clean arch geometry, zero hop cones) instead of `ornate-teal-frame.webp` as the second layout reference—especially for wood-framed themes (**Cabin**, **Spring**, **Summer**, **Autumn**)—so Tavern hardware never bleeds in.
+- **Verified:** `npx tsx scripts/audit-card-backs.ts` (32/32 PASS), `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (69/69 files, 877/877 tests), and `BASE_PATH=/side-quest/ npm run build` (**10,998 KiB runtime**, **184.7 KiB gzip initial**, **596.1 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Blocker / risk:** `gemini-nano-banana-3` hit quota exhaustion (`retry after ~7h26m`, resetting around 2026-12-31 19:10 PT) after generating VIP + the discarded Cabin draft.
+- **Next task:** Finish **Milestone 10.3** — once Nano Banana quota resets, regenerate the remaining **6 back-referenced card fronts** (**Cabin**, **Starlight** (`observatory`), **Spring**, **Summer**, **Autumn**, **Winter**) from `public/art/card-back-*.webp` using `src/presentation/art/speakeasy-front.webp` as the layout reference, wire `bespokeFrontSrc` in `scripts/deck-pairs-art.ts`, rebuild portrait & 3:2 landscape `.webp` assets, visually verify all 6 pairs, run full verification (`typecheck`, `lint`, `npm test`, `build`, `audit-card-backs.ts`, Playwright `night-themes` + `orientation` + `@release`), and update `docs/STATUS.md`.
 
 ## Done 2026-12-27: 3D Poké Ball Capture Suspense, Spoiler Fix & Richer PBR Finish
 
