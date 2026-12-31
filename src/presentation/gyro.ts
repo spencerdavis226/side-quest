@@ -18,11 +18,11 @@ export type TiltSource = "gyro" | "pointer" | "idle" | "none";
 type TiltListener = (v: TiltVector, source: TiltSource) => void;
 
 /** Degrees of wrist tilt needed for full normalized deflection (±1). */
-const GYRO_FULL_SCALE_DEG = 11;
+const GYRO_FULL_SCALE_DEG = 20;
 /** Time constant (seconds) for resting posture baseline drift. */
-const GYRO_DRIFT_TAU_S = 16;
-/** Low-pass smoothing time constant (seconds) for crisp, jitter-free 60fps tilt. */
-const GYRO_SMOOTH_TAU_S = 0.05;
+const GYRO_DRIFT_TAU_S = 12;
+/** Low-pass smoothing time constant (seconds) for weighty, jitter-free 60fps tilt. */
+const GYRO_SMOOTH_TAU_S = 0.085;
 
 const listeners = new Set<TiltListener>();
 let current: TiltVector = { nx: 0, ny: 0 };
@@ -284,8 +284,8 @@ export function startIdleFloat(onTick: (v: TiltVector) => void): () => void {
       last = now;
       if (!document.hidden && !pointerTilt && !gyroTilt && !stillMotion()) {
         const s = (now - t0) / 1000;
-        const nx = Math.sin(s * 0.9) * 0.34 + Math.cos(s * 0.45) * 0.14;
-        const ny = Math.cos(s * 0.72) * 0.3 + Math.sin(s * 0.39) * 0.12;
+        const nx = Math.sin(s * 0.85) * 0.22 + Math.cos(s * 0.43) * 0.08;
+        const ny = Math.cos(s * 0.67) * 0.2 + Math.sin(s * 0.37) * 0.07;
         emit(nx, ny, "idle");
         onTick(current);
       }

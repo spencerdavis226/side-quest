@@ -572,7 +572,7 @@
 
   /* --- 5. Hero 3:2 Card Stage & Calibrated Landscape Card Typography ------ */
   .card-stage {
-    perspective: 960px;
+    perspective: 1250px;
     width: max(
       300px,
       min(
