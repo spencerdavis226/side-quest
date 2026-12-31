@@ -415,7 +415,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/vip-front.webp",
     backSrc: "public/art/card-back-vip.webp",
-    bespokeFrontSrc: artSrc("vip_card_front_1798245051399.jpg"),
+    bespokeFrontSrc: artSrc("vip_front_v2_1798746267957.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 296, sat: 0.36, lumScale: 1.02, lumBias: 0.015 },
     metal: { targetHue: 40, hueMix: 0.5, satScale: 1.08, lumScale: 1.03, lumBias: 0.005 },
