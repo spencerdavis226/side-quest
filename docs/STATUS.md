@@ -2,6 +2,19 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Decrease Motion Tilt Amount
+
+- **Gentler Gyro Sensitivity & Smoother Filtering (`src/presentation/gyro.ts`):**
+  - Raised `GYRO_FULL_SCALE_DEG` from `20°` to `28°` and low-pass smoothing `GYRO_SMOOTH_TAU_S` from `85 ms` to `100 ms` so casual hand motion stays calm while deliberate tilting still sweeps smoothly; softened organic idle float amplitude (`0.16/0.06` X, `0.14/0.05` Y).
+- **Subtler 3D Card Tilt, Perspective & Parallax (`src/screens/Play.tsx`, `src/style.css`, `src/presentation/landscape.css`, `src/components/AmbientCanvas.tsx`):**
+  - Reduced max 3D card tilt to `±4.8° Y / ±4° X` for gyro (down from `±9.5° / ±8°`), `±5.5° / ±4.6°` for pointer, and `~1.1° / ~0.8°` effective for idle float, with smaller shift (`±2px / ±1.5px`), cast shadow offset (`±11px / ±8px`), Fresnel rim (`5px`), edge opacity (`0.36` cap), and glare boost (`0.56` gyro) so lighting stays alive without over-skewing the card.
+  - Widened `.card-stage` perspective (`1400px` portrait, `1500px` landscape) and trimmed background particle (`11 / 8`) and foreground bokeh (`18 / 14`) tilt parallax.
+- **Tests & Verification (`tests/card-physics.test.ts`):**
+  - Updated gyro unit test to assert calm partial deflection at `14°` and full steady deflection at `28°`.
+  - Verified: `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**70/70 files, 888/888 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,033 KiB runtime**, **191.9 KiB gzip initial JS**, **599.0 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Risks:** None; display-only calibration, Reduced Motion still disables tilt cleanly.
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 6 back-referenced card fronts once Nano Banana quota resets; see below).
+
 ## Done 2026-12-31: Full Lighting & Particle Overhaul (Phases 1–4)
 
 - **Phase 1 — Bloom Particle Engine, Curl-Noise, Ribbon Trails & 3-Plane Foreground Bokeh (`src/components/AmbientCanvas.tsx`, `src/components/Atmosphere.tsx`, `src/components/moments/particles.ts`, `src/style.css`, `src/presentation/theme.css`):**

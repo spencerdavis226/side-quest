@@ -125,15 +125,20 @@ describe("unified tilt bus", () => {
       // Establish resting baseline at beta=45, gamma=0.
       emitOrient(45, 0);
       expect(getTiltSource()).toBe("gyro");
-      // Tilt 20 degrees right until the 85ms low-pass filter settles.
-      for (let i = 0; i < 50; i++) emitOrient(45, 20);
+      // A modest 14-degree wrist tilt stays calm (~half deflection) after smoothing.
+      for (let i = 0; i < 60; i++) emitOrient(45, 14);
+      expect(getTilt().nx).toBeGreaterThan(0.35);
+      expect(getTilt().nx).toBeLessThan(0.6);
+      // A full 28-degree wrist tilt reaches strong deflection and holds steady.
+      recenterGyro();
+      emitOrient(45, 0);
+      for (let i = 0; i < 60; i++) emitOrient(45, 28);
       expect(getTilt().nx).toBeGreaterThan(0.85);
-      // Holding the tilt steady stays strong instead of flattening out.
-      for (let i = 0; i < 60; i++) emitOrient(45, 20);
+      for (let i = 0; i < 60; i++) emitOrient(45, 28);
       expect(getTilt().nx).toBeGreaterThan(0.75);
       // Recentering zeroes out the new posture cleanly.
       recenterGyro();
-      emitOrient(45, 20);
+      emitOrient(45, 28);
       expect(getTilt()).toEqual({ nx: 0, ny: 0 });
     } finally {
       setGyroEnabled(false);

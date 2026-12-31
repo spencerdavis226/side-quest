@@ -706,13 +706,13 @@ export function Play({
   ) => {
     const isGyro = source === "gyro";
     const isIdle = source === "idle";
-    const maxY = isGyro ? 9.5 : isIdle ? 8.5 : 8.5;
-    const maxX = isGyro ? 8 : isIdle ? 7 : 7.5;
-    const shiftX = isGyro ? 4.5 : isIdle ? 2 : 3;
-    const shiftY = isGyro ? 3.5 : isIdle ? 1.5 : 2.5;
-    const shadowX = isGyro ? 20 : isIdle ? 10 : 16;
-    const shadowY = isGyro ? 14 : isIdle ? 8 : 12;
-    const glareBoost = isGyro ? 0.72 : isIdle ? 0.32 : 0.62;
+    const maxY = isGyro ? 4.8 : isIdle ? 5 : 5.5;
+    const maxX = isGyro ? 4 : isIdle ? 4.2 : 4.6;
+    const shiftX = isGyro ? 2 : isIdle ? 1 : 1.8;
+    const shiftY = isGyro ? 1.5 : isIdle ? 0.8 : 1.4;
+    const shadowX = isGyro ? 11 : isIdle ? 6 : 10;
+    const shadowY = isGyro ? 8 : isIdle ? 5 : 8;
+    const glareBoost = isGyro ? 0.56 : isIdle ? 0.24 : 0.48;
     const tx = -ny * maxX;
     const ty = nx * maxY;
     const mag = Math.min(1, Math.hypot(nx, ny));
@@ -730,10 +730,10 @@ export function Play({
     stage.style.setProperty("--glare-alpha", `${(mag * glareBoost).toFixed(3)}`);
     stage.style.setProperty(
       "--edge-opacity",
-      `${Math.min(0.55, Math.abs(nx) * 0.65).toFixed(2)}`,
+      `${Math.min(0.36, Math.abs(nx) * 0.45).toFixed(2)}`,
     );
-    stage.style.setProperty("--rim-x", `${(nx * 6.5).toFixed(2)}px`);
-    stage.style.setProperty("--rim-y", `${(ny * 6.5).toFixed(2)}px`);
+    stage.style.setProperty("--rim-x", `${(nx * 5).toFixed(2)}px`);
+    stage.style.setProperty("--rim-y", `${(ny * 5).toFixed(2)}px`);
     stage.style.setProperty("--aura-opacity", `${(0.56 + mag * 0.36).toFixed(2)}`);
     stage.style.setProperty("--shadow-x", `${(-nx * shadowX).toFixed(1)}px`);
     stage.style.setProperty("--shadow-y", `${(19 - ny * shadowY).toFixed(1)}px`);
