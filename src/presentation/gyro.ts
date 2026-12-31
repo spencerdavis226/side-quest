@@ -13,22 +13,37 @@ export interface TiltVector {
   ny: number;
 }
 
-type TiltListener = (v: TiltVector) => void;
+export type TiltSource = "gyro" | "pointer" | "idle" | "none";
+
+type TiltListener = (v: TiltVector, source: TiltSource) => void;
+
+/** Degrees of wrist tilt needed for full normalized deflection (±1). */
+const GYRO_FULL_SCALE_DEG = 11;
+/** Time constant (seconds) for resting posture baseline drift. */
+const GYRO_DRIFT_TAU_S = 16;
+/** Low-pass smoothing time constant (seconds) for crisp, jitter-free 60fps tilt. */
+const GYRO_SMOOTH_TAU_S = 0.05;
 
 const listeners = new Set<TiltListener>();
 let current: TiltVector = { nx: 0, ny: 0 };
+let currentSource: TiltSource = "none";
 let pointerTilt: TiltVector | null = null;
 let gyroTilt: TiltVector | null = null;
 let gyroEnabled = false;
-let gyroZero: { beta: number; gamma: number } | null = null;
+let gyroZero: { roll: number; pitch: number } | null = null;
+let gyroLastTime = 0;
 let gyroBound = false;
+let gyroEventSeen = false;
+let iosRecoveryBound = false;
+let iosRecoveryTried = false;
 let floatFrame = 0;
 
-function emit(nx: number, ny: number) {
+function emit(nx: number, ny: number, source: TiltSource) {
   const cx = Math.max(-1, Math.min(1, nx));
   const cy = Math.max(-1, Math.min(1, ny));
   current = { nx: cx, ny: cy };
-  for (const fn of listeners) fn(current);
+  currentSource = source;
+  for (const fn of listeners) fn(current, currentSource);
 }
 
 /** Current normalized tilt vector in [-1, 1]. */
@@ -36,10 +51,15 @@ export function getTilt(): TiltVector {
   return current;
 }
 
-/** Subscribe to live tilt updates (used by RareFoil WebGL2 uTilt uniform). */
+/** Active source driving the current tilt vector. */
+export function getTiltSource(): TiltSource {
+  return currentSource;
+}
+
+/** Subscribe to live tilt updates (Play card CSS vars + RareFoil WebGL2 uniform). */
 export function subscribeTilt(fn: TiltListener): () => void {
   listeners.add(fn);
-  fn(current);
+  fn(current, currentSource);
   return () => {
     listeners.delete(fn);
   };
@@ -48,9 +68,9 @@ export function subscribeTilt(fn: TiltListener): () => void {
 /** Set active pointer tilt (`null` clears pointer override). */
 export function setPointerTilt(v: TiltVector | null) {
   pointerTilt = v;
-  if (v) emit(v.nx, v.ny);
-  else if (gyroTilt) emit(gyroTilt.nx, gyroTilt.ny);
-  else emit(0, 0);
+  if (v) emit(v.nx, v.ny, "pointer");
+  else if (gyroTilt) emit(gyroTilt.nx, gyroTilt.ny, "gyro");
+  else emit(0, 0, "none");
 }
 
 /** Whether this browser/device exposes DeviceOrientationEvent. */
@@ -61,6 +81,12 @@ export function supportsGyro(): boolean {
 type IOSOrientationEvent = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
+
+function needsIOSPermission(): boolean {
+  if (!supportsGyro()) return false;
+  const DOE = window.DeviceOrientationEvent as IOSOrientationEvent;
+  return typeof DOE.requestPermission === "function";
+}
 
 /** Request iOS Safari permission if needed (must be called inside a tap). */
 export async function requestGyroPermission(): Promise<boolean> {
@@ -77,40 +103,171 @@ export async function requestGyroPermission(): Promise<boolean> {
   return true;
 }
 
+/** Current screen rotation in degrees (0, 90, 180, 270). */
+function screenAngle(): number {
+  if (typeof window === "undefined") return 0;
+  const so = window.screen?.orientation?.angle;
+  if (typeof so === "number" && Number.isFinite(so)) {
+    return ((Math.round(so / 90) * 90) % 360 + 360) % 360;
+  }
+  const legacy = (window as Window & { orientation?: number }).orientation;
+  if (typeof legacy === "number" && Number.isFinite(legacy)) {
+    return ((Math.round(legacy / 90) * 90) % 360 + 360) % 360;
+  }
+  return window.matchMedia?.("(orientation: landscape)").matches ? 90 : 0;
+}
+
+/** Map device-frame (beta, gamma) into screen-aligned (roll, pitch) degrees
+ * so tilting left/right and top/bottom always match the visible card in both
+ * portrait and landscape orientations. */
+export function mapOrientationAngles(
+  beta: number,
+  gamma: number,
+  angle: number,
+): { roll: number; pitch: number } {
+  const norm = ((Math.round(angle / 90) * 90) % 360 + 360) % 360;
+  if (norm === 90) return { roll: beta, pitch: -gamma };
+  if (norm === 270) return { roll: -beta, pitch: gamma };
+  if (norm === 180) return { roll: -gamma, pitch: -beta };
+  return { roll: gamma, pitch: beta };
+}
+
+/** Shortest signed angular difference (degrees) in [-180, 180]. */
+function wrapDelta(value: number, base: number): number {
+  let d = value - base;
+  while (d > 180) d -= 360;
+  while (d < -180) d += 360;
+  return d;
+}
+
+/** Reset the gyroscope resting posture baseline (e.g. after rotating device). */
+export function recenterGyro() {
+  gyroZero = null;
+  gyroLastTime = 0;
+}
+
+function detachIOSRecovery() {
+  if (!iosRecoveryBound || typeof window === "undefined") return;
+  iosRecoveryBound = false;
+  window.removeEventListener("click", onIOSRecoveryTap, true);
+}
+
+function onIOSRecoveryTap() {
+  detachIOSRecovery();
+  if (!gyroEnabled || gyroEventSeen || iosRecoveryTried) return;
+  iosRecoveryTried = true;
+  void requestGyroPermission().then((ok) => {
+    if (!ok || !gyroEnabled) return;
+    // Re-bind cleanly once iOS grants permission for this document session.
+    if (gyroBound) {
+      window.removeEventListener("deviceorientation", onOrientation);
+      gyroBound = false;
+    }
+    bindOrientationListener();
+  });
+}
+
+function bindIOSRecovery() {
+  if (
+    iosRecoveryBound ||
+    iosRecoveryTried ||
+    gyroEventSeen ||
+    !needsIOSPermission() ||
+    typeof window === "undefined"
+  ) {
+    return;
+  }
+  iosRecoveryBound = true;
+  window.addEventListener("click", onIOSRecoveryTap, {
+    capture: true,
+    passive: true,
+  });
+}
+
+function onOrientationChange() {
+  recenterGyro();
+}
+
+function bindOrientationListener() {
+  if (gyroBound || typeof window === "undefined") return;
+  gyroBound = true;
+  window.addEventListener("deviceorientation", onOrientation, {
+    passive: true,
+  });
+  window.addEventListener("orientationchange", onOrientationChange, {
+    passive: true,
+  });
+  window.screen?.orientation?.addEventListener?.("change", onOrientationChange);
+}
+
+function unbindOrientationListener() {
+  if (!gyroBound || typeof window === "undefined") return;
+  gyroBound = false;
+  window.removeEventListener("deviceorientation", onOrientation);
+  window.removeEventListener("orientationchange", onOrientationChange);
+  window.screen?.orientation?.removeEventListener?.(
+    "change",
+    onOrientationChange,
+  );
+}
+
 function onOrientation(event: DeviceOrientationEvent) {
   if (!gyroEnabled || stillMotion()) return;
   const beta = event.beta;
   const gamma = event.gamma;
   if (beta === null || gamma === null) return;
-  if (!gyroZero) gyroZero = { beta, gamma };
-  // Gently recenter baseline so shifting posture never pegs the card to an edge.
-  gyroZero.beta += (beta - gyroZero.beta) * 0.008;
-  gyroZero.gamma += (gamma - gyroZero.gamma) * 0.008;
-  const nx = Math.max(-1, Math.min(1, (gamma - gyroZero.gamma) / 22));
-  const ny = Math.max(-1, Math.min(1, (beta - gyroZero.beta) / 22));
+  if (!gyroEventSeen) {
+    gyroEventSeen = true;
+    detachIOSRecovery();
+  }
+  const { roll, pitch } = mapOrientationAngles(beta, gamma, screenAngle());
+  const now = performance.now();
+  const dt =
+    gyroLastTime > 0
+      ? Math.min(0.1, Math.max(0.004, (now - gyroLastTime) / 1000))
+      : 1 / 60;
+  gyroLastTime = now;
+  if (!gyroZero) {
+    gyroZero = { roll, pitch };
+    gyroTilt = { nx: 0, ny: 0 };
+    if (!pointerTilt) emit(0, 0, "gyro");
+    return;
+  }
+  const dRoll = wrapDelta(roll, gyroZero.roll);
+  const dPitch = wrapDelta(pitch, gyroZero.pitch);
+  const rawX = Math.max(-1, Math.min(1, dRoll / GYRO_FULL_SCALE_DEG));
+  const rawY = Math.max(-1, Math.min(1, dPitch / GYRO_FULL_SCALE_DEG));
+  // Very slow posture recentering, further damped while actively tilting so
+  // holding a tilted angle to admire the card never drifts back to flat.
+  const holding = Math.hypot(rawX, rawY) > 0.22;
+  const driftAlpha =
+    (1 - Math.exp(-dt / GYRO_DRIFT_TAU_S)) * (holding ? 0.2 : 1);
+  gyroZero.roll += dRoll * driftAlpha;
+  gyroZero.pitch += dPitch * driftAlpha;
+
+  // Low-pass filter sensor noise while keeping response snappy (~50ms).
+  const prev = gyroTilt ?? { nx: 0, ny: 0 };
+  const smooth = 1 - Math.exp(-dt / GYRO_SMOOTH_TAU_S);
+  const nx = prev.nx + (rawX - prev.nx) * smooth;
+  const ny = prev.ny + (rawY - prev.ny) * smooth;
   gyroTilt = { nx, ny };
-  if (!pointerTilt) emit(nx, ny);
+  if (!pointerTilt) emit(nx, ny, "gyro");
 }
 
 /** Enable or disable gyroscope tilt listener. */
 export function setGyroEnabled(on: boolean) {
   gyroEnabled = on && supportsGyro();
-  gyroZero = null;
+  recenterGyro();
   if (!gyroEnabled) {
     gyroTilt = null;
-    if (!pointerTilt) emit(0, 0);
-    if (gyroBound && typeof window !== "undefined") {
-      window.removeEventListener("deviceorientation", onOrientation);
-      gyroBound = false;
-    }
+    detachIOSRecovery();
+    unbindOrientationListener();
+    if (!pointerTilt) emit(0, 0, "none");
     return;
   }
-  if (!gyroBound && typeof window !== "undefined") {
-    gyroBound = true;
-    window.addEventListener("deviceorientation", onOrientation, {
-      passive: true,
-    });
-  }
+  iosRecoveryTried = false;
+  bindOrientationListener();
+  bindIOSRecovery();
 }
 
 /** Start subtle Balatro-style organic idle float when no pointer/gyro is active.
@@ -127,9 +284,9 @@ export function startIdleFloat(onTick: (v: TiltVector) => void): () => void {
       last = now;
       if (!document.hidden && !pointerTilt && !gyroTilt && !stillMotion()) {
         const s = (now - t0) / 1000;
-        const nx = Math.sin(s * 0.85) * 0.22 + Math.cos(s * 0.43) * 0.1;
-        const ny = Math.cos(s * 0.67) * 0.2 + Math.sin(s * 0.37) * 0.08;
-        emit(nx, ny);
+        const nx = Math.sin(s * 0.9) * 0.34 + Math.cos(s * 0.45) * 0.14;
+        const ny = Math.cos(s * 0.72) * 0.3 + Math.sin(s * 0.39) * 0.12;
+        emit(nx, ny, "idle");
         onTick(current);
       }
     }

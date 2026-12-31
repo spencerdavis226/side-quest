@@ -19,7 +19,11 @@ import { ThemeStudioModal } from "../components/ThemeStudioModal";
 import { CardFrame } from "../components/Cards";
 import { theme } from "../presentation/theme";
 import { reducedMotion } from "../presentation/motion";
-import { requestGyroPermission, supportsGyro } from "../presentation/gyro";
+import {
+  requestGyroPermission,
+  setGyroEnabled,
+  supportsGyro,
+} from "../presentation/gyro";
 // The tray is its own lazy chunk, warmed as a crawl starts (`warmTray`).
 const Tray = lazy(() => import("../components/tray/Tray"));
 const CrawlMenu = lazy(() => import("../components/tray/Menu"));
@@ -147,7 +151,10 @@ export function GameDialogs({
       return;
     }
     void requestGyroPermission().then((ok) => {
-      if (ok) onChangePrefs({ ...prefs, gyro: true });
+      if (ok) {
+        setGyroEnabled(true);
+        onChangePrefs({ ...prefs, gyro: true });
+      }
     });
   };
   // A crawl's pause menu and its End game question (2026-11-16): one sheet
