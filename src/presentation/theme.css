@@ -619,6 +619,21 @@ dialog.closing {
   animation: candle-flicker 2.6s ease-in-out infinite;
   will-change: opacity;
 }
+/* Dramatic chiaroscuro spotlight tightening when HP is critical, Dragon rages,
+   a Pot climbs, or Last Call arrives (driven by --table-tension 0..1). */
+.tension-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--table-tension, 0) * 0.85);
+  transition: opacity 700ms ease;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    color-mix(in srgb, var(--light-key, #ffdfb0) 9%, transparent) 0%,
+    transparent 42%,
+    rgb(4 2 2 / 0.56) 96%
+  );
+}
 .suspended *,
 .suspended:before,
 .suspended:after {

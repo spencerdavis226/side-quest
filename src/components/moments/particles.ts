@@ -6,6 +6,7 @@
 // busy second never drops frames on a phone. Display only.
 
 import { stillMotion } from "../../presentation/motion";
+import { flashLight } from "../../presentation/lighting";
 
 export type Preset =
   | "confetti"
@@ -336,7 +337,17 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
     return;
   }
 
-  // Automatic layered VFX accents for hero presets (shockwave + central flare).
+  // Automatic layered VFX accents for hero presets (shockwave + central flare + light flash).
+  if (preset === "firework") {
+    flashLight({
+      x,
+      y,
+      color: colors[0],
+      intensity: 0.95 * (options.power ?? 1),
+      radius: 0.44,
+      duration: 540,
+    });
+  }
   if (preset === "firework" && particles.length + 2 < CAP) {
     particles.push(
       {
@@ -377,6 +388,14 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
     (options.count ?? 40) >= 24 &&
     particles.length + 1 < CAP
   ) {
+    flashLight({
+      x,
+      y,
+      color: colors[0],
+      intensity: 0.65,
+      radius: 0.36,
+      duration: 380,
+    });
     particles.push({
       x,
       y,
