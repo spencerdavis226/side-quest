@@ -1199,7 +1199,8 @@
 .crawl-end.wiped h1 em {
   color: var(--ui-danger-ink, #e0493b);
 }
-.complete > p.crawl-verdict {
+.complete > p.crawl-verdict,
+.complete-main > p.crawl-verdict {
   margin: -10px 0 18px;
   color: var(--ui-ink, #f5e4be);
   font-family: var(--font-tavern);
@@ -1859,7 +1860,8 @@
 /* The ballad (The Quest 2.0 Phase 3, M20 and M21): the run as a verse on
    the end screen, each line on its own, written in one by one as the table
    arrives (`.celebrate`), as it stands on a reload. */
-.complete > p.crawl-ballad {
+.complete > p.crawl-ballad,
+.complete-main > p.crawl-ballad {
   display: grid;
   gap: 2px;
   max-width: 420px;
@@ -2163,7 +2165,8 @@
     drop-shadow(0 0 6px #ffd87088);
 }
 /* The end screen's line when a run adds something new. */
-.complete > p.chronicle-news {
+.complete > p.chronicle-news,
+.complete-main > p.chronicle-news {
   margin: 4px 0 0;
   color: var(--gold);
   font-size: 1rem;
@@ -2260,7 +2263,8 @@
 }
 /* The ballad as an illuminated page (The Quest 2.1): parchment, a drop
    cap in the dragon's colour, read at table distance. */
-.complete > p.crawl-ballad.illuminated {
+.complete > p.crawl-ballad.illuminated,
+.complete-main > p.crawl-ballad.illuminated {
   position: relative;
   display: block;
   max-width: 400px;

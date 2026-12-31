@@ -258,14 +258,14 @@ export function Completion({
           </p>
         </div>
         <div className="complete-actions">
-          <Button disabled={celebrate || starting} onClick={onReplay}>
+          <Button disabled={starting} onClick={onReplay}>
             {starting ? "Dealing…" : "Play again"}
           </Button>
           <div className="complete-secondary">
             <Button
               variant="menu-row"
               className="complete-setup-btn"
-              disabled={celebrate || starting}
+              disabled={starting}
               onClick={onSetup}
             >
               Back to setup
@@ -273,7 +273,7 @@ export function Completion({
             <button
               type="button"
               className="ballad-share poster-share"
-              disabled={celebrate || sharing}
+              disabled={sharing}
               onClick={() => void sharePoster()}
             >
               {sharing ? "Making poster…" : "Share poster"}
@@ -283,7 +283,7 @@ export function Completion({
             <Button
               variant="text-button"
               className="undo-end"
-              disabled={celebrate || starting}
+              disabled={starting}
               onClick={onUndo}
             >
               Undo last move

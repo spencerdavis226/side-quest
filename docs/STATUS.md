@@ -17,8 +17,9 @@ Updated 2026-12-27. **Single authoritative handoff.** Read `AGENTS.md` first. Ol
 
 ## Done 2026-12-27: iPhone Landscape Adventure Moments Fit & Opening/Ending Screen Centering
 
-- **Opening & Ending Screen Centering (`src/presentation/prologue.css`, `src/presentation/landscape.css`):**
-  - Switched `.prologue`, `.app:has(.setup)`, and `.app:has(.complete)` in landscape to symmetric horizontal safe-area padding (`max(22–24px, var(--left-safe), var(--right-safe))`) so asymmetric iPhone Dynamic Island insets never push opening or ending screens off-center.
+- **Opening & Ending Screen Centering & Button Polish (`src/presentation/prologue.css`, `src/presentation/landscape.css`, `src/presentation/theme.css`, `src/presentation/crawl.css`, `src/style.css`, `src/screens/Completion.tsx`, `src/presentation/moments.css`):**
+  - Switched `.prologue`, `.app:has(.setup)`, and `.app:has(.complete)` in landscape to symmetric horizontal safe-area padding (`max(22–24px, var(--left-safe), var(--right-safe))`) with `align-items: center`, and changed `.complete` to symmetric `1fr 1fr` columns (replacing lopsided `1.15fr 0.85fr`) plus explicit `left: 0; right: 0` centering on `.ending-words`, `.whiteout-words`, `.wiped-candles`, and `.toast-words`.
+  - Fixed Completion screen buttons appearing greyed out: styled `.complete-secondary .complete-setup-btn` and `.complete-secondary .poster-share` as matching themed buttons (fixing `.complete > .ballad-share` and `.complete > p.*` / `img` selectors broken when `.complete-main` / `.complete-actions` were introduced), and stopped disabling Completion buttons during the `celebrate` fade-in.
   - Changed `.pro-stage` and `.pro-foot:not(:has(.pro-roads))` in landscape to `width: fit-content; max-width: min(100%, 780px); margin: 0 auto` so short titles/copy stay dead-center instead of anchoring to the left edge of a 780px track; tightened art/typography/road-card clamps for short iPhone Safari toolbar heights (`320px`).
   - Changed `.app:has(.setup)` and `.app:has(.complete)` to `justify-content: safe center` (preventing top clipping on tall Quest/League recaps) and compacted `.complete-main` crawl spacing and `.chronicle-seal` wax stamp in landscape.
 - **Adventure Scenes, Moments & Endings Landscape Fit (`src/presentation/moments.css`, `src/presentation/landscape.css`):**

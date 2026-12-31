@@ -506,17 +506,32 @@ test("Prologue and Completion stay centered and unclipped on iPhone landscape wi
   const comp = await page.evaluate(() => {
     const root = document.querySelector("#root")!;
     const box = document.querySelector(".complete")!.getBoundingClientRect();
+    const main = document.querySelector(".complete-main")!.getBoundingClientRect();
+    const actions = document.querySelector(".complete-actions")!.getBoundingClientRect();
+    const buttons = [
+      ...document.querySelectorAll<HTMLButtonElement>(".complete-actions button"),
+    ].map((b) => ({
+      text: b.textContent?.trim(),
+      disabled: b.disabled,
+      bg: getComputedStyle(b).backgroundImage,
+    }));
     return {
       rootScroll: root.scrollHeight - root.clientHeight,
       centerX: box.left + box.width / 2,
+      spreadCenterX: (main.left + actions.right) / 2,
       top: box.top,
       bottom: box.bottom,
+      buttons,
     };
   });
   expect(comp.rootScroll).toBe(0);
   expect(Math.abs(comp.centerX - 852 / 2)).toBeLessThanOrEqual(4);
   expect(comp.top).toBeGreaterThanOrEqual(0);
   expect(comp.bottom).toBeLessThanOrEqual(393);
+  for (const btn of comp.buttons) {
+    expect(btn.disabled).toBe(false);
+    expect(btn.bg).toContain("gradient");
+  }
 
   // League Pause Menu on iPhone landscape (852x393): all rows fit unclipped on one view,
   // and on an ultra-short viewport .menu-body scrolls instead of clipping.
