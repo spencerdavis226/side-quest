@@ -125,15 +125,15 @@ describe("unified tilt bus", () => {
       // Establish resting baseline at beta=45, gamma=0.
       emitOrient(45, 0);
       expect(getTiltSource()).toBe("gyro");
-      // Tilt 11 degrees right over ~15 frames (~250ms) and hold steady.
-      for (let i = 0; i < 30; i++) emitOrient(45, 11);
+      // Tilt 20 degrees right until the 85ms low-pass filter settles.
+      for (let i = 0; i < 50; i++) emitOrient(45, 20);
       expect(getTilt().nx).toBeGreaterThan(0.85);
-      // Holding the tilt another ~1 second stays strong instead of flattening out.
-      for (let i = 0; i < 60; i++) emitOrient(45, 11);
+      // Holding the tilt steady stays strong instead of flattening out.
+      for (let i = 0; i < 60; i++) emitOrient(45, 20);
       expect(getTilt().nx).toBeGreaterThan(0.75);
       // Recentering zeroes out the new posture cleanly.
       recenterGyro();
-      emitOrient(45, 11);
+      emitOrient(45, 20);
       expect(getTilt()).toEqual({ nx: 0, ny: 0 });
     } finally {
       setGyroEnabled(false);

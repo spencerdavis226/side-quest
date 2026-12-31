@@ -706,13 +706,13 @@ export function Play({
   ) => {
     const isGyro = source === "gyro";
     const isIdle = source === "idle";
-    const maxY = isGyro ? 22 : isIdle ? 14 : 15;
-    const maxX = isGyro ? 19 : isIdle ? 12 : 13;
-    const shiftX = isGyro ? 14 : isIdle ? 6 : 8;
-    const shiftY = isGyro ? 11 : isIdle ? 5 : 6;
-    const shadowX = isGyro ? 44 : isIdle ? 22 : 32;
-    const shadowY = isGyro ? 30 : isIdle ? 16 : 22;
-    const glareBoost = isGyro ? 1 : isIdle ? 0.55 : 0.9;
+    const maxY = isGyro ? 9.5 : isIdle ? 8.5 : 8.5;
+    const maxX = isGyro ? 8 : isIdle ? 7 : 7.5;
+    const shiftX = isGyro ? 4.5 : isIdle ? 2 : 3;
+    const shiftY = isGyro ? 3.5 : isIdle ? 1.5 : 2.5;
+    const shadowX = isGyro ? 20 : isIdle ? 10 : 16;
+    const shadowY = isGyro ? 14 : isIdle ? 8 : 12;
+    const glareBoost = isGyro ? 0.72 : isIdle ? 0.32 : 0.62;
     const tx = -ny * maxX;
     const ty = nx * maxY;
     const mag = Math.min(1, Math.hypot(nx, ny));
@@ -721,22 +721,22 @@ export function Play({
     stage.style.setProperty("--tilt-y", `${ty.toFixed(2)}deg`);
     stage.style.setProperty("--tilt-shift-x", `${(nx * shiftX).toFixed(1)}px`);
     stage.style.setProperty("--tilt-shift-y", `${(ny * shiftY).toFixed(1)}px`);
-    stage.style.setProperty("--light-x", `${(50 + nx * 46).toFixed(1)}%`);
-    stage.style.setProperty("--light-y", `${(50 + ny * 46).toFixed(1)}%`);
+    stage.style.setProperty("--light-x", `${(50 + nx * 38).toFixed(1)}%`);
+    stage.style.setProperty("--light-y", `${(50 + ny * 38).toFixed(1)}%`);
     stage.style.setProperty(
       "--glare-pos",
-      `${(50 + (nx * 0.72 + ny * 0.48) * 58).toFixed(1)}%`,
+      `${(50 + (nx * 0.65 + ny * 0.45) * 48).toFixed(1)}%`,
     );
     stage.style.setProperty("--glare-alpha", `${(mag * glareBoost).toFixed(3)}`);
     stage.style.setProperty(
       "--edge-opacity",
-      `${Math.min(0.88, Math.abs(nx) * 1.15).toFixed(2)}`,
+      `${Math.min(0.55, Math.abs(nx) * 0.65).toFixed(2)}`,
     );
     stage.style.setProperty("--rim-x", `${(nx * 6.5).toFixed(2)}px`);
     stage.style.setProperty("--rim-y", `${(ny * 6.5).toFixed(2)}px`);
     stage.style.setProperty("--aura-opacity", `${(0.56 + mag * 0.36).toFixed(2)}`);
     stage.style.setProperty("--shadow-x", `${(-nx * shadowX).toFixed(1)}px`);
-    stage.style.setProperty("--shadow-y", `${(22 - ny * shadowY).toFixed(1)}px`);
+    stage.style.setProperty("--shadow-y", `${(19 - ny * shadowY).toFixed(1)}px`);
   };
 
   const clearTiltVars = (stage: HTMLDivElement) => {

@@ -470,7 +470,7 @@ p {
 .card-stage {
   position: relative;
   isolation: isolate;
-  perspective: 820px;
+  perspective: 1150px;
   /* Width-limited on tall screens, height-limited on short ones (a Safari tab
      with its toolbar showing is about 650px tall on a 6.1in iPhone). The
      220px floor keeps the rules readable on tiny viewports, which scroll. The
@@ -742,19 +742,16 @@ p {
     linear-gradient(
       122deg,
       transparent calc(var(--glare-pos, 50%) - 24%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 18%, transparent)
-        calc(var(--glare-pos, 50%) - 9%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 44%, rgb(255 255 255 / 0.4))
-        var(--glare-pos, 50%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 18%, transparent)
-        calc(var(--glare-pos, 50%) + 9%),
+      rgb(255 248 228 / 0.08) calc(var(--glare-pos, 50%) - 9%),
+      rgb(255 252 242 / 0.22) var(--glare-pos, 50%),
+      rgb(255 248 228 / 0.08) calc(var(--glare-pos, 50%) + 9%),
       transparent calc(var(--glare-pos, 50%) + 24%)
     ),
     radial-gradient(
       circle at var(--light-x, 50%) var(--light-y, 35%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 30%, transparent),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 7%, transparent) 36%,
-      rgb(18 10 4 / 0.16) 88%
+      rgb(255 250 236 / 0.18),
+      rgb(255 248 232 / 0.04) 38%,
+      rgb(18 10 4 / 0.09) 88%
     );
   mix-blend-mode: soft-light;
 }
@@ -769,25 +766,15 @@ p {
     linear-gradient(
       122deg,
       transparent calc(var(--glare-pos, 50%) - 22%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 16%, transparent)
-        calc(var(--glare-pos, 50%) - 8%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 42%, rgb(255 255 255 / 0.34))
-        var(--glare-pos, 50%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 16%, transparent)
-        calc(var(--glare-pos, 50%) + 8%),
+      rgb(255 246 222 / 0.07) calc(var(--glare-pos, 50%) - 8%),
+      rgb(255 252 238 / 0.19) var(--glare-pos, 50%),
+      rgb(255 246 222 / 0.07) calc(var(--glare-pos, 50%) + 8%),
       transparent calc(var(--glare-pos, 50%) + 22%)
-    ),
-    linear-gradient(
-      48deg,
-      transparent calc(var(--glare-pos, 50%) - 18%),
-      color-mix(in srgb, var(--light-rim, #ffd488) 18%, transparent)
-        var(--glare-pos, 50%),
-      transparent calc(var(--glare-pos, 50%) + 18%)
     ),
     radial-gradient(
       circle at var(--light-x, 50%) var(--light-y, 35%),
-      color-mix(in srgb, var(--light-key, #ffdfb0) 30%, transparent),
-      transparent 60%
+      rgb(255 248 228 / 0.14),
+      transparent 64%
     );
 }
 .flip .game-card {
