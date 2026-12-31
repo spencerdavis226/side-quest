@@ -35,9 +35,10 @@
   --stud-size: 56px;
   /* The crawl's strip of chips under the header. */
   --strip-h: 34px;
-  /* Stacking above the table: banners, the dice, the party's flush, the
-     moments layer (one full-screen moment, its particles, a prize flying
+  /* Stacking above the table: rim foreground bokeh, banners, the dice, the party's
+     flush, the moments layer (one full-screen moment, its particles, a prize flying
      into the strip) and the timer's blast. */
+  --z-foreground-fx: 4;
   --z-banner: 5;
   --z-dice: 40;
   --z-pulse: 41;

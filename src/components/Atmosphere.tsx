@@ -6,7 +6,7 @@ import {
   orientedArt,
 } from "../presentation/frame-surfaces";
 import { asset } from "../presentation/theme";
-import { AmbientCanvas } from "./AmbientCanvas";
+import { AmbientCanvas, ForegroundBokeh } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
 import { tableShaderFor } from "../presentation/stage/scenes";
 
@@ -101,6 +101,7 @@ export function Atmosphere({
         </Suspense>
       ) : null}
       <AmbientCanvas scene={scene} paused={hidden || idle} />
+      <ForegroundBokeh scene={scene} paused={hidden || idle} dimmed={hidden} />
     </div>
   );
 }
