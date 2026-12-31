@@ -21,6 +21,7 @@ import {
   LEAGUE_THEME_IDS,
   QUEST_THEME_IDS,
 } from "../src/presentation/mode-themes";
+import { resolveTheme3DPalette } from "../src/presentation/stage/env3d";
 
 describe("Phase 1 bloom particle & foreground bokeh math", () => {
   it("keeps curlFlow finite, bounded, and smoothly varying over space and time", () => {
@@ -100,5 +101,28 @@ describe("Phase 2 unified dynamic lighting bus", () => {
     const count = packActiveLights(120, pos, col);
     expect(count).toBe(0);
     expect(pos[3]).toBe(0);
+  });
+});
+
+describe("Phase 4 theme-matched 3D studio environments", () => {
+  it("provides dark-floor PBR studio light palettes for all 15 tabletop themes", () => {
+    const all15 = [...NIGHT_THEME_IDS, ...QUEST_THEME_IDS, ...LEAGUE_THEME_IDS];
+    expect(all15).toHaveLength(15);
+    for (const id of all15) {
+      const p = resolveTheme3DPalette(id);
+      expect(p.panelStrength).toBeGreaterThan(0.8);
+      expect(p.panelStrength).toBeLessThanOrEqual(1.2);
+      // Floor stays dark so Poké Ball, dice, and coin undersides stay rich.
+      const r = (p.floor >> 16) & 0xff;
+      const g = (p.floor >> 8) & 0xff;
+      const b = p.floor & 0xff;
+      expect(Math.max(r, g, b)).toBeLessThan(0x40);
+      expect(p.key).toBeGreaterThan(0);
+      expect(p.rim).toBeGreaterThan(0);
+    }
+    // Unknown themes fall back cleanly to default Tavern studio.
+    expect(resolveTheme3DPalette("unknown-theme")).toEqual(
+      resolveTheme3DPalette("tavern"),
+    );
   });
 });

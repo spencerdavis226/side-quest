@@ -12,7 +12,6 @@ import {
   MeshPhysicalMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   PointLight,
   Quaternion,
   RepeatWrapping,
@@ -24,9 +23,13 @@ import {
   WebGLRenderer,
   type Texture,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createThemeEnvironment } from "../stage/env3d";
 import { questArt, type QuestArt } from "../quest-art.generated";
 import { playSfx } from "../audio";
+import { flashLight } from "../lighting";
+import { subscribeTilt } from "../gyro";
+import { impulseAmbient } from "../../components/AmbientCanvas";
+import { burst } from "../../components/moments/particles";
 
 // The coin (The Quest 2.1): struck metal with an antique finish, its relief
 // a normal map baked from the Quest's emblems so the light moves across the
@@ -265,9 +268,8 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
   container.append(renderer.domElement);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environment = environment;
+  const env3d = createThemeEnvironment(renderer);
+  scene.environment = env3d.texture;
   // Looking down on the table from a little behind and to the side, as the
   // dice are seen.
   // The camera stands back far enough that the coin is about a third of
@@ -284,15 +286,15 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
   // The table's half-height and half-width at its plane.
   const halfH = tan * distance;
   const halfW = halfH * aspect;
-  scene.add(new AmbientLight(0xffffff, 0.25));
-  const key = new DirectionalLight(0xfff0d0, 2.2);
+  scene.add(new AmbientLight(env3d.palette.ambient, 0.28));
+  const key = new DirectionalLight(env3d.palette.key, 2.2);
   key.position.set(-4, 5, 7);
   scene.add(key);
-  const rim = new DirectionalLight(0xffe2b0, 0.9);
+  const rim = new DirectionalLight(env3d.palette.rim, 0.95);
   rim.position.set(5, -3, 3);
   scene.add(rim);
   // The glint that crosses the coin once it rests.
-  const glint = new PointLight(0xffffff, 0, 6);
+  const glint = new PointLight(env3d.palette.ceiling, 0, 6);
   glint.position.set(-2, 1.5, 2.2);
   scene.add(glint);
 
@@ -391,18 +393,32 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
   let frame = 0;
   let disposed = false;
   let speed = 1;
+  let resting = false;
   const render = () => renderer.render(scene, camera);
+  const projectPoint = (p: Vector3) => {
+    const v = p.clone().project(camera);
+    const rect = container.getBoundingClientRect();
+    return {
+      x: rect.left + ((v.x + 1) * rect.width) / 2,
+      y: rect.top + ((1 - v.y) * rect.height) / 2,
+    };
+  };
+  const unsubTilt = subscribeTilt(({ nx, ny }) => {
+    if (disposed) return;
+    key.position.set(-4 + nx * 5, 5 - ny * 4, 7);
+    if (resting) render();
+  });
   render();
 
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    unsubTilt();
     cancelAnimationFrame(frame);
     geometries.forEach((g) => g.dispose());
     [heads, tails, metal, shadowMat].forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
-    environment.dispose();
-    pmrem.dispose();
+    env3d.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();
@@ -421,6 +437,7 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
     roll(_sides: number, values: readonly number[]) {
       const face = values[0] === 2 ? 2 : 1;
       speed = 1;
+      resting = false;
       // Where it lands, where it comes from (an edge of the table), and the
       // line it tumbles about.
       // Keep the landed coin framed near the center card even on ultra-wide
@@ -474,6 +491,23 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
           if (!bounce1 && t >= 0.5) {
             bounce1 = true;
             playSfx({ kind: "coin-bounce", energy: 0.95, pan: coinPan });
+            const pt = projectPoint(land);
+            impulseAmbient(pt.x, pt.y, coinPan * 110, -75, 200);
+            flashLight({
+              x: pt.x,
+              y: pt.y,
+              color: resolved.metal[0],
+              intensity: 0.62,
+              radius: 0.32,
+              duration: 340,
+            });
+            burst("sparks", {
+              x: pt.x,
+              y: pt.y,
+              count: 14,
+              colors: [resolved.metal[0], "#fff8dc", resolved.metal[1]],
+              power: 0.34,
+            });
           } else if (!bounce2 && t >= 0.64) {
             bounce2 = true;
             playSfx({ kind: "coin-bounce", energy: 0.52, pan: coinPan });
@@ -486,7 +520,22 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
             }
           } else if (!settledSfx && t >= 0.95) {
             settledSfx = true;
+            resting = true;
             playSfx({ kind: "coin-settle", pan: coinPan });
+            const pt = projectPoint(land);
+            flashLight({
+              x: pt.x,
+              y: pt.y,
+              color: resolved.metal[0],
+              intensity: 0.72,
+              radius: 0.36,
+              duration: 420,
+            });
+            burst("flare", {
+              x: pt.x,
+              y: pt.y,
+              colors: ["#fff8dc", resolved.metal[0]],
+            });
           }
           let z: number;
           let tiltAxis: Vector3;

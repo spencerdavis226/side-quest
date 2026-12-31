@@ -215,7 +215,7 @@ function getBurstSprite(
   return off;
 }
 
-/** Evaluate a cubic Bézier curve at t ∈ [0, 1] for curved homing streams. */
+/** Evaluate a cubic Bézier curve at t in [0, 1] for curved homing streams. */
 export function cubicBezierPoint(
   t: number,
   sx: number,

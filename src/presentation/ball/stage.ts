@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   AmbientLight,
   CanvasTexture,
   CylinderGeometry,
@@ -10,7 +11,6 @@ import {
   MeshPhysicalMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   PointLight,
   Scene,
   SphereGeometry,
@@ -18,8 +18,9 @@ import {
   type Texture,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createThemeEnvironment } from "../stage/env3d";
 import { playSfx } from "../audio";
+import { flashLight } from "../lighting";
 import { burst } from "../../components/moments/particles";
 
 export type BallKind = "poke" | "great" | "ultra" | "master";
@@ -128,6 +129,19 @@ function makeShadowCanvas(): HTMLCanvasElement {
   return c;
 }
 
+function makeLedPoolCanvas(): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  r.addColorStop(0, "rgba(255,255,255,0.85)");
+  r.addColorStop(0.4, "rgba(255,255,255,0.34)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  return c;
+}
+
 /** Mount a lazy 3D PBR Poké Ball capture sequence inside `container`.
  * Calls `onLanded` once the wobbles resolve (lock or break-free). */
 export function mountBallStage(
@@ -147,24 +161,23 @@ export function mountBallStage(
   renderer.setSize(width, height, false);
   renderer.outputEncoding = sRGBEncoding;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 0.9;
   renderer.domElement.className = "ball-3d-canvas";
   container.append(renderer.domElement);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = environment;
+  const env3d = createThemeEnvironment(renderer);
+  scene.environment = env3d.texture;
 
   const camera = new PerspectiveCamera(32, width / height, 0.1, 30);
   camera.position.set(0, 0.45, 5.2);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new AmbientLight(0xfff8ee, 0.12));
-  const key = new DirectionalLight(0xfff6e8, 1.15);
+  scene.add(new AmbientLight(env3d.palette.ambient, 0.14));
+  const key = new DirectionalLight(env3d.palette.key, 1.18);
   key.position.set(-2.5, 4.5, 5.5);
   scene.add(key);
-  const rim = new DirectionalLight(0xc8dcff, 0.45);
+  const rim = new DirectionalLight(env3d.palette.rim, 0.52);
   rim.position.set(4, -1.5, 2.5);
   scene.add(rim);
   const ledLight = new PointLight(0xff4444, 0, 4);
@@ -265,6 +278,25 @@ export function mountBallStage(
   shadow.position.y = -1.04;
   scene.add(shadow);
 
+  // Additive tabletop light pool synced to the capture LED (red wobble, emerald lock).
+  const ledPoolGeo = new PlaneGeometry(3.4, 3.4);
+  geometries.push(ledPoolGeo);
+  const ledPoolTex = new CanvasTexture(makeLedPoolCanvas());
+  textures.push(ledPoolTex);
+  const ledPoolMat = new MeshBasicMaterial({
+    map: ledPoolTex,
+    color: 0xff3838,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    opacity: 0,
+  });
+  materials.push(ledPoolMat);
+  const ledPool = new Mesh(ledPoolGeo, ledPoolMat);
+  ledPool.rotation.x = -Math.PI / 2;
+  ledPool.position.set(0, -1.03, 0.2);
+  scene.add(ledPool);
+
   const wobbles = wobbleCountFor(spec);
   const critCapture =
     spec.master || spec.ball === "master" || spec.face === 20;
@@ -285,8 +317,7 @@ export function mountBallStage(
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
-    environment.dispose();
-    pmrem.dispose();
+    env3d.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();
@@ -313,6 +344,7 @@ export function mountBallStage(
       ball.scale.setScalar(s);
       shadow.scale.setScalar(Math.max(0.45, 1 - bounce * 0.22));
       shadowMat.opacity = Math.max(0.18, 0.58 - bounce * 0.2);
+      ledPoolMat.opacity = 0;
     } else if (elapsed < wobbleStartMs) {
       // Still anticipation beat on the tabletop before the first shake.
       ball.scale.setScalar(1);
@@ -323,6 +355,7 @@ export function mountBallStage(
       shadowMat.opacity = 0.55;
       ledMat.emissiveIntensity = 0;
       ledLight.intensity = 0;
+      ledPoolMat.opacity = 0;
     } else if (elapsed < wobbleEndMs) {
       ball.scale.setScalar(1);
       ball.position.y = 0;
@@ -333,6 +366,15 @@ export function mountBallStage(
       if (idx !== lastWobble) {
         lastWobble = idx;
         playSfx({ kind: "ball", step: "wobble", index: idx });
+        const rect = container.getBoundingClientRect();
+        flashLight({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          color: "#ff3838",
+          intensity: 0.45,
+          radius: 0.34,
+          duration: BALL_SHAKE_MS,
+        });
       }
       if (localMs < BALL_SHAKE_MS) {
         const u = localMs / BALL_SHAKE_MS;
@@ -341,33 +383,41 @@ export function mountBallStage(
           Math.sin(u * Math.PI * 2) * Math.pow(1 - u, 0.7) * 0.44 * dir;
         ball.rotation.z = rock;
         ball.position.x = -rock * 0.45;
-        // Red capture pulse on the center LED during each shake.
+        // Red capture pulse on the center LED + tabletop light pool.
         const pulse = Math.sin(u * Math.PI);
         ledMat.emissive.setHex(0xff3838);
         ledMat.emissiveIntensity = pulse * 1.9;
         ledLight.color.setHex(0xff3838);
         ledLight.intensity = pulse * 1.3;
+        ledPoolMat.color.setHex(0xff3838);
+        ledPoolMat.opacity = pulse * 0.52;
+        ledPool.position.x = ball.position.x;
         shadow.position.x = ball.position.x;
       } else {
         // Tense stillness between shakes (and before the final lock/break).
         ball.rotation.z = 0;
         ball.position.x = 0;
         shadow.position.x = 0;
+        ledPool.position.x = 0;
         const fade = Math.max(0, 1 - (localMs - BALL_SHAKE_MS) / 140);
         ledMat.emissiveIntensity = fade * 0.4;
         ledLight.intensity = fade * 0.3;
+        ledPoolMat.opacity = fade * 0.14;
       }
     } else {
       ball.position.x = 0;
       ball.rotation.x = 0;
+      ledPool.position.x = 0;
       const u = Math.min(1, (elapsed - wobbleEndMs) / BALL_RESOLVE_MS);
       if (spec.caught) {
         ball.rotation.z = 0;
-        // Emerald/gold lock click!
+        // Emerald/gold lock click + glowing emerald halo under the ball!
         ledMat.emissive.setHex(0x4ade80);
         ledMat.emissiveIntensity = 1.7 * (1 - u * 0.35);
         ledLight.color.setHex(0x4ade80);
         ledLight.intensity = 1.5 * (1 - u * 0.5);
+        ledPoolMat.color.setHex(0x4ade80);
+        ledPoolMat.opacity = 0.65 * (1 - u * 0.4);
         const pop = 1 + Math.sin(u * Math.PI) * 0.08;
         ball.scale.setScalar(pop);
       } else {
@@ -378,6 +428,8 @@ export function mountBallStage(
         ledMat.emissiveIntensity = 2.4;
         ledLight.color.setHex(0xff3030);
         ledLight.intensity = 2.0;
+        ledPoolMat.color.setHex(0xff3030);
+        ledPoolMat.opacity = 0.72 * (1 - u * 0.6);
       }
       if (!resolved && elapsed >= totalMs) {
         resolved = true;
@@ -385,20 +437,60 @@ export function mountBallStage(
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         if (spec.caught) {
+          flashLight({
+            x: cx,
+            y: cy,
+            color: "#6cf0a0",
+            intensity: 1.1,
+            radius: 0.56,
+            duration: 580,
+          });
+          burst("shockwave", {
+            x: cx,
+            y: cy,
+            count: 2,
+            colors: ["#fff6d4", "#4ade80"],
+          });
+          burst("flare", {
+            x: cx,
+            y: cy,
+            colors: ["#fff8dc", "#f5c84c", "#4ade80"],
+          });
           burst("sparks", {
             x: cx,
             y: cy,
-            count: 26,
+            count: 30,
             colors: ["#fff6d4", "#f5c84c", "#4ade80"],
-            power: 0.45,
+            power: 0.48,
           });
         } else {
+          flashLight({
+            x: cx,
+            y: cy,
+            color: "#ff3830",
+            intensity: 1.05,
+            radius: 0.54,
+            duration: 520,
+          });
+          burst("shockwave", {
+            x: cx,
+            y: cy,
+            count: 1,
+            colors: ["#ff6a52", "#ff3030"],
+          });
+          burst("smoke", {
+            x: cx,
+            y: cy,
+            count: 10,
+            colors: ["#f0d8d4", "#c8a8a8"],
+            power: 0.35,
+          });
           burst("shards", {
             x: cx,
             y: cy,
-            count: 22,
+            count: 24,
             colors: ["#ff6a52", "#ff3030", "#fff0e8"],
-            power: 0.5,
+            power: 0.52,
           });
         }
         onLanded();

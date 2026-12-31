@@ -356,7 +356,7 @@ interface ShootingStar {
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** Fast divergence-free 2D curl-noise flow field (∂ψ/∂y, -∂ψ/∂x) so embers,
+/** Fast divergence-free 2D curl-noise flow field (dPsi/dy, -dPsi/dx) so embers,
  * snow, petals, and spores drift in organic swirling eddies instead of flat sine waves. */
 export function curlFlow(x: number, y: number, t: number): [number, number] {
   const sx = x * 0.0042;
@@ -365,7 +365,7 @@ export function curlFlow(x: number, y: number, t: number): [number, number] {
   const b1 = sy - t * 0.21;
   const a2 = sx * 1.9 - t * 0.19 + 2.3;
   const b2 = sy * 1.9 + t * 0.24 - 1.7;
-  // Stream function ψ = sin(a1)cos(b1) + 0.5*cos(a2)sin(b2)
+  // Stream function psi = sin(a1)cos(b1) + 0.5*cos(a2)sin(b2)
   const dPsiDy =
     -Math.sin(a1) * Math.sin(b1) + 0.95 * Math.cos(a2) * Math.cos(b2);
   const dPsiDx =
