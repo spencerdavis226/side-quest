@@ -2,6 +2,28 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Full Lighting & Particle Overhaul (Phases 1–4)
+
+- **Phase 1 — Bloom Particle Engine, Curl-Noise, Ribbon Trails & 3-Plane Foreground Bokeh (`src/components/AmbientCanvas.tsx`, `src/components/Atmosphere.tsx`, `src/components/moments/particles.ts`, `src/style.css`, `src/presentation/theme.css`):**
+  - Replaced flat Canvas2D dots with pre-rendered Gaussian bloom, lens-bokeh, 4-point star, and smoke sprites using additive blending (`lighter`) for luminous worlds, 2D divergence-free `curlFlow` eddies, tangential vortex swirl wakes (`impulseAmbient`), and live gyro/pointer depth parallax.
+  - Added a rim-masked `ForegroundBokeh` depth plane (`--z-foreground-fx: 4`, strictly zero opacity over the central card-reading zone via `rimBokehWeight`) with inverted gyro parallax and automatic idle/hidden/Reduced Motion shutdown.
+  - Overhauled `moments/particles.ts` with zero-allocation cached sprites, tapered multi-point ribbon trails, expanding additive `shockwave` rings, anamorphic `flare` starbursts, virtual tabletop bounce physics (coins/shards), firework crackle sub-emitters, and curved cubic-Bézier homing `stream()` bursts.
+- **Phase 2 — Unified Dynamic Light Bus & All-15-Theme WebGL2 Shaders (`src/presentation/lighting.ts`, `src/presentation/stage/{scenes,shader}.ts`, `src/components/{TableShader,LairBackdrop,Atmosphere,CardActions}.tsx`, `src/presentation/juice.ts`, `src/main.tsx`):**
+  - Built zero-rerender `lighting.ts` with per-theme key/rim/bounce/flicker light rigs, a 4-slot transient dynamic point-light pool (`flashLight` / `packActiveLights`), and session-driven `computeTension` (critical HP, Dragon rage, Boss fights, climbing Pot, Last Call) powering `.tension-spotlight` chiaroscuro.
+  - Expanded WebGL2 `shader.ts` + `scenes.ts` to cover **all 15 tabletop themes and Quest/League biomes** with 6 new bespoke shaders (`speakeasy`, `vip`, `cathedral`, `stadium`, `syndicate`, `mist`) plus live `dynamicLights(q, aspect)`, gyro tilt light parallax, and tension coupling across both `TableShader` and `LairBackdrop`.
+  - Coupled `vignettePulse`, fireworks, heavy spark bursts, fuse perimeter sparks (plus smoke wisps), fuse Boom/Time blasts, and Most Likely To `POINT!` to dynamic tabletop `flashLight` impulses.
+- **Phase 3 — Material-Aware Card Lighting, Secret Candlelight & Homing HUD Streams (`src/style.css`, `src/screens/Play.tsx`, `src/components/CardActions.tsx`, `src/components/crawl/PartyPulse.tsx`, `src/components/moments/views.tsx`):**
+  - Upgraded card lighting with theme-key specular sweeps, colored Fresnel inset rim highlights (`--light-rim`, `--rim-x`/`--rim-y`) on both front & back faces, two-layer contact AO + lifted cast shadow, and tilt-boosted `.card-aura` bounce glow.
+  - Added card-flip deck dust puffs + ambient wakes + rare/special reveal lens flares, directional swipe-discard slipstream sparks, interactive hold-to-read Secret candlelight lantern (`.secret-candlelight` dim + flickering warm point light + rising candle embers), homing emerald heal streams from card to Heart Vial / League HP ring, and hero moment (`Natural` 20/1, `Gate`, `Clash`, `Badge`) tabletop light flashes & flares.
+- **Phase 4 — Theme-Matched 3D PBR Studio Environments & Stage FX (`src/presentation/stage/env3d.ts`, `src/presentation/dice/library.ts`, `src/presentation/coin/stage.ts`, `src/presentation/ball/stage.ts`):**
+  - Replaced generic white `RoomEnvironment` across 3D Dice, Coin, and Poké Ball with procedural 15-theme PMREM studio chambers (`createThemeEnvironment`) featuring dark themed floors and tinted key/fill/rim reflection panels.
+  - Wired live gyro-coupled 3D key lights on settled Dice and Coin, heavy die/coin bounce flashes & sparks, Nat 20 / Doubles / Coin settle shockwaves & anamorphic flares, and a Poké Ball tabletop additive LED light pool synced to capture wobbles and emerald lock / crimson break-free bursts.
+- **Tests & Verification (`tests/particles-lighting.test.ts`, `tests/shader-scenes.test.ts`):**
+  - Added unit tests covering `curlFlow`, `rimBokehWeight`, `cubicBezierPoint`, all 15 theme shaders, all 15 theme light rigs, tension clamping, dynamic light packing, and all 15 3D studio palettes.
+  - Verified: `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**70/70 files, 888/888 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,034 KiB runtime**, **191.9 KiB gzip initial JS**, **598.9 KiB gzip lazy JS**; all budgets passed; 0 warnings).
+- **Risks:** None; all effects are display-only, respect Reduced Motion, pause on hidden/idle/modal, and keep zero raster asset additions.
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 6 back-referenced card fronts once Nano Banana quota resets; see below).
+
 ## Done 2026-12-31: Drastically Stronger 3D Motion Tilt, Landscape Gyro & Specular Glare
 
 - **Gyroscope Engine & iOS Recovery (`src/presentation/gyro.ts`, `src/screens/GameDialogs.tsx`):**
