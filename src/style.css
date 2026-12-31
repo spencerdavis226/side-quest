@@ -469,7 +469,7 @@ p {
 .card-stage {
   position: relative;
   isolation: isolate;
-  perspective: 820px;
+  perspective: 1150px;
   /* Width-limited on tall screens, height-limited on short ones (a Safari tab
      with its toolbar showing is about 650px tall on a 6.1in iPhone). The
      220px floor keeps the rules readable on tiny viewports, which scroll. The
@@ -729,17 +729,17 @@ p {
   background:
     linear-gradient(
       122deg,
-      transparent calc(var(--glare-pos, 50%) - 26%),
-      rgb(255 248 228 / 0.14) calc(var(--glare-pos, 50%) - 10%),
-      rgb(255 252 242 / 0.42) var(--glare-pos, 50%),
-      rgb(255 248 228 / 0.14) calc(var(--glare-pos, 50%) + 10%),
-      transparent calc(var(--glare-pos, 50%) + 26%)
+      transparent calc(var(--glare-pos, 50%) - 24%),
+      rgb(255 248 228 / 0.08) calc(var(--glare-pos, 50%) - 9%),
+      rgb(255 252 242 / 0.22) var(--glare-pos, 50%),
+      rgb(255 248 228 / 0.08) calc(var(--glare-pos, 50%) + 9%),
+      transparent calc(var(--glare-pos, 50%) + 24%)
     ),
     radial-gradient(
       circle at var(--light-x, 50%) var(--light-y, 35%),
-      rgb(255 250 236 / 0.34),
-      rgb(255 248 232 / 0.08) 38%,
-      rgb(18 10 4 / 0.18) 88%
+      rgb(255 250 236 / 0.18),
+      rgb(255 248 232 / 0.04) 38%,
+      rgb(18 10 4 / 0.09) 88%
     );
   mix-blend-mode: soft-light;
 }
@@ -748,15 +748,15 @@ p {
   background:
     linear-gradient(
       122deg,
-      transparent calc(var(--glare-pos, 50%) - 24%),
-      rgb(255 246 222 / 0.12) calc(var(--glare-pos, 50%) - 9%),
-      rgb(255 252 238 / 0.32) var(--glare-pos, 50%),
-      rgb(255 246 222 / 0.12) calc(var(--glare-pos, 50%) + 9%),
-      transparent calc(var(--glare-pos, 50%) + 24%)
+      transparent calc(var(--glare-pos, 50%) - 22%),
+      rgb(255 246 222 / 0.07) calc(var(--glare-pos, 50%) - 8%),
+      rgb(255 252 238 / 0.19) var(--glare-pos, 50%),
+      rgb(255 246 222 / 0.07) calc(var(--glare-pos, 50%) + 8%),
+      transparent calc(var(--glare-pos, 50%) + 22%)
     ),
     radial-gradient(
       circle at var(--light-x, 50%) var(--light-y, 35%),
-      rgb(255 248 228 / 0.24),
+      rgb(255 248 228 / 0.14),
       transparent 64%
     );
 }
