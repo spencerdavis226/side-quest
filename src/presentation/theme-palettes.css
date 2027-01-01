@@ -43,8 +43,8 @@
   --ui-surface-well: rgb(0 0 0 / 0.28);
   --ui-card-shadow-1: #6a4c2f;
   --ui-card-shadow-2: #271a11;
-  --ui-table-vignette-a: #110c0760;
-  --ui-table-vignette-b: #100c0ac9;
+  --ui-table-vignette-a: #110c0726;
+  --ui-table-vignette-b: #100c0a70;
 
   /* Primary Button & Bezel Studs */
   --ui-primary-1: #ebc681;
@@ -166,8 +166,8 @@ html[data-table="speakeasy"] {
   --ui-surface-well: rgb(14 3 6 / 0.45);
   --ui-card-shadow-1: #5a1c24;
   --ui-card-shadow-2: #21080c;
-  --ui-table-vignette-a: #1a070b55;
-  --ui-table-vignette-b: #0c0305cc;
+  --ui-table-vignette-a: #1a070b26;
+  --ui-table-vignette-b: #0c030570;
 
   --ui-primary-1: #efd08a;
   --ui-primary-2: #be8c3c;
@@ -234,8 +234,8 @@ html[data-table="vip"] {
   --ui-surface-well: rgb(12 4 18 / 0.48);
   --ui-card-shadow-1: #4a215c;
   --ui-card-shadow-2: #1c0a26;
-  --ui-table-vignette-a: #18082055;
-  --ui-table-vignette-b: #09030dcc;
+  --ui-table-vignette-a: #18082026;
+  --ui-table-vignette-b: #09030d70;
 
   --ui-primary-1: #f6de9e;
   --ui-primary-2: #c29c4c;
@@ -302,8 +302,8 @@ html[data-table="cabin"] {
   --ui-surface-well: rgb(10 8 5 / 0.42);
   --ui-card-shadow-1: #543722;
   --ui-card-shadow-2: #1a110a;
-  --ui-table-vignette-a: #140e0855;
-  --ui-table-vignette-b: #0a0704cc;
+  --ui-table-vignette-a: #140e0826;
+  --ui-table-vignette-b: #0a070470;
 
   --ui-primary-1: #f0ac76;
   --ui-primary-2: #c4743e;
@@ -370,8 +370,8 @@ html[data-table="observatory"] {
   --ui-surface-well: rgb(5 10 24 / 0.45);
   --ui-card-shadow-1: #2c4170;
   --ui-card-shadow-2: #0d162e;
-  --ui-table-vignette-a: #0a122855;
-  --ui-table-vignette-b: #040814cc;
+  --ui-table-vignette-a: #0a122826;
+  --ui-table-vignette-b: #04081470;
 
   --ui-primary-1: #d6e4f8;
   --ui-primary-2: #94aacb;
@@ -442,8 +442,8 @@ html[data-table="spring"] {
   --ui-surface-well: rgb(10 20 14 / 0.42);
   --ui-card-shadow-1: #3c5c44;
   --ui-card-shadow-2: #122118;
-  --ui-table-vignette-a: #10201650;
-  --ui-table-vignette-b: #08120bcc;
+  --ui-table-vignette-a: #10201626;
+  --ui-table-vignette-b: #08120b70;
 
   --ui-primary-1: #f8ceda;
   --ui-primary-2: #d696a8;
@@ -510,8 +510,8 @@ html[data-table="summer"] {
   --ui-surface-well: rgb(6 22 28 / 0.42);
   --ui-card-shadow-1: #1f5c6e;
   --ui-card-shadow-2: #082028;
-  --ui-table-vignette-a: #0a283250;
-  --ui-table-vignette-b: #04141acc;
+  --ui-table-vignette-a: #0a283226;
+  --ui-table-vignette-b: #04141a70;
 
   --ui-primary-1: #fae08e;
   --ui-primary-2: #d49e2c;
@@ -578,8 +578,8 @@ html[data-table="autumn"] {
   --ui-surface-well: rgb(16 6 2 / 0.46);
   --ui-card-shadow-1: #683018;
   --ui-card-shadow-2: #220d05;
-  --ui-table-vignette-a: #1e0c0555;
-  --ui-table-vignette-b: #0c0502cc;
+  --ui-table-vignette-a: #1e0c0526;
+  --ui-table-vignette-b: #0c050270;
 
   --ui-primary-1: #f6c87a;
   --ui-primary-2: #ca7e2c;
@@ -646,8 +646,8 @@ html[data-table="winter"] {
   --ui-surface-well: rgb(6 14 26 / 0.45);
   --ui-card-shadow-1: #2d4c70;
   --ui-card-shadow-2: #0c192a;
-  --ui-table-vignette-a: #0c1a2c55;
-  --ui-table-vignette-b: #050c16cc;
+  --ui-table-vignette-a: #0c1a2c26;
+  --ui-table-vignette-b: #050c1670;
 
   --ui-primary-1: #deeeff;
   --ui-primary-2: #9ab9d8;
@@ -719,8 +719,8 @@ html[data-table="dragonhold"] {
   --ui-surface-well: rgb(14 8 4 / 0.45);
   --ui-card-shadow-1: #5e3c20;
   --ui-card-shadow-2: #1f1107;
-  --ui-table-vignette-a: #160d0655;
-  --ui-table-vignette-b: #0a0603cc;
+  --ui-table-vignette-a: #160d0626;
+  --ui-table-vignette-b: #0a060370;
 
   --ui-primary-1: #f0cc80;
   --ui-primary-2: #ba8638;
@@ -818,8 +818,8 @@ html[data-table="arcane-sanctum"] {
   --ui-surface-well: rgb(10 4 22 / 0.48);
   --ui-card-shadow-1: #3e226e;
   --ui-card-shadow-2: #120826;
-  --ui-table-vignette-a: #14092855;
-  --ui-table-vignette-b: #070310cc;
+  --ui-table-vignette-a: #14092826;
+  --ui-table-vignette-b: #07031070;
 
   --ui-primary-1: #f5da92;
   --ui-primary-2: #c6963a;
@@ -917,8 +917,8 @@ html[data-table="gilded-crusade"] {
   --ui-surface-well: rgb(16 4 6 / 0.48);
   --ui-card-shadow-1: #661c24;
   --ui-card-shadow-2: #24080c;
-  --ui-table-vignette-a: #1e070a55;
-  --ui-table-vignette-b: #0c0305cc;
+  --ui-table-vignette-a: #1e070a26;
+  --ui-table-vignette-b: #0c030570;
 
   --ui-primary-1: #fae090;
   --ui-primary-2: #cf9830;
@@ -1021,8 +1021,8 @@ html[data-table="ancient-temple"] {
   --ui-surface-well: rgb(5 12 16 / 0.46);
   --ui-card-shadow-1: #244a50;
   --ui-card-shadow-2: #091519;
-  --ui-table-vignette-a: #09161a55;
-  --ui-table-vignette-b: #040a0dcc;
+  --ui-table-vignette-a: #09161a26;
+  --ui-table-vignette-b: #040a0d70;
 
   --ui-primary-1: #f0d088;
   --ui-primary-2: #c2923c;
@@ -1122,8 +1122,8 @@ html[data-table="championship-gold"] {
   --ui-surface-well: rgb(5 12 28 / 0.48);
   --ui-card-shadow-1: #1e4280;
   --ui-card-shadow-2: #081530;
-  --ui-table-vignette-a: #0a1a3a55;
-  --ui-table-vignette-b: #040a18cc;
+  --ui-table-vignette-a: #0a1a3a26;
+  --ui-table-vignette-b: #040a1870;
 
   --ui-primary-1: #fce492;
   --ui-primary-2: #d6a028;
@@ -1223,8 +1223,8 @@ html[data-table="shadow-syndicate"] {
   --ui-surface-well: rgb(6 6 10 / 0.52);
   --ui-card-shadow-1: #3a2430;
   --ui-card-shadow-2: #0c0c12;
-  --ui-table-vignette-a: #120c1455;
-  --ui-table-vignette-b: #06060acc;
+  --ui-table-vignette-a: #120c1426;
+  --ui-table-vignette-b: #06060a70;
 
   --ui-primary-1: #f03c5e;
   --ui-primary-2: #b41838;

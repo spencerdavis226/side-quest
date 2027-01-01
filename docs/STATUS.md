@@ -2,6 +2,23 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Card-Aware Nano Banana Tabletop Overhaul — Batch 1 (7 of 48)
+
+- **Blueprint-Guided Card-Aware Tabletop Pipeline (`scripts/tabletop-art.ts`):**
+  - Added a reproducible pipeline generating `9:16` portrait (`720×1280`) and `16:9` landscape (`1280×720`) card-zone blueprint guides (`zone_guide_portrait.png`, `zone_guide_landscape.png`) so every Nano Banana tabletop painting keeps a completely flat, dark, uncluttered central card well while placing rich overhead storytelling props strictly in the outer margins (portrait bottom apron, corners, and iPad side flanks; landscape left and right wings).
+  - Adaptive WebP compression targets `<= 148 KiB` per image (averaging ~`66 KiB` at `q=82`).
+- **Batch 1 Tabletops Shipped (7 / 48 — `public/art/table{,-speakeasy,-vip,-cabin}.webp`, `public/art/landscape/table{,-speakeasy,-vip}.webp`):**
+  - **Tavern** (`59.9 KiB` portrait, `77.4 KiB` landscape): aged dark walnut card well framed by brass tavern lantern, oak tankard & damp coaster, gold coins, beeswax candle, barley/hops, leather dice cup, and rolled map.
+  - **Speakeasy** (`54.1 KiB` portrait, `55.8 KiB` landscape): deep oxblood crushed-velvet card well set in mahogany & Art Deco brass inlay with banker's lamp, coupe glass with lemon twist, vintage poker chips, brass lighter, and fountain pen.
+  - **VIP Night** (`81.7 KiB` portrait, `73.4 KiB` landscape): royal amethyst crushed-velvet card well in black-veined onyx marble & gold baroque filigree with gilded candle votive, crystal whiskey rocks glass, loose amethysts, cufflinks, and velvet tassel.
+  - **Cabin Portrait** (`59.4 KiB`): forest-green lodge felt well in cedar timber with hammered copper corners, brass camp lantern, steaming enamel cocoa mug on bark-edge wood slice, brass compass, pine boughs, and pinecones.
+- **CSS Framing & Vignette Calibration (`src/style.css`, `src/presentation/landscape.css`, `src/presentation/theme-palettes.css`):**
+  - Updated installed iOS standalone portrait `.status-edge` cover geometry in `src/style.css` from `2:3` to `9:16` so the top status-bar strip aligns pixel-for-pixel with the new `9:16` portrait tabletops.
+  - Softened `--ui-table-vignette-a` (`26` alpha) and `--ui-table-vignette-b` (`70` alpha) across all 15 themes so outer tabletop props shine clearly while preserving Setup, Play, and Completion readability.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**70/70 files, 888/888 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,319 KiB runtime**, **191.9 KiB gzip initial**, **599.0 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, saves, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-01T00:22:00-08:00`) to generate, merge, and deploy the remaining **41 / 48** tabletops (`cabin:l`, `observatory`, `spring`, `summer`, `autumn`, `winter`, `quest`, `arcane-sanctum`, `gilded-crusade`, `league`, `championship-gold`, `shadow-syndicate`, and all 9 crawl biomes in Portrait & Landscape).
+
 ## Done 2026-12-31: Milestone 10.3 Complete (15 of 15) — Final 6 Back-Referenced Playing-Card Fronts
 
 - **Completed all remaining 6 back-referenced fronts (`scripts/deck-pairs-art.ts`, `src/presentation/art/{cabin,observatory,spring,summer,autumn,winter}-front.webp`, `src/presentation/art/landscape/{cabin,observatory,spring,summer,autumn,winter}-front.webp`):**
