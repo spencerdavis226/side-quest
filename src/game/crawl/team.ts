@@ -273,11 +273,42 @@ export function assistBonus(
   // not a disadvantage (see `canSendIn`); one less in return, down to +1.
   return member.type === "normal" ? Math.max(1, bonus - 1) : bonus;
 }
-/** Whether caught Pokémon (or an ally) `id` can be sent into the battle face up: a
- * single-d20 battle not yet rolled, with its type super effective on the
- * foe's. A Normal Pokémon beats nothing, so it goes in on any matchup that
- * is not a disadvantage (2026-10-31, owner), for one less (`assistBonus`).
- * The starter's own type edge is separate and stacks. */
+/** What sending caught Pokémon (or ally) `member` into `card` brings:
+ * a `+N` roll bonus on a single-d20 fight (plus canceling the starter's
+ * type disadvantage when the teammate is super effective), or type
+ * advantage (roll ×2, keep best) on a d6/2d6/3d6 fight. */
+export function sendInEffect(
+  quest: QuestState | undefined,
+  card: CardDefinition | undefined,
+  member: CardDefinition,
+): { bonus: number | null; cancelsWeakness: boolean; grantsAdvantage: boolean } {
+  const singleD20 =
+    !card?.dice || (card.dice.count === 1 && card.dice.sides === 20);
+  if (member.ally || singleD20) {
+    const cancelsWeakness =
+      !member.ally &&
+      !!card?.type &&
+      !!member.type &&
+      cardMatchup(quest, card)?.edge === "disadvantage" &&
+      matchup(member.type, card.type).edge === "advantage";
+    return {
+      bonus: assistBonus(member, quest),
+      cancelsWeakness,
+      grantsAdvantage: false,
+    };
+  }
+  return {
+    bonus: null,
+    cancelsWeakness: !!card && cardMatchup(quest, card)?.edge === "disadvantage",
+    grantsAdvantage: true,
+  };
+}
+/** Whether caught Pokémon (or an ally) `id` can be sent into the battle face up:
+ * on a single-d20 battle, a super-effective teammate adds its bonus (and
+ * cancels the starter's disadvantage), while a Normal Pokémon enters any
+ * non-disadvantage d20 fight for one less (`assistBonus`). On a d6/2d6/3d6
+ * battle, a super-effective teammate steps in to grant type advantage when
+ * the starter doesn't already have it. */
 export function canSendIn(s: SessionState, id: string): boolean {
   const party = s.quest?.party;
   if (!party || !s.quest?.due || s.phase !== "revealed") return false;
@@ -301,13 +332,19 @@ export function canSendIn(s: SessionState, id: string): boolean {
         member.ally.calling.includes(kind))
     );
   }
-  if (!card.type || !member?.type || !card.battle) return false;
-  if (card.dice?.count !== 1 || card.dice.sides !== 20) return false;
+  if (!card.type || !member?.type || !card.battle || !card.dice) return false;
+  if (card.dice.sides === 2) return false;
   if (s.roll || card.dice.choice || party.press) return false;
   const edge = matchup(member.type, card.type).edge;
-  return member.type === "normal"
-    ? edge !== "disadvantage"
-    : edge === "advantage";
+  const singleD20 = card.dice.count === 1 && card.dice.sides === 20;
+  if (singleD20)
+    return member.type === "normal"
+      ? edge !== "disadvantage"
+      : edge === "advantage";
+  return (
+    edge === "advantage" &&
+    cardMatchup(s.quest, card)?.edge !== "advantage"
+  );
 }
 /** Send caught Pokémon `id` into the battle face up (2026-10-31, a
  * Nuzlocke): its bonus joins the roll (`party.assist`). It stays on the team
@@ -342,7 +379,9 @@ export function dropFromBag(s: SessionState, drop: BagDrop): SessionState {
   if (!team.length) delete next.team;
   return { ...s, quest: { ...q, party: next } };
 }
-/** The edge a League fight is fought with: its type matchup. */
+/** The edge a League fight is fought with: its type matchup, adjusted by a
+ * super-effective teammate sent into battle (canceling weakness on d20, or
+ * granting type advantage on d6/2d6/3d6). */
 export function cardEdge(
   quest: QuestState | undefined,
   card: CardDefinition,
@@ -363,7 +402,19 @@ export function cardEdge(
     (duel.swings < (party.lore ?? 0) || duel.staggered)
   )
     return "advantage";
-  return cardMatchup(quest, card)?.edge ?? null;
+  const base = cardMatchup(quest, card)?.edge ?? null;
+  if (party?.assist && card.battle && card.dice && card.type) {
+    const sent = teamMember(quest!, party.assist);
+    if (sent && !sent.ally && sent.type) {
+      const superEff = matchup(sent.type, card.type).edge === "advantage";
+      if (superEff) {
+        const singleD20 = card.dice.count === 1 && card.dice.sides === 20;
+        if (singleD20) return base === "disadvantage" ? null : base;
+        return "advantage";
+      }
+    }
+  }
+  return base;
 }
 /** What a strike comes to: the starter's edge wins it, a disadvantage loses
  * it, and an even matchup (or no type) is neither. */

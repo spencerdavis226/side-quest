@@ -1,7 +1,7 @@
 import type { SessionState } from "../../game/types";
 import {
   TEAM_SIZE,
-  assistBonus,
+  cardEdge,
   cardMatchup,
   currentCard,
   finaleCard,
@@ -10,6 +10,7 @@ import {
   partyTeam,
   questRecord,
   rivalProfile,
+  sendInEffect,
   teamMember,
 } from "../../game/engine";
 import { crawlPlace, isOmenBoon } from "../Crawl";
@@ -119,7 +120,7 @@ export interface HudStatus {
   /** The League's type edge on the battle face up. */
   edge: "advantage" | "disadvantage" | null;
   /** A caught Pokémon or ally sent into this fight. */
-  helper: { title: string; bonus: number; type?: PokemonType } | null;
+  helper: { title: string; bonus: number | null; type?: PokemonType } | null;
   /** The dragon battle: its scales. */
   dragon: {
     title: string;
@@ -152,14 +153,13 @@ export function hudStatus(session: SessionState): HudStatus {
   const gear = record.boons.filter((b) => !isOmenBoon(b));
   const jinx = party.jinx ? finaleCard(quest, party.jinx)?.jinx : undefined;
   const profile = rivalProfile(quest)?.profile;
-  const matchup =
-    session.phase === "revealed"
-      ? cardMatchup(quest, currentCard(session))
-      : null;
+  const face = session.phase === "revealed" ? currentCard(session) : undefined;
+  const matchup = face ? cardMatchup(quest, face) : null;
+  const effectiveEdge =
+    face && league ? cardEdge(quest, face) : (matchup?.edge ?? null);
   const sent =
-    session.phase === "revealed" && party.assist
-      ? teamMember(quest, party.assist)
-      : undefined;
+    face && party.assist ? teamMember(quest, party.assist) : undefined;
+  const sentEffect = sent ? sendInEffect(quest, face, sent) : null;
   const dragonCard =
     party.duel && quest.due && live
       ? finaleCard(quest, quest.finale[quest.step])
@@ -194,10 +194,11 @@ export function hudStatus(session: SessionState): HudStatus {
           }
         : null,
     jinx: jinx && live ? jinx.name : null,
-    edge: matchup?.edge ?? null,
-    helper: sent
-      ? { title: sent.title, bonus: assistBonus(sent, quest), type: sent.type }
-      : null,
+    edge: effectiveEdge,
+    helper:
+      sent && sentEffect
+        ? { title: sent.title, bonus: sentEffect.bonus, type: sent.type }
+        : null,
     dragon:
       dragonCard && health > 0
         ? {
@@ -220,10 +221,17 @@ export function hudStatus(session: SessionState): HudStatus {
           : "",
       jinx: jinx && words.jinx ? `${words.jinx.name}: ${jinx.name}` : "",
       edge:
-        matchup?.edge === "advantage" ? "Type advantage" : "Type disadvantage",
-      helper: sent
-        ? `${sent.title} sent in: +${assistBonus(sent, quest)} to the roll`
-        : "",
+        effectiveEdge === "advantage"
+          ? "Type advantage"
+          : "Type disadvantage",
+      helper:
+        sent && sentEffect
+          ? sentEffect.bonus !== null
+            ? sentEffect.cancelsWeakness
+              ? `${sent.title} sent in: +${sentEffect.bonus} to the roll and cancels weakness`
+              : `${sent.title} sent in: +${sentEffect.bonus} to the roll`
+            : `${sent.title} sent in: type advantage`
+          : "",
     },
   };
 }

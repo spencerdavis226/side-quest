@@ -4,6 +4,7 @@ import {
   assistBonus,
   awaitingCatch,
   canSendIn,
+  cardEdge,
   cardMatchup,
   catchIt,
   caughtBy,
@@ -171,24 +172,55 @@ describe("the League's team", () => {
     expect(party(s).fainted).toBeUndefined();
   });
 
-  it("is offered only on a d20 fight its type beats, never a strike or a 2d6", () => {
+  it("is offered on typed dice fights its type beats (never a strike), including d6/2d6 for advantage", () => {
     // Pidgey (Flying) does not beat Pichu (Electric).
     let s = facing("pikachu", PIDGEY, "pokemon.route-pichu");
     s = advance(caught(s), zero);
     expect(currentCard(s).id).toBe("pokemon.route-pichu");
     expect(canSendIn(s, PIDGEY)).toBe(false);
     expect(sendIn(s, PIDGEY, zero)).toBe(s);
-    // Flying beats Oddish (Grass), but a strike has no roll to add to.
+    // Flying beats Oddish (Grass), but a strike has no roll.
     s = facing("pikachu", PIDGEY, ODDISH);
     s = advance(caught(s), zero);
     expect(currentCard(s).id).toBe(ODDISH);
     expect(canSendIn(s, PIDGEY)).toBe(false);
-    // Flying beats Wurmple (Bug), but it rolls 2d6.
+    // Flying beats Wurmple (Bug, 2d6), and Electric is neutral: sending Pidgey
+    // grants Type Advantage (roll 4d6 keep highest 2).
     s = onRoute("pikachu", PIDGEY, "pokemon.route-wurmple", ROUTE_2);
-    expect(canSendIn(s, PIDGEY)).toBe(false);
+    expect(canSendIn(s, PIDGEY)).toBe(true);
+    expect(cardEdge(s.quest, currentCard(s))).toBeNull();
+    s = sendIn(s, PIDGEY, zero);
+    expect(cardEdge(s.quest, currentCard(s))).toBe("advantage");
+    const rolled = rollDice(s, high);
+    expect(rolled.roll?.edge).toBe("advantage");
+    expect(rolled.roll?.dropped).toHaveLength(2);
+    // If the starter already has advantage on a d6/2d6 fight, don't risk the
+    // teammate for zero gain.
+    const fireVsBug = onRoute("charmander", PIDGEY, "pokemon.route-wurmple", ROUTE_2);
+    expect(cardMatchup(fireVsBug.quest, currentCard(fireVsBug))?.edge).toBe(
+      "advantage",
+    );
+    expect(canSendIn(fireVsBug, PIDGEY)).toBe(false);
   });
 
-  it("sends a Normal Pokémon into any d20 fight it does not lose to, for one less", () => {
+  it("cancels the starter's type disadvantage when a super-effective teammate enters a d20 fight", () => {
+    // Charmander (Fire) has disadvantage against Water (Gym 4 Crasher Wake, d20);
+    // Oddish (Grass) is super effective against Water, adding its bonus AND
+    // canceling Charmander's weakness.
+    let s = onRoute("charmander", ODDISH, "pokemon.gym-crasher-wake", ROUTE_3);
+    expect(cardMatchup(s.quest, currentCard(s))?.edge).toBe("disadvantage");
+    expect(cardEdge(s.quest, currentCard(s))).toBe("disadvantage");
+    expect(canSendIn(s, ODDISH)).toBe(true);
+    const before = rollBonus(s, currentCard(s));
+    s = sendIn(s, ODDISH, zero);
+    expect(cardEdge(s.quest, currentCard(s))).toBeNull();
+    expect(rollBonus(s, currentCard(s))).toBe(before + 1);
+    const rolled = rollDice(s, high);
+    expect(rolled.roll?.edge).toBeUndefined();
+    expect(rolled.roll?.bonus).toBe(before + 1);
+  });
+
+  it("sends a Normal Pokémon into any d20 fight it does not lose to, for one less (never d6/2d6)", () => {
     const TAUROS = "pokemon.route-chansey"; // Caught on a 14: +4, +3 as Normal.
     // Normal beats nothing, but Machop (Fighting) is a disadvantage: refused.
     let s = facing("pikachu", TAUROS, MACHOP);
@@ -203,6 +235,9 @@ describe("the League's team", () => {
     s = advance(s, zero);
     expect(currentCard(s).id).toBe(MACHOP);
     expect(canSendIn(s, TAUROS)).toBe(false);
+    // Normal has no super-effective matchup, so it cannot enter a 2d6 fight.
+    const on2d6 = onRoute("pikachu", "pokemon.route-rattata", "pokemon.route-wurmple", ROUTE_2);
+    expect(canSendIn(on2d6, "pokemon.route-rattata")).toBe(false);
     // Voltorb (Electric) is a neutral d20 fight for Normal: allowed.
     s = facing("pikachu", TAUROS, "pokemon.route-voltorb");
     s = advance(
