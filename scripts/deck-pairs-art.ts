@@ -424,7 +424,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/cabin-front.webp",
     backSrc: "public/art/card-back-cabin.webp",
-    bespokeFrontSrc: artSrc("cabin_card_front_1798245092947.jpg"),
+    bespokeFrontSrc: artSrc("cabin_front_v3_1798773378842.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 156, sat: 0.42, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -433,7 +433,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/observatory-front.webp",
     backSrc: "public/art/card-back-observatory.webp",
-    bespokeFrontSrc: artSrc("starlight_card_front_1798245129700.jpg"),
+    bespokeFrontSrc: artSrc("starlight_front_v2_1798773378716.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 226, sat: 0.46, lumScale: 1.05, lumBias: 0.02 },
     metal: { targetHue: 214, hueMix: 0.85, satScale: 0.08, lumScale: 1.04, lumBias: 0.02 },
@@ -468,7 +468,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/spring-front.webp",
     backSrc: "public/art/card-back-spring.webp",
-    bespokeFrontSrc: artSrc("spring_card_front_1798245168109.jpg"),
+    bespokeFrontSrc: artSrc("spring_front_v2_1798773412415.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 142, sat: 0.36, lumScale: 1.0, lumBias: 0.01 },
     metal: { targetHue: 34, hueMix: 0.48, satScale: 1.05, lumScale: 1.03, lumBias: 0.01 },
@@ -477,7 +477,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/summer-front.webp",
     backSrc: "public/art/card-back-summer.webp",
-    bespokeFrontSrc: artSrc("summer_coastal_card_front_1798245217700.jpg"),
+    bespokeFrontSrc: artSrc("summer_front_v2_1798773407703.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 194, sat: 0.56, lumScale: 1.06, lumBias: 0.015 },
     metal: { targetHue: 42, hueMix: 0.6, satScale: 1.14, lumScale: 1.05, lumBias: 0.01 },
@@ -486,7 +486,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/autumn-front.webp",
     backSrc: "public/art/card-back-autumn.webp",
-    bespokeFrontSrc: artSrc("autumn_card_front_1798245269210.jpg"),
+    bespokeFrontSrc: artSrc("autumn_front_v2_1798773441359.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 22, sat: 0.52, lumScale: 0.96, lumBias: 0.01 },
     metal: { targetHue: 28, hueMix: 0.6, satScale: 1.14, lumScale: 0.99, lumBias: 0 },
@@ -495,7 +495,7 @@ const frontSpecs: FrontSpec[] = [
   {
     out: "src/presentation/art/winter-front.webp",
     backSrc: "public/art/card-back-winter.webp",
-    bespokeFrontSrc: artSrc("winter_card_front_1798245305282.jpg"),
+    bespokeFrontSrc: artSrc("winter_front_v2_1798773441367.jpg"),
     templateSrc: "src/presentation/art/ornate-teal-frame.webp",
     leather: { hue: 214, sat: 0.48, lumScale: 1.06, lumBias: 0.02 },
     metal: { targetHue: 208, hueMix: 0.85, satScale: 0.14, lumScale: 1.08, lumBias: 0.03 },
