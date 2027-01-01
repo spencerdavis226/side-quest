@@ -2,6 +2,16 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Fix iOS 26.5+ Button Text Wrapping & Chevron Styling with Haptic Overlays
+
+- **Resilient Direct-Child Button Selectors (`src/presentation/theme.css`, `src/presentation/house-packs.css`):**
+  - On iOS Safari 26.5+, `initHaptics()` (`src/app/haptics.ts`) appends a trailing `<label for="sq-haptic-direct" class="haptic-hit">` inside eligible `<button>` elements, which caused `:last-child` selectors on direct `<span>` children to stop matching: `.quest-mode > span:last-child` lost `display: grid` (collapsing `Pokémon League` / `The Quest` titles and subtitles onto one inline run) and `.pack-selector > span:last-child` lost its `2rem` gold chevron sizing.
+  - Switched both rules to `:last-of-type` (plus `min-width: 0` on `.quest-mode > span:last-of-type`) and scoped `.house-field label` to `.house-field > label` so button haptic overlays are never matched.
+- **Regression Tests & Verification (`tests/haptics.test.ts`, `tests/browser/layout.spec.ts`):**
+  - Added a CSS safety unit guard in `tests/haptics.test.ts` and a Setup browser layout test in `tests/browser/layout.spec.ts` simulating appended `.haptic-hit` `<label>` overlays and asserting vertical title/subtitle stacking and `2rem` chevron sizing.
+  - Verified: `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 899/899 tests**), `BASE_PATH=/side-quest/ npm run build` (**11,327 KiB runtime**, **194.6 KiB gzip initial**, **599.2 KiB gzip lazy**; all budgets passed; 0 warnings), and Chromium screenshot verification of Setup with `.haptic-hit` overlays attached.
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+
 ## Done 2026-12-31: Premium Multi-Beat Card Flip & Every-Bounce Dice/Coin/Ball Haptics
 
 - **Fixed iOS Switch Bounces & Direct-Tap Interference (`src/app/haptics.ts`, `src/components/Cards.tsx`, `src/screens/Play.tsx`):**

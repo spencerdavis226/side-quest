@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   _resetHapticsForTests,
@@ -323,3 +325,24 @@ describe("Preferences.hapticsOff persistence", () => {
     expect(chooseQuest(offPrefs, "dungeon").hapticsOff).toBe(true);
   });
 });
+
+describe("haptic overlay CSS safety", () => {
+  it("never uses :last-child on direct button children that receive a trailing <label class='haptic-hit'>", () => {
+    const themeCss = readFileSync(
+      resolve("src/presentation/theme.css"),
+      "utf8",
+    );
+    expect(themeCss).not.toMatch(/\.quest-mode\s*>\s*span:last-child\b/);
+    expect(themeCss).not.toMatch(/\.pack-selector\s*>\s*span:last-child\b/);
+    expect(themeCss).toMatch(/\.quest-mode\s*>\s*span:last-of-type\b/);
+    expect(themeCss).toMatch(/\.pack-selector\s*>\s*span:last-of-type\b/);
+
+    const houseCss = readFileSync(
+      resolve("src/presentation/house-packs.css"),
+      "utf8",
+    );
+    expect(houseCss).not.toMatch(/\.house-field\s+label\b/);
+    expect(houseCss).toMatch(/\.house-field\s*>\s*label\b/);
+  });
+});
+

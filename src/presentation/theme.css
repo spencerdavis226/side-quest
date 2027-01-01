@@ -379,7 +379,7 @@ dialog p,
   width: 18px;
   height: 18px;
 }
-.pack-selector > span:last-child {
+.pack-selector > span:last-of-type {
   margin-left: auto;
   font-size: 2rem;
   color: var(--ui-ink-heading, #e5ba70);
@@ -1331,9 +1331,10 @@ html.secret-candlelight .tension-spotlight {
   width: 34px;
   height: 34px;
 }
-.quest-mode > span:last-child {
+.quest-mode > span:last-of-type {
   display: grid;
   gap: 2px;
+  min-width: 0;
 }
 .lengths .choice.quest-mode {
   flex-direction: row;
