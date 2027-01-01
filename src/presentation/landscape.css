@@ -82,13 +82,21 @@
           var(--ui-table-vignette-b, #100c0a6e)
         )
         0 0 / 100% var(--backdrop-height) no-repeat,
-      var(--table-art) center
-        calc(
-          (var(--backdrop-height) - max(calc(100vw * 9 / 16), var(--backdrop-height))) /
-            2
+      var(--table-art)
+        var(
+          --table-bg-pos,
+          center
+            calc(
+              (var(--backdrop-height) - max(calc(100vw * 9 / 16), var(--backdrop-height))) /
+                2
+            )
         ) /
-        max(100vw, calc(var(--backdrop-height) * 16 / 9))
-        max(calc(100vw * 9 / 16), var(--backdrop-height)) no-repeat;
+        var(
+          --table-bg-size,
+          max(100vw, calc(var(--backdrop-height) * 16 / 9))
+            max(calc(100vw * 9 / 16), var(--backdrop-height))
+        )
+        no-repeat;
     background-color: var(--chrome-edge, #18110c);
   }
 

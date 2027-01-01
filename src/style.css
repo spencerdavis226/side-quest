@@ -115,13 +115,21 @@ html.standalone .status-edge {
       var(--ui-table-vignette-b, #100c0a6e)
     )
       0 0 / 100% var(--backdrop-height) no-repeat,
-    var(--table-art) center
-      calc(
-        (var(--backdrop-height) - max(calc(100vw * 16 / 9), var(--backdrop-height))) /
-          2
+    var(--table-art)
+      var(
+        --table-bg-pos,
+        center
+          calc(
+            (var(--backdrop-height) - max(calc(100vw * 16 / 9), var(--backdrop-height))) /
+              2
+          )
       ) /
-      max(100vw, calc(var(--backdrop-height) * 9 / 16))
-      max(calc(100vw * 16 / 9), var(--backdrop-height)) no-repeat;
+      var(
+        --table-bg-size,
+        max(100vw, calc(var(--backdrop-height) * 9 / 16))
+          max(calc(100vw * 16 / 9), var(--backdrop-height))
+      )
+      no-repeat;
   background-color: var(--chrome-edge, #18110c);
   /* No pointer-events: none: WebKit's sampling hit test may honour it and
      skip the strip. Nothing tappable sits under the inset. */
@@ -160,7 +168,8 @@ body:before {
       var(--ui-table-vignette-a, #110c0726),
       var(--ui-table-vignette-b, #100c0a6e)
     ),
-    var(--table-art) center/cover no-repeat;
+    var(--table-art) var(--table-bg-pos, center) / var(--table-bg-size, cover)
+      no-repeat;
   background-color: var(--chrome, #271c11);
   pointer-events: none;
 }
@@ -185,7 +194,8 @@ html.standalone body:before {
       var(--ui-table-vignette-a, #110c0726),
       var(--ui-table-vignette-b, #100c0a6e)
     ),
-    var(--table-art) center/cover no-repeat;
+    var(--table-art) var(--table-bg-pos, center) / var(--table-bg-size, cover)
+      no-repeat;
   background-color: var(--chrome, #271c11);
 }
 button,
