@@ -2,6 +2,15 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Milestone 10.3 Complete (15 of 15) — Final 6 Back-Referenced Playing-Card Fronts
+
+- **Completed all remaining 6 back-referenced fronts (`scripts/deck-pairs-art.ts`, `src/presentation/art/{cabin,observatory,spring,summer,autumn,winter}-front.webp`, `src/presentation/art/landscape/{cabin,observatory,spring,summer,autumn,winter}-front.webp`):**
+  - Generated **Cabin** (`cabin_front_v3_1798773378842.jpg`: `64.3 KiB` portrait `parchY 297→305`, `30.4 KiB` landscape), **Starlight** (`starlight_front_v2_1798773378716.jpg`: `65.9 KiB` portrait `parchY 297→305`, `31.6 KiB` landscape), **Spring** (`spring_front_v2_1798773412415.jpg`: `63.8 KiB` portrait `parchY 276→305`, `35.4 KiB` landscape), **Summer** (`summer_front_v2_1798773407703.jpg`: `77.0 KiB` portrait `parchY 297→305`, `39.9 KiB` landscape), **Autumn** (`autumn_front_v2_1798773441359.jpg`: `65.7 KiB` portrait `parchY 297→305`, `33.4 KiB` landscape), and **Winter** (`winter_front_v2_1798773441367.jpg`: `64.1 KiB` portrait `parchY 277→305`, `31.9 KiB` landscape) from their finished card backs using `src/presentation/art/speakeasy-front.webp` as the layout reference (zero Tavern hop-cone or Art Deco bleed).
+  - Rebuilt portrait (`768×1152`) and 3:2 landscape (`960×640`) assets via `scripts/deck-pairs-art.ts` + `scripts/landscape-art.ts` and visually audited every portrait and landscape pair — all **15 of 15 themes** (plus Heroic Quest) now have 1:1 physical front/back card-flip unity in both portrait and landscape.
+- **Verified:** `npx tsx scripts/audit-card-backs.ts` (32/32 PASS), `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**70/70 files, 888/888 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,106 KiB runtime**, **191.9 KiB gzip initial**, **599.0 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, saves, or `reference/` files touched.
+- **Next task:** All planned Nano Banana image-generation milestones (Milestones 7A, 7B, 10.1, 10.2, and 10.3 — 15/15 themes) are complete. Await next owner direction (optional: run manual `full_validation` workflow dispatch for full `@sweep` / Playwright coverage across all 15 themes).
+
 ## Done 2026-12-31: Switch Pass-Object Cards to Pass the Phone
 
 - **Fuse Cards & Dragon Move (`src/content/secrets.ts`, `src/content/dungeon/{kings-road,crypt,mines,caverns,frozen-pass,dragons}.ts`):**
