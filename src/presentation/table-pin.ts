@@ -98,13 +98,68 @@ export function computeTablePin({
   return { bgW, bgH, bgX, bgY };
 }
 
+export type CardRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+export interface LiveTableGeometry {
+  pin: CardPinResult;
+  card: CardRect;
+  vw: number;
+  vh: number;
+  landscape: boolean;
+}
+
+let liveGeometry: LiveTableGeometry | null = null;
+
+/** Latest applied tabletop pin and measured card rect, or null outside Play. */
+export function getLiveTableGeometry(): LiveTableGeometry | null {
+  return liveGeometry;
+}
+
+/** Project normalized tabletop image coordinates (u, yTop from top-left) into
+ * viewport CSS pixels, following the live pinned tabletop or cover fallback. */
+export function projectTableUvToScreen(
+  u: number,
+  yTop: number,
+  geom: LiveTableGeometry | null,
+  vw: number,
+  vh: number,
+): { x: number; y: number } {
+  if (geom) {
+    return {
+      x: geom.pin.bgX + u * geom.pin.bgW,
+      y: geom.pin.bgY + yTop * geom.pin.bgH,
+    };
+  }
+  const aspect = vw > vh * 1.2 ? 16 / 9 : 9 / 16;
+  const bgH = Math.max(vh, vw / aspect);
+  const bgW = bgH * aspect;
+  const bgX = (vw - bgW) / 2;
+  const bgY = (vh - bgH) / 2;
+  return {
+    x: bgX + u * bgW,
+    y: bgY + yTop * bgH,
+  };
+}
+
 /** Apply (or clear) the pinned tabletop CSS variables on `:root`. */
-export function applyTablePin(pin: CardPinResult | null): void {
+export function applyTablePin(
+  pin: CardPinResult | null,
+  meta?: { card: CardRect; vw: number; vh: number; landscape: boolean },
+): void {
   const root = document.documentElement.style;
   if (!pin) {
+    liveGeometry = null;
     root.removeProperty("--table-bg-pos");
     root.removeProperty("--table-bg-size");
     return;
+  }
+  if (meta) {
+    liveGeometry = { pin, ...meta };
   }
   root.setProperty(
     "--table-bg-pos",

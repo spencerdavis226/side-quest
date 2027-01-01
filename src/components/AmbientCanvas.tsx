@@ -2,6 +2,18 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { stillMotion } from "../presentation/motion";
 import { subscribeTilt } from "../presentation/gyro";
+import {
+  getTableTension,
+  MAX_DYNAMIC_LIGHTS,
+  packActiveLightsScreen,
+  propLightsFor,
+  type PropEmitterKind,
+} from "../presentation/lighting";
+import {
+  getLiveTableGeometry,
+  projectTableUvToScreen,
+  type CardRect,
+} from "../presentation/table-pin";
 
 /** Handcrafted ambient particle behavior for each tabletop world. */
 export type AmbientBehavior =
@@ -318,6 +330,11 @@ interface Mote {
   kind: 0 | 1 | 2;
   rot: number;
   spin: number;
+  /** Optional prop-anchored emitter kind and lifecycle (seconds). */
+  propEmitter?: PropEmitterKind;
+  propIndex?: number;
+  life?: number;
+  maxLife?: number;
 }
 
 interface AmbientImpulse {
@@ -450,7 +467,23 @@ function spawnMote(
 
 /** Smoothly damp particle alpha inside the central card-reading zone so the
  * tabletop edges sparkle while cards remain razor-clean from 5 feet away. */
-function edgeWeight(x: number, y: number, w: number, h: number): number {
+function edgeWeight(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  card?: CardRect | null,
+): number {
+  if (card && card.width > 0 && card.height > 0) {
+    const pad = 6;
+    const dx = Math.max(card.left - pad - x, 0, x - (card.left + card.width + pad));
+    const dy = Math.max(card.top - pad - y, 0, y - (card.top + card.height + pad));
+    const dist = Math.hypot(dx, dy);
+    if (dist <= 0) return 0.22;
+    if (dist >= 56) return 1;
+    const t = dist / 56;
+    return 0.22 + 0.78 * t * t * (3 - 2 * t);
+  }
   const landscape = w > h * 1.2;
   const cx = 0.5;
   const dx = (x / w - cx) * 2;
@@ -471,8 +504,19 @@ export function rimBokehWeight(
   y: number,
   w: number,
   h: number,
+  card?: CardRect | null,
 ): number {
   if (w <= 0 || h <= 0) return 0;
+  if (card && card.width > 0 && card.height > 0) {
+    const pad = 4;
+    const dx = Math.max(card.left - pad - x, 0, x - (card.left + card.width + pad));
+    const dy = Math.max(card.top - pad - y, 0, y - (card.top + card.height + pad));
+    const dist = Math.hypot(dx, dy);
+    if (dist <= 6) return 0;
+    if (dist >= 52) return 1;
+    const t = (dist - 6) / 46;
+    return t * t * (3 - 2 * t);
+  }
   const landscape = w > h * 1.2;
   const dx = (x / w - 0.5) * 2;
   const dy = (y / h - 0.5) * 2;
@@ -609,9 +653,195 @@ function getSprite(color: string, kind: SpriteKind): HTMLCanvasElement {
   return off;
 }
 
+type FrameConsumer = (
+  now: number,
+  dt: number,
+  tiltX: number,
+  tiltY: number,
+) => void;
+
+const ambientConsumers = new Set<FrameConsumer>();
+let clockRaf = 0;
+let clockLast = 0;
+let clockTiltX = 0;
+let clockTiltY = 0;
+let clockUnsubTilt: (() => void) | null = null;
+
+function clockTick(now: number) {
+  if (!ambientConsumers.size) {
+    clockRaf = 0;
+    return;
+  }
+  const frameDelta = now - clockLast;
+  if (frameDelta < MIN_FRAME_MS) {
+    clockRaf = requestAnimationFrame(clockTick);
+    return;
+  }
+  const dt = Math.min(0.05, Math.max(0.001, frameDelta / 1000));
+  clockLast = now;
+  for (const fn of ambientConsumers) {
+    fn(now, dt, clockTiltX, clockTiltY);
+  }
+  clockRaf = requestAnimationFrame(clockTick);
+}
+
+function addAmbientConsumer(fn: FrameConsumer): void {
+  ambientConsumers.add(fn);
+  if (!clockUnsubTilt) {
+    clockUnsubTilt = subscribeTilt(({ nx, ny }) => {
+      clockTiltX = nx;
+      clockTiltY = ny;
+    });
+  }
+  if (!clockRaf) {
+    clockLast = performance.now();
+    clockRaf = requestAnimationFrame(clockTick);
+  }
+}
+
+function removeAmbientConsumer(fn: FrameConsumer): void {
+  ambientConsumers.delete(fn);
+  if (!ambientConsumers.size) {
+    if (clockRaf) cancelAnimationFrame(clockRaf);
+    clockRaf = 0;
+    clockUnsubTilt?.();
+    clockUnsubTilt = null;
+  }
+}
+
+function quantRgbHex(r: number, g: number, b: number): string {
+  const q = (v: number) =>
+    Math.min(255, Math.max(0, Math.round(v * 15) * 17))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${q(r)}${q(g)}${q(b)}`;
+}
+
+/** Approximate beam intensity matching shader.ts volumetric cones for scattering. */
+function beamScatterAt(
+  sceneKey: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  t: number,
+): number {
+  const u = x / Math.max(1, w);
+  const v = 1 - y / Math.max(1, h);
+  if (sceneKey === "speakeasy") {
+    const aspect = w / Math.max(1, h);
+    const px = u * aspect;
+    const bt = t * 0.22;
+    const dx1 = px - 0.15 * aspect;
+    const dy1 = v - 1.05;
+    const l1 = Math.hypot(dx1, dy1) || 1;
+    const dx2 = px - 0.85 * aspect;
+    const l2 = Math.hypot(dx2, dy1) || 1;
+    const ox1 = 0.28 + 0.24 * Math.sin(bt);
+    const ol1 = Math.hypot(ox1, -1);
+    const ox2 = -0.28 + 0.24 * Math.cos(bt * 0.83);
+    const ol2 = Math.hypot(ox2, -1);
+    const d1 = Math.max(0, (dx1 * ox1 + dy1 * -1) / (l1 * ol1));
+    const d2 = Math.max(0, (dx2 * ox2 + dy1 * -1) / (l2 * ol2));
+    return Math.min(1, (Math.pow(d1, 14) + Math.pow(d2, 14)) * 0.85);
+  }
+  if (sceneKey === "championship-gold" || sceneKey === "league-champion") {
+    const bt = t * 0.28;
+    const s1 = Math.max(
+      0,
+      1 - Math.abs((u - 0.5) * 1.35 + (v - 1.0) * 0.45 - 0.35 * Math.sin(bt)),
+    );
+    const s2 = Math.max(
+      0,
+      1 -
+        Math.abs(
+          (u - 0.5) * 1.35 - (v - 1.0) * 0.45 + 0.35 * Math.cos(bt * 0.82),
+        ),
+    );
+    return Math.min(1, (Math.pow(s1, 5) + Math.pow(s2, 5)) * 0.72);
+  }
+  if (sceneKey === "gilded-crusade") {
+    const aspect = w / Math.max(1, h);
+    const diag = u * aspect * 0.78 + v * 0.62;
+    return (
+      Math.pow(0.5 + 0.5 * Math.sin(diag * 11 + Math.sin(t * 0.12) * 0.5), 4) *
+      0.55
+    );
+  }
+  if (
+    sceneKey === "spring" ||
+    sceneKey === "forest" ||
+    sceneKey === "ancient-temple" ||
+    sceneKey === "league-route"
+  ) {
+    const aspect = w / Math.max(1, h);
+    const rays =
+      0.5 + 0.5 * Math.sin(u * aspect * 5.2 + v * 2.4 + Math.sin(t * 0.14) * 1.2);
+    return Math.pow(rays, 2.8) * 0.5;
+  }
+  return 0;
+}
+
+function seedPropMote(
+  m: Mote,
+  w: number,
+  h: number,
+  anchor: { u: number; yTop: number; color: string; emitter: PropEmitterKind },
+) {
+  const pt = projectTableUvToScreen(
+    anchor.u,
+    anchor.yTop,
+    getLiveTableGeometry(),
+    w,
+    h,
+  );
+  m.wx = 0;
+  m.wy = 0;
+  m.life = 0;
+  m.propEmitter = anchor.emitter;
+  if (anchor.emitter === "steam") {
+    m.x = pt.x + rand(-8, 8);
+    m.y = pt.y + rand(-6, 4);
+    m.vx = rand(-4, 4);
+    m.vy = -rand(11, 20);
+    m.color = "#f6eade";
+    m.size = rand(3.5, 6.2);
+    m.alpha = rand(0.24, 0.42);
+    m.maxLife = rand(2.2, 3.8);
+  } else if (anchor.emitter === "lamp") {
+    m.x = pt.x + rand(-24, 24);
+    m.y = pt.y + rand(-18, 12);
+    m.vx = rand(-6, 6);
+    m.vy = -rand(4, 11);
+    m.color = anchor.color;
+    m.size = rand(1.5, 2.8);
+    m.alpha = rand(0.32, 0.62);
+    m.maxLife = rand(2.4, 4.2);
+  } else if (anchor.emitter === "sparkle") {
+    m.x = pt.x + rand(-18, 18);
+    m.y = pt.y + rand(-18, 18);
+    m.vx = rand(-3, 3);
+    m.vy = -rand(2, 7);
+    m.color = anchor.color;
+    m.size = rand(1.6, 3.0);
+    m.alpha = rand(0.45, 0.85);
+    m.maxLife = rand(1.1, 2.1);
+  } else {
+    m.x = pt.x + rand(-10, 10);
+    m.y = pt.y + rand(-8, 4);
+    m.vx = rand(-5, 5);
+    m.vy = -rand(16, 30);
+    m.color = anchor.color;
+    m.size = rand(1.4, 2.8);
+    m.alpha = rand(0.48, 0.88);
+    m.maxLife = rand(1.6, 3.0);
+  }
+}
+
 /** GPU-friendly ambient tabletop particle canvas with cached Gaussian bloom
- * sprites, curl-noise eddies, vortex wakes, and gyro depth parallax.
- * Automatically stops animating when hidden, idle, or under Reduced Motion. */
+ * sprites, curl-noise eddies, vortex wakes, prop-anchored emitters, tension
+ * weather, volumetric scattering, and gyro depth parallax. Shares one rAF
+ * clock with ForegroundBokeh and stops automatically when hidden/idle. */
 export function AmbientCanvas({
   scene,
   paused,
@@ -633,10 +863,14 @@ export function AmbientCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const spec = SPECS[scene ?? "tavern"] ?? SPECS.tavern;
+    const sceneKey = scene ?? "tavern";
+    const spec = SPECS[sceneKey] ?? SPECS.tavern;
     let w = window.innerWidth;
     let h = window.innerHeight;
     let dpr = Math.min(2, window.devicePixelRatio || 1);
+    let propAnchors = propLightsFor(sceneKey, undefined, w > h * 1.2).filter(
+      (a) => a.emitter !== "none",
+    );
 
     const resize = () => {
       w = window.innerWidth;
@@ -644,43 +878,47 @@ export function AmbientCanvas({
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      propAnchors = propLightsFor(sceneKey, undefined, w > h * 1.2).filter(
+        (a) => a.emitter !== "none",
+      );
     };
     resize();
 
-    const motes: Mote[] = Array.from({ length: spec.count }, () =>
-      spawnMote(w, h, spec, true),
-    );
+    const motes: Mote[] = Array.from({ length: spec.count }, (_, idx) => {
+      const m = spawnMote(w, h, spec, true);
+      if (idx % 4 === 0 && propAnchors.length > 0) {
+        const pi = (idx >> 2) % propAnchors.length;
+        m.propIndex = pi;
+        seedPropMote(m, w, h, propAnchors[pi]);
+        // Stagger initial lifecycle so prop emitters flow continuously at frame 0.
+        m.life = Math.random() * (m.maxLife ?? 2);
+      }
+      return m;
+    });
+    const lightBuf = new Float32Array(MAX_DYNAMIC_LIGHTS * 7);
+    const brightStars: { x: number; y: number }[] = [];
     let shootingStar: ShootingStar | null = null;
     let nextShoot = rand(4.0, 8.5);
-    let tiltX = 0;
-    let tiltY = 0;
-    const unsubTilt = subscribeTilt(({ nx, ny }) => {
-      tiltX = nx;
-      tiltY = ny;
-    });
-
-    let raf = 0;
-    let last = performance.now();
+    let tensionSmooth = 0;
     let elapsed = 0;
+    let active = false;
 
-    const tick = (now: number) => {
+    const consumer: FrameConsumer = (now, dt, tiltX, tiltY) => {
       if (pausedRef.current) {
-        raf = 0;
+        stop();
         return;
       }
-      const frameDelta = now - last;
-      if (frameDelta < MIN_FRAME_MS) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.min(0.05, Math.max(0.001, frameDelta / 1000));
-      last = now;
       elapsed += dt;
+      tensionSmooth += (getTableTension() - tensionSmooth) * 0.05;
+      const speedMult = 1 + tensionSmooth * 0.52;
+      const geom = getLiveTableGeometry();
+      const cardRect = geom?.card ?? null;
+      const activeLightCount = packActiveLightsScreen(now, w, h, lightBuf);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const swirlScale =
+      const baseSwirl =
         spec.behavior === "snow" || spec.behavior === "frost"
           ? 18
           : spec.behavior === "petals" || spec.behavior === "leaves"
@@ -690,6 +928,20 @@ export function AmbientCanvas({
               : spec.behavior === "volcanic"
                 ? 22
                 : 14;
+      const swirlScale = baseSwirl * (1 + tensionSmooth * 0.65);
+      const isFallingWeather =
+        spec.behavior === "snow" ||
+        spec.behavior === "frost" ||
+        spec.behavior === "leaves" ||
+        spec.behavior === "petals";
+      const windX = isFallingWeather ? tensionSmooth * 18 : 0;
+      const upSurge =
+        spec.behavior === "embers" ||
+        spec.behavior === "volcanic" ||
+        spec.behavior === "sparks"
+          ? -tensionSmooth * 14
+          : 0;
+      brightStars.length = 0;
 
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
@@ -697,12 +949,27 @@ export function AmbientCanvas({
         const sway = Math.sin(elapsed * m.freq + m.phase);
         m.rot += m.spin * dt;
 
-        if (spec.behavior === "fireflies" && m.kind !== 2) {
-          m.x += (m.vx + cx * 22) * dt;
-          m.y += (m.vy + cy * 18) * dt;
+        let propFade = 1;
+        if (m.propEmitter && m.maxLife) {
+          m.life = (m.life ?? 0) + dt;
+          if (m.life >= m.maxLife) {
+            const anchor =
+              propAnchors[(m.propIndex ?? 0) % Math.max(1, propAnchors.length)];
+            if (anchor) seedPropMote(m, w, h, anchor);
+          }
+          propFade = Math.sin(Math.min(1, (m.life ?? 0) / m.maxLife) * Math.PI);
+          m.x += (m.vx + cx * (m.propEmitter === "steam" ? 12 : 8)) * dt;
+          m.y += (m.vy + cy * 5) * dt;
+        } else if (spec.behavior === "fireflies" && m.kind !== 2) {
+          m.x += (m.vx * speedMult + cx * 22 * (1 + tensionSmooth * 0.5)) * dt;
+          m.y += (m.vy * speedMult + cy * 18 * (1 + tensionSmooth * 0.5)) * dt;
         } else {
-          m.x += (m.vx + cx * swirlScale * m.depth) * dt;
-          m.y += (m.vy + cy * swirlScale * 0.42 * m.depth) * dt;
+          m.x += (m.vx * speedMult + windX * m.depth + cx * swirlScale * m.depth) * dt;
+          m.y +=
+            (m.vy * speedMult +
+              upSurge * m.depth +
+              cy * swirlScale * 0.42 * m.depth) *
+            dt;
         }
 
         // Apply fluid velocity + tangential swirl vortex wakes from swipes/dice.
@@ -715,7 +982,6 @@ export function AmbientCanvas({
             if (dist < imp.radius) {
               const falloff = (1 - dist / imp.radius) * m.depth;
               const inv = dist > 1 ? 1 / dist : 0;
-              // Tangential swirl perpendicular to radius for organic fluid eddy.
               const swirl = Math.hypot(imp.vx, imp.vy) * 0.34 * falloff;
               m.wx += imp.vx * falloff + -dy * inv * swirl;
               m.wy += imp.vy * falloff + dx * inv * swirl;
@@ -734,34 +1000,36 @@ export function AmbientCanvas({
           }
         }
 
-        // Wrap / recycle motes seamlessly at screen bounds.
-        const falling =
-          spec.behavior === "snow" ||
-          spec.behavior === "frost" ||
-          spec.behavior === "petals" ||
-          (spec.behavior === "leaves" && m.kind !== 2);
-        const wandering =
-          spec.behavior === "stars" ||
-          (spec.behavior === "fireflies" && m.kind !== 2);
+        // Wrap / recycle non-prop motes seamlessly at screen bounds.
+        if (!m.propEmitter) {
+          const falling =
+            spec.behavior === "snow" ||
+            spec.behavior === "frost" ||
+            spec.behavior === "petals" ||
+            (spec.behavior === "leaves" && m.kind !== 2);
+          const wandering =
+            spec.behavior === "stars" ||
+            (spec.behavior === "fireflies" && m.kind !== 2);
 
-        if (falling) {
-          if (m.y > h + 16) {
-            m.y = -12;
-            m.x = rand(0, w);
+          if (falling) {
+            if (m.y > h + 16) {
+              m.y = -12;
+              m.x = rand(0, w);
+            }
+          } else if (wandering) {
+            if (m.x < -14) m.x = w + 14;
+            else if (m.x > w + 14) m.x = -14;
+            if (m.y < -14) m.y = h + 14;
+            else if (m.y > h + 14) m.y = -14;
+          } else {
+            if (m.y < -16) {
+              m.y = h + 12;
+              m.x = rand(0, w);
+            }
           }
-        } else if (wandering) {
-          if (m.x < -14) m.x = w + 14;
-          else if (m.x > w + 14) m.x = -14;
-          if (m.y < -14) m.y = h + 14;
-          else if (m.y > h + 14) m.y = -14;
-        } else {
-          if (m.y < -16) {
-            m.y = h + 12;
-            m.x = rand(0, w);
-          }
+          if (m.x < -20) m.x = w + 20;
+          else if (m.x > w + 20) m.x = -20;
         }
-        if (m.x < -20) m.x = w + 20;
-        else if (m.x > w + 20) m.x = -20;
 
         // Parallax draw position reacts gently to live tilt / gyro.
         const px = m.x + tiltX * 11 * m.depth;
@@ -776,9 +1044,61 @@ export function AmbientCanvas({
               0.66 * (0.5 + 0.5 * Math.sin(elapsed * m.freq * 1.45 + m.phase))
             : 0.72 + 0.28 * sway;
 
-        const weight = edgeWeight(px, py, w, h);
-        const alpha = m.alpha * pulse * weight;
+        const weight = edgeWeight(px, py, w, h, cardRect);
+        let alpha = m.alpha * pulse * propFade * (m.propEmitter ? 0.92 : weight);
         if (alpha < 0.02) continue;
+
+        // Volumetric light scattering from active flashes & spotlight beams.
+        let scatter = beamScatterAt(sceneKey, px, py, w, h, elapsed);
+        let tintR = 0;
+        let tintG = 0;
+        let tintB = 0;
+        let tintWeight = 0;
+        for (let l = 0; l < activeLightCount; l++) {
+          const base = l * 7;
+          const lr = lightBuf[base + 2];
+          const li = lightBuf[base + 3];
+          if (li <= 0.01) continue;
+          const d = Math.hypot(px - lightBuf[base], py - lightBuf[base + 1]);
+          if (d < lr * 1.1) {
+            const k = Math.max(0, 1 - d / (lr * 1.1)) * li;
+            scatter += k;
+            tintR += lightBuf[base + 4] * k;
+            tintG += lightBuf[base + 5] * k;
+            tintB += lightBuf[base + 6] * k;
+            tintWeight += k;
+          }
+        }
+        const scatterClamped = Math.min(1.4, scatter);
+        if (scatterClamped > 0.08) {
+          alpha = Math.min(1, alpha * (1 + scatterClamped * 0.9));
+        }
+        const radScale = scatterClamped > 0.08 ? 1 + scatterClamped * 0.28 : 1;
+
+        if (m.propEmitter === "steam") {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = alpha * 0.58;
+          const spr = getSprite(m.color, "mist");
+          const r = m.size * 2.8 * (1 + ((m.life ?? 0) / (m.maxLife ?? 1)) * 0.9);
+          ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
+          continue;
+        }
+        if (m.propEmitter === "sparkle") {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha;
+          const spr = getSprite(m.color, "star");
+          const r = m.size * 2.6 * radScale;
+          ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
+          continue;
+        }
+        if (m.propEmitter === "ember" || m.propEmitter === "lamp") {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha;
+          const spr = getSprite(m.color, "orb");
+          const r = m.size * 2.8 * radScale;
+          ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
+          continue;
+        }
 
         const useAdditive =
           !!spec.luminous ||
@@ -798,7 +1118,7 @@ export function AmbientCanvas({
             ctx.stroke();
             ctx.globalAlpha = alpha * 0.85;
             const glint = getSprite(m.color, "orb");
-            const gr = m.size * 0.9;
+            const gr = m.size * 0.9 * radScale;
             ctx.drawImage(
               glint,
               px - m.size * 0.32 - gr,
@@ -808,12 +1128,12 @@ export function AmbientCanvas({
             );
           } else if (m.kind === 1) {
             const spr = getSprite(m.color, "orb");
-            const r = m.size * 3.1;
+            const r = m.size * 3.1 * radScale;
             ctx.globalAlpha = alpha * 0.78;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else {
             const spr = getSprite(m.color, "star");
-            const r = m.size * 2.5;
+            const r = m.size * 2.5 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           }
         } else if (spec.behavior === "bubbles") {
@@ -823,7 +1143,7 @@ export function AmbientCanvas({
           ctx.stroke();
           ctx.globalAlpha = alpha * 0.7;
           const glint = getSprite("#ffffff", "orb");
-          const gr = Math.max(2, m.size * 0.65);
+          const gr = Math.max(2, m.size * 0.65 * radScale);
           ctx.drawImage(
             glint,
             px - m.size * 0.3 - gr,
@@ -834,38 +1154,39 @@ export function AmbientCanvas({
         } else if (spec.behavior === "lounge") {
           if (m.kind === 0) {
             const spr = getSprite(m.color, "star");
-            const r = m.size * 2.8;
+            const r = m.size * 2.8 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else if (m.kind === 1) {
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(m.rot * 0.25);
-            ctx.globalAlpha = alpha * 0.38;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, m.size * 2.4, m.size * 0.48, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            // Soft curling smoky lounge wisps replacing flat ellipses.
+            ctx.globalCompositeOperation = "source-over";
+            ctx.globalAlpha = alpha * 0.34;
+            const spr = getSprite("#e8d6be", "mist");
+            const r = m.size * 3.8 * radScale;
+            ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else {
             const spr = getSprite(m.color, "orb");
-            const r = m.size * 3.2;
+            const r = m.size * 3.2 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           }
         } else if (spec.behavior === "stars") {
+          if (m.kind === 0 && weight > 0.72) {
+            brightStars.push({ x: px, y: py });
+          }
           const spr = getSprite(
             m.color,
             m.size > 1.85 || m.kind === 0 ? "star" : "orb",
           );
-          const r = m.size * (m.kind === 0 ? 3.2 : 2.3);
+          const r = m.size * (m.kind === 0 ? 3.2 : 2.3) * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
         } else if (spec.behavior === "fireflies") {
           const spr = getSprite(m.color, "orb");
-          const r = m.size * (m.kind === 2 ? 2.7 : 3.8);
+          const r = m.size * (m.kind === 2 ? 2.7 : 3.8) * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
         } else if (spec.behavior === "petals") {
           if (m.kind === 2) {
             ctx.globalCompositeOperation = "lighter";
             const spr = getSprite(m.color, "orb");
-            const r = m.size * 2.4;
+            const r = m.size * 2.4 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else {
             ctx.save();
@@ -878,12 +1199,22 @@ export function AmbientCanvas({
             ctx.bezierCurveTo(r * 0.95, -r * 0.4, r * 0.85, r * 0.75, 0, r);
             ctx.bezierCurveTo(-r * 0.85, r * 0.75, -r * 0.95, -r * 0.4, 0, -r);
             ctx.fill();
+            const rimLight = Math.max(0, Math.cos(m.rot));
+            if (rimLight > 0.15) {
+              ctx.strokeStyle = "#fff8e6";
+              ctx.globalAlpha = alpha * rimLight * 0.42;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(0, -r);
+              ctx.bezierCurveTo(r * 0.95, -r * 0.4, r * 0.85, r * 0.75, 0, r);
+              ctx.stroke();
+            }
             ctx.restore();
           }
         } else if (spec.behavior === "leaves") {
           if (m.kind === 2) {
             const spr = getSprite(m.color, "orb");
-            const r = m.size * 2.9;
+            const r = m.size * 2.9 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else {
             ctx.save();
@@ -896,6 +1227,16 @@ export function AmbientCanvas({
             ctx.quadraticCurveTo(r * 0.95, 0, 0, r);
             ctx.quadraticCurveTo(-r * 0.95, 0, 0, -r);
             ctx.fill();
+            const rimLight = Math.max(0, Math.cos(m.rot));
+            if (rimLight > 0.15) {
+              ctx.strokeStyle = "#fff8e6";
+              ctx.globalAlpha = alpha * rimLight * 0.42;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(0, -r);
+              ctx.quadraticCurveTo(r * 0.95, 0, 0, r);
+              ctx.stroke();
+            }
             ctx.restore();
           }
         } else if (spec.behavior === "frost") {
@@ -917,16 +1258,16 @@ export function AmbientCanvas({
             ctx.restore();
           } else if (m.kind === 1) {
             const spr = getSprite(m.color, "star");
-            const r = m.size * 2.7;
+            const r = m.size * 2.7 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           } else {
             const spr = getSprite(m.color, "orb");
-            const r = m.size * 2.2;
+            const r = m.size * 2.2 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           }
         } else if (spec.behavior === "sunbeams") {
           const spr = getSprite(m.color, m.kind === 0 ? "orb" : "star");
-          const r = m.size * (m.kind === 0 ? 3.4 : 2.6);
+          const r = m.size * (m.kind === 0 ? 3.4 : 2.6) * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
         } else if (spec.behavior === "arcane") {
           if (m.kind === 0) {
@@ -944,19 +1285,19 @@ export function AmbientCanvas({
             ctx.stroke();
             ctx.restore();
             const core = getSprite(m.color, "orb");
-            const cr = m.size * 1.8;
+            const cr = m.size * 1.8 * radScale;
             ctx.drawImage(core, px - cr, py - cr, cr * 2, cr * 2);
           } else {
             const spr = getSprite(m.color, m.kind === 1 ? "orb" : "star");
-            const r = m.size * 3.0;
+            const r = m.size * 3.0 * radScale;
             ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
           }
         } else if (spec.behavior === "mist") {
-          const r = m.size * 2.6;
+          const r = m.size * 2.6 * radScale;
           ctx.drawImage(getSprite(m.color, "mist"), px - r, py - r, r * 2, r * 2);
         } else if (spec.behavior === "champion") {
           const spr = getSprite(m.color, m.kind === 0 ? "star" : "orb");
-          const r = m.size * 3.2;
+          const r = m.size * 3.2 * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
         } else if (spec.behavior === "sparks" && m.kind === 0) {
           ctx.save();
@@ -970,7 +1311,7 @@ export function AmbientCanvas({
           ctx.stroke();
           ctx.restore();
           const spr = getSprite(m.color, "orb");
-          const r = m.size * 2.0;
+          const r = m.size * 2.0 * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
         } else {
           // Luminous Gaussian bloom ember / spore / snow crystal / volcanic spark
@@ -978,11 +1319,48 @@ export function AmbientCanvas({
             m.color,
             spec.behavior === "snow" ? "mist" : "orb",
           );
-          const r = m.size * (spec.behavior === "snow" ? 2.1 : 3.0);
+          const r = m.size * (spec.behavior === "snow" ? 2.1 : 3.0) * radScale;
           ctx.drawImage(spr, px - r, py - r, r * 2, r * 2);
+        }
+
+        // Dynamic light scattering additive glint when hit by a flashLight pulse.
+        if (tintWeight > 0.08) {
+          const hex = quantRgbHex(
+            tintR / tintWeight,
+            tintG / tintWeight,
+            tintB / tintWeight,
+          );
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = Math.min(0.65, tintWeight * 0.52);
+          const glint = getSprite(hex, "orb");
+          const gr = m.size * 2.6;
+          ctx.drawImage(glint, px - gr, py - gr, gr * 2, gr * 2);
         }
       }
       if (impulseQueue.length) impulseQueue.length = 0;
+
+      // Fleeting constellation hairlines connecting nearby bright outer-rim stars.
+      if (spec.behavior === "stars" && brightStars.length > 1) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = "#d8e8ff";
+        let drawn = 0;
+        for (let a = 0; a < brightStars.length && drawn < 12; a++) {
+          const sa = brightStars[a];
+          for (let b = a + 1; b < brightStars.length && drawn < 12; b++) {
+            const sb = brightStars[b];
+            const dist = Math.hypot(sa.x - sb.x, sa.y - sb.y);
+            if (dist < 95 && dist > 14) {
+              ctx.globalAlpha = (1 - dist / 95) * 0.14;
+              ctx.beginPath();
+              ctx.moveTo(sa.x, sa.y);
+              ctx.lineTo(sb.x, sb.y);
+              ctx.stroke();
+              drawn++;
+            }
+          }
+        }
+      }
 
       // Shooting stars for Starlight/Observatory & Wizard's Tower, on outer rim
       if (spec.behavior === "stars") {
@@ -998,8 +1376,14 @@ export function AmbientCanvas({
           shootingStar.y += shootingStar.vy * dt;
           const tailX = shootingStar.x - shootingStar.vx * 0.18;
           const tailY = shootingStar.y - shootingStar.vy * 0.18;
-          const rimHead = edgeWeight(shootingStar.x, shootingStar.y, w, h);
-          const rimTail = edgeWeight(tailX, tailY, w, h);
+          const rimHead = edgeWeight(
+            shootingStar.x,
+            shootingStar.y,
+            w,
+            h,
+            cardRect,
+          );
+          const rimTail = edgeWeight(tailX, tailY, w, h, cardRect);
           const progress = shootingStar.life / shootingStar.maxLife;
           if (progress >= 1 || rimHead <= 0.7 || rimTail <= 0.7) {
             shootingStar = null;
@@ -1031,25 +1415,23 @@ export function AmbientCanvas({
 
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (raf || pausedRef.current) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
+      if (active || pausedRef.current) return;
+      active = true;
+      addAmbientConsumer(consumer);
     };
     const stop = () => {
-      if (!raf) return;
-      cancelAnimationFrame(raf);
-      raf = 0;
+      if (!active) return;
+      active = false;
+      removeAmbientConsumer(consumer);
     };
     controlRef.current = { start, stop };
     window.addEventListener("resize", resize, { passive: true });
     if (!pausedRef.current) start();
     return () => {
       stop();
-      unsubTilt();
       controlRef.current = null;
       window.removeEventListener("resize", resize);
     };
@@ -1124,7 +1506,6 @@ export function ForegroundBokeh({
       spec.behavior === "leaves";
 
     const orbs: BokehOrb[] = Array.from({ length: count }, (_, idx) => {
-      // Seed along outer rim edges so they appear immediately at frame 0.
       const left = idx % 2 === 0;
       const depth = rand(0.65, 1.15);
       return {
@@ -1141,30 +1522,16 @@ export function ForegroundBokeh({
       };
     });
 
-    let tiltX = 0;
-    let tiltY = 0;
-    const unsubTilt = subscribeTilt(({ nx, ny }) => {
-      tiltX = nx;
-      tiltY = ny;
-    });
-
-    let raf = 0;
-    let last = performance.now();
     let elapsed = 0;
+    let active = false;
 
-    const tick = (now: number) => {
+    const consumer: FrameConsumer = (_now, dt, tiltX, tiltY) => {
       if (pausedRef.current) {
-        raf = 0;
+        stop();
         return;
       }
-      const frameDelta = now - last;
-      if (frameDelta < MIN_FRAME_MS) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.min(0.05, Math.max(0.001, frameDelta / 1000));
-      last = now;
       elapsed += dt;
+      const cardRect = getLiveTableGeometry()?.card ?? null;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -1187,10 +1554,9 @@ export function ForegroundBokeh({
         if (o.x < -pad) o.x = w + pad;
         else if (o.x > w + pad) o.x = -pad;
 
-        // Inverted gentle parallax makes foreground bokeh float in front of the table.
         const px = o.x - tiltX * 18 * o.depth;
         const py = o.y - tiltY * 14 * o.depth;
-        const mask = rimBokehWeight(px, py, w, h);
+        const mask = rimBokehWeight(px, py, w, h, cardRect);
         if (mask <= 0.01) continue;
 
         const pulse = 0.72 + 0.28 * Math.sin(elapsed * o.freq + o.phase);
@@ -1210,25 +1576,23 @@ export function ForegroundBokeh({
 
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (raf || pausedRef.current) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
+      if (active || pausedRef.current) return;
+      active = true;
+      addAmbientConsumer(consumer);
     };
     const stop = () => {
-      if (!raf) return;
-      cancelAnimationFrame(raf);
-      raf = 0;
+      if (!active) return;
+      active = false;
+      removeAmbientConsumer(consumer);
     };
     controlRef.current = { start, stop };
     window.addEventListener("resize", resize, { passive: true });
     if (!pausedRef.current) start();
     return () => {
       stop();
-      unsubTilt();
       controlRef.current = null;
       window.removeEventListener("resize", resize);
     };

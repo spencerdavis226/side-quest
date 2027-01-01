@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   AmbientLight,
   CanvasTexture,
   CircleGeometry,
@@ -27,7 +28,7 @@ import { createThemeEnvironment } from "../stage/env3d";
 import { questArt, type QuestArt } from "../quest-art.generated";
 import { playSfx } from "../audio";
 import { haptic, hapticBounce } from "../../app/haptics";
-import { flashLight } from "../lighting";
+import { flickerFactor, flashLight, getActiveLightRig } from "../lighting";
 import { subscribeTilt } from "../gyro";
 import { impulseAmbient } from "../../components/AmbientCanvas";
 import { burst } from "../../components/moments/particles";
@@ -391,6 +392,32 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
   shadow.visible = false;
   scene.add(shadow);
 
+  // Soft additive metallic bounce glow disc resting under the coin.
+  const bounceCanvas = document.createElement("canvas");
+  bounceCanvas.width = 128;
+  bounceCanvas.height = 128;
+  const bCtx = bounceCanvas.getContext("2d");
+  if (bCtx) {
+    const grad = bCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, resolved.metal[0]);
+    grad.addColorStop(0.45, resolved.metal[1] + "66");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    bCtx.fillStyle = grad;
+    bCtx.fillRect(0, 0, 128, 128);
+  }
+  const bounceGeo = new PlaneGeometry(RADIUS * 3.4, RADIUS * 3.4);
+  geometries.push(bounceGeo);
+  const bounceMat = new MeshBasicMaterial({
+    map: keep(new CanvasTexture(bounceCanvas)),
+    transparent: true,
+    opacity: 0,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const bouncePool = new Mesh(bounceGeo, bounceMat);
+  bouncePool.visible = false;
+  scene.add(bouncePool);
+
   let frame = 0;
   let disposed = false;
   let speed = 1;
@@ -417,7 +444,7 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
     unsubTilt();
     cancelAnimationFrame(frame);
     geometries.forEach((g) => g.dispose());
-    [heads, tails, metal, shadowMat].forEach((m) => m.dispose());
+    [heads, tails, metal, shadowMat, bounceMat].forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
     env3d.dispose();
     renderer.dispose();
@@ -475,7 +502,7 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
       const spinYaw = rand(2.5, 4.5) * (Math.random() < 0.5 ? -1 : 1);
       // The rim's roll: it starts across the tumble and winds round.
       const roll0 = heading + Math.PI / 2;
-      coin.visible = shadow.visible = true;
+      coin.visible = shadow.visible = bouncePool.visible = true;
       return new Promise<number[]>((resolve, reject) => {
         let clock = 0;
         let last = performance.now();
@@ -489,6 +516,8 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
           clock += Math.min(48, now - last) * speed;
           last = now;
           const t = Math.min(1, clock / THROW_MS);
+          key.intensity =
+            2.2 * flickerFactor(now / 1000, getActiveLightRig().flicker);
           if (!bounce1 && t >= 0.5) {
             bounce1 = true;
             playSfx({ kind: "coin-bounce", energy: 0.95, pan: coinPan });
@@ -593,15 +622,20 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
           const s = 0.85 + up * 0.22;
           shadow.scale.set(s, s, 1);
           shadowMat.opacity = Math.max(0.15, 0.95 - up * 0.17);
-          // The glint, once it rests.
+          // The glint, once it rests, and the metallic bounce pool beneath it.
           const settle = Math.max(0, (t - 0.9) / 0.1);
+          bouncePool.position.set(pos.x, pos.y, 0.002);
+          bounceMat.opacity =
+            Math.max(0, 0.32 - up * 0.07) +
+            (settle > 0 ? Math.sin(Math.PI * settle) * 0.36 : 0);
           glint.intensity = settle > 0 ? Math.sin(Math.PI * settle) * 1.1 : 0;
           glint.position.set(pos.x - 1.6 + settle * 3.2, pos.y + 1.2, 2.2);
           render();
           if (t < 1) frame = requestAnimationFrame(tick);
           else {
-            // A last frame with the glint gone.
+            // A last frame with the glint gone and a soft resting bounce glow.
             glint.intensity = 0;
+            bounceMat.opacity = 0.2;
             render();
             container.dataset.faceValues = String(face);
             resolve([face]);

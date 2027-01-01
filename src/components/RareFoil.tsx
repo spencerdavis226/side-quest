@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "../presentation/motion";
 import { subscribeTilt } from "../presentation/gyro";
+import { getActiveLightRig } from "../presentation/lighting";
 
 const FOIL_KIND: Record<"prism" | "gold" | "silver", number> = {
   prism: 0,
@@ -36,8 +37,13 @@ export default function RareFoil({
         stage = runShader(
           ref.current,
           "foil",
-          { bright: "#ffffff", deep: "#000000" },
-          { still: reducedMotion(), alpha: true, kind: FOIL_KIND[finish] },
+          { bright: getActiveLightRig().key, deep: "#000000" },
+          {
+            still: reducedMotion(),
+            alpha: true,
+            kind: FOIL_KIND[finish],
+            sceneLights: true,
+          },
         );
       } catch {
         stage = null;

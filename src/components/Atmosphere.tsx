@@ -9,7 +9,50 @@ import { asset } from "../presentation/theme";
 import { AmbientCanvas, ForegroundBokeh } from "./AmbientCanvas";
 import type { lairScene } from "./crawlTheme";
 import { tableShaderFor } from "../presentation/stage/scenes";
-import { setTableTension, themeLightFor } from "../presentation/lighting";
+import {
+  propLightsFor,
+  setActiveLightScene,
+  setTableTension,
+  themeLightFor,
+} from "../presentation/lighting";
+import {
+  getLiveTableGeometry,
+  projectTableUvToScreen,
+} from "../presentation/table-pin";
+
+const CANOPY_SHADOW_SCENES = new Set([
+  "spring",
+  "forest",
+  "ancient-temple",
+  "league-route",
+]);
+const HEARTH_SHADOW_SCENES = new Set([
+  "tavern",
+  "dragonhold",
+  "cabin",
+  "autumn",
+  "mines",
+  "fire",
+  "lair",
+  "inn",
+]);
+const SPOTLIGHT_SHADOW_SCENES = new Set([
+  "speakeasy",
+  "vip",
+  "championship-gold",
+  "league-champion",
+  "shadow-syndicate",
+  "gilded-crusade",
+]);
+
+function shadowKindFor(
+  scene: string,
+): "canopy" | "hearth" | "spotlight" | "calm" {
+  if (CANOPY_SHADOW_SCENES.has(scene)) return "canopy";
+  if (HEARTH_SHADOW_SCENES.has(scene)) return "hearth";
+  if (SPOTLIGHT_SHADOW_SCENES.has(scene)) return "spotlight";
+  return "calm";
+}
 
 /** Painted biome & League-stage tabletop surfaces (Phase 9): dissolved over the
  * base mode table whenever a crawl travels into a new region or arena stage. */
@@ -76,19 +119,49 @@ export function Atmosphere({
   useEffect(() => {
     setTableTension(tension);
   }, [tension]);
-  // Expose theme light rig colors on :root so cards, HUD, and CSS glare share
-  // the exact same color temperature as the tabletop shader and 3D stage.
+  // Expose theme light rig colors & primary prop lamp anchor on :root so cards,
+  // CSS firelight/candle halos, foil, and 3D stages share one lighting source.
   useEffect(() => {
+    setActiveLightScene(scene, tableTheme);
     const root = document.documentElement.style;
     root.setProperty("--light-key", lightRig.key);
     root.setProperty("--light-rim", lightRig.rim);
     root.setProperty("--light-bounce", lightRig.bounce);
-  }, [lightRig.key, lightRig.rim, lightRig.bounce]);
+    root.setProperty("--light-flicker", lightRig.flicker.toFixed(3));
+    const syncLamp = () => {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const land = vw > vh * 1.2;
+      const anchor = propLightsFor(effectiveScene, tableTheme, land)[0];
+      const pt = projectTableUvToScreen(
+        anchor.u,
+        anchor.yTop,
+        getLiveTableGeometry(),
+        vw,
+        vh,
+      );
+      root.setProperty("--lamp-x", `${((pt.x / vw) * 100).toFixed(1)}%`);
+      root.setProperty("--lamp-y", `${((pt.y / vh) * 100).toFixed(1)}%`);
+    };
+    syncLamp();
+    window.addEventListener("resize", syncLamp, { passive: true });
+    return () => window.removeEventListener("resize", syncLamp);
+  }, [
+    scene,
+    tableTheme,
+    effectiveScene,
+    landscape,
+    lightRig.key,
+    lightRig.rim,
+    lightRig.bounce,
+    lightRig.flicker,
+  ]);
 
   const [bright, deep] = dragonColors(lair?.id);
   const rawBiomeArt = scene ? BIOME_TABLES[scene] : undefined;
   const biomeArt = rawBiomeArt ? orientedArt(rawBiomeArt, landscape) : undefined;
   const shaderSpec = tableShaderFor(effectiveScene, !!lair);
+  const shadowKind = shadowKindFor(effectiveScene);
   const tensionStyle = {
     "--table-tension": tension.toFixed(2),
   } as CSSProperties;
@@ -110,6 +183,7 @@ export function Atmosphere({
         <div className="firelight" />
         <div className="candle" />
       </div>
+      <div className={`table-shadow shadow-${shadowKind}`} />
       <div className="tension-spotlight" />
       {lair ? (
         <Suspense fallback={null}>
@@ -123,7 +197,12 @@ export function Atmosphere({
         </Suspense>
       ) : shaderSpec ? (
         <Suspense fallback={null}>
-          <TableShader spec={shaderSpec} paused={hidden || idle} />
+          <TableShader
+            spec={shaderSpec}
+            paused={hidden || idle}
+            sceneKey={effectiveScene}
+            tableTheme={tableTheme}
+          />
         </Suspense>
       ) : null}
       <AmbientCanvas scene={effectiveScene} paused={hidden || idle} />
