@@ -6,12 +6,14 @@ import {
   evaluateSwipeDiscard,
 } from "../src/presentation/card-physics";
 import {
+  _resetGyroForTests,
   getTilt,
   getTiltSource,
   hasGyroPermission,
   mapOrientationAngles,
   recenterGyro,
   requestGyroPermission,
+  requestGyroPermissionOnStart,
   setGyroEnabled,
   setPointerTilt,
   subscribeTilt,
@@ -155,14 +157,15 @@ describe("unified tilt bus", () => {
     }
   });
 
-  it("never binds click interceptors or auto-prompts DeviceOrientationEvent.requestPermission on iOS", async () => {
+  it("never binds click interceptors on boot, prompts at most once on Play tap, and allows explicit Pause opt-in", async () => {
     const handlers: Record<string, Set<(e: unknown) => void>> = {};
     const prevWindow = globalThis.window;
     let promptCalls = 0;
+    let nextResult: "granted" | "denied" = "denied";
     const MockDOE = Object.assign(function DeviceOrientationEvent() {}, {
       requestPermission: async () => {
         promptCalls++;
-        return "granted" as const;
+        return nextResult;
       },
     });
     Object.defineProperty(globalThis, "window", {
@@ -180,16 +183,29 @@ describe("unified tilt bus", () => {
       configurable: true,
     });
     try {
+      _resetGyroForTests();
       setGyroEnabled(true);
       // Must never register a window click interceptor or call requestPermission automatically.
       expect(handlers["click"]?.size ?? 0).toBe(0);
       expect(promptCalls).toBe(0);
-      // Explicit opt-in via requestGyroPermission prompts once and marks session permitted.
-      expect(await requestGyroPermission()).toBe(true);
+      expect(hasGyroPermission()).toBe(false);
+
+      // First Play tap prompts once; if user declines, a second Play tap in the same session does not nag.
+      expect(await requestGyroPermissionOnStart()).toBe(false);
       expect(promptCalls).toBe(1);
+      expect(await requestGyroPermissionOnStart()).toBe(false);
+      expect(promptCalls).toBe(1);
+
+      // Explicit tap on Motion tilt in Pause menu still lets the user grant permission.
+      nextResult = "granted";
+      expect(await requestGyroPermission()).toBe(true);
+      expect(promptCalls).toBe(2);
       expect(hasGyroPermission()).toBe(true);
+      // Once granted, subsequent Play taps resolve true without re-prompting.
+      expect(await requestGyroPermissionOnStart()).toBe(true);
+      expect(promptCalls).toBe(2);
     } finally {
-      setGyroEnabled(false);
+      _resetGyroForTests();
       Object.defineProperty(globalThis, "window", {
         value: prevWindow,
         configurable: true,
@@ -198,7 +214,7 @@ describe("unified tilt bus", () => {
   });
 });
 
-describe("Preferences.gyro persistence", () => {
+describe("Preferences.gyroOff persistence", () => {
   beforeEach(() => {
     const store = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", {
@@ -212,14 +228,14 @@ describe("Preferences.gyro persistence", () => {
     });
   });
 
-  it("omits gyro when off and preserves gyro: true across mode switches", () => {
+  it("omits gyroOff when enabled by default and preserves gyroOff: true across mode switches", () => {
     save(SETTINGS_KEY, defaults);
-    expect("gyro" in loadPreferences()).toBe(false);
+    expect("gyroOff" in loadPreferences()).toBe(false);
 
-    const gyroPrefs = { ...defaults, gyro: true as const };
-    save(SETTINGS_KEY, gyroPrefs);
-    expect(loadPreferences().gyro).toBe(true);
-    expect(chooseLength(gyroPrefs, "infinite").gyro).toBe(true);
-    expect(chooseQuest(gyroPrefs, "pokemon").gyro).toBe(true);
+    const offPrefs = { ...defaults, gyroOff: true as const };
+    save(SETTINGS_KEY, offPrefs);
+    expect(loadPreferences().gyroOff).toBe(true);
+    expect(chooseLength(offPrefs, "infinite").gyroOff).toBe(true);
+    expect(chooseQuest(offPrefs, "pokemon").gyroOff).toBe(true);
   });
 });

@@ -84,8 +84,8 @@ export interface Preferences {
   leagueTheme?: LeagueThemeChoice;
   /** Procedural tabletop audio muted when true (omitted when sound is on). */
   muted?: true;
-  /** Optional mobile gyroscope tilt (omitted when off). */
-  gyro?: true;
+  /** Mobile gyroscope tilt disabled when true (omitted when motion tilt is on). */
+  gyroOff?: true;
   /** Tactile haptics disabled when true (omitted when haptics are on). */
   hapticsOff?: true;
 }
@@ -113,7 +113,7 @@ export function chooseLength(
     ...(prefs.questTheme ? { questTheme: prefs.questTheme } : {}),
     ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
     ...(prefs.muted ? { muted: true as const } : {}),
-    ...(prefs.gyro ? { gyro: true as const } : {}),
+    ...(prefs.gyroOff ? { gyroOff: true as const } : {}),
     ...(prefs.hapticsOff ? { hapticsOff: true as const } : {}),
   };
 }
@@ -142,7 +142,7 @@ export function chooseQuest(
     ...(prefs.questTheme ? { questTheme: prefs.questTheme } : {}),
     ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
     ...(prefs.muted ? { muted: true as const } : {}),
-    ...(prefs.gyro ? { gyro: true as const } : {}),
+    ...(prefs.gyroOff ? { gyroOff: true as const } : {}),
     ...(prefs.hapticsOff ? { hapticsOff: true as const } : {}),
   };
 }
@@ -795,7 +795,7 @@ export function loadPreferences(
           ? p.leagueTheme
           : undefined;
       const savedMuted = p.muted === true ? (true as const) : undefined;
-      const savedGyro = p.gyro === true ? (true as const) : undefined;
+      const savedGyroOff = p.gyroOff === true ? (true as const) : undefined;
       const savedHapticsOff =
         p.hapticsOff === true ? (true as const) : undefined;
       if (
@@ -813,7 +813,7 @@ export function loadPreferences(
           ...(savedQuestTheme ? { questTheme: savedQuestTheme } : {}),
           ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
           ...(savedMuted ? { muted: true as const } : {}),
-          ...(savedGyro ? { gyro: true as const } : {}),
+          ...(savedGyroOff ? { gyroOff: true as const } : {}),
           ...(savedHapticsOff ? { hapticsOff: true as const } : {}),
         };
       } else if (p.choice === "infinite" || p.choice === "endless") {
@@ -840,7 +840,7 @@ export function loadPreferences(
         ...(savedQuestTheme ? { questTheme: savedQuestTheme } : {}),
         ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
         ...(savedMuted ? { muted: true as const } : {}),
-        ...(savedGyro ? { gyro: true as const } : {}),
+        ...(savedGyroOff ? { gyroOff: true as const } : {}),
         ...(savedHapticsOff ? { hapticsOff: true as const } : {}),
       };
     }

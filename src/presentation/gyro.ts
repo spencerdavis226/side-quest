@@ -35,6 +35,7 @@ let gyroLastTime = 0;
 let gyroBound = false;
 let gyroEventSeen = false;
 let iosPermissionGranted = false;
+let iosAutoPrompted = false;
 let floatFrame = 0;
 
 function emit(nx: number, ny: number, source: TiltSource) {
@@ -95,8 +96,8 @@ export function hasGyroPermission(): boolean {
   return !needsIOSPermission() || iosPermissionGranted || gyroEventSeen;
 }
 
-/** Request iOS Safari permission if needed (must be called ONLY inside an
- * explicit tap on the Motion tilt toggle — never automatically on launch). */
+/** Request iOS Safari permission if needed (must be called synchronously
+ * inside a user tap). */
 export async function requestGyroPermission(): Promise<boolean> {
   if (!supportsGyro()) return false;
   const DOE = window.DeviceOrientationEvent as IOSOrientationEvent;
@@ -111,6 +112,32 @@ export async function requestGyroPermission(): Promise<boolean> {
     }
   }
   return true;
+}
+
+/** Request iOS Safari motion permission at most once per page session when
+ * starting a game (called synchronously inside the Play / Play again tap when
+ * Motion tilt is enabled). Never prompts if already permitted or already asked. */
+export function requestGyroPermissionOnStart(): Promise<boolean> {
+  if (!supportsGyro() || hasGyroPermission()) {
+    return Promise.resolve(hasGyroPermission());
+  }
+  if (iosAutoPrompted) return Promise.resolve(false);
+  iosAutoPrompted = true;
+  return requestGyroPermission().then((ok) => {
+    if (ok && gyroEnabled) {
+      if (gyroBound) unbindOrientationListener();
+      bindOrientationListener();
+    }
+    return ok;
+  });
+}
+
+/** Reset internal gyro permission/session flags (for unit tests only). */
+export function _resetGyroForTests() {
+  setGyroEnabled(false);
+  gyroEventSeen = false;
+  iosPermissionGranted = false;
+  iosAutoPrompted = false;
 }
 
 /** Current screen rotation in degrees (0, 90, 180, 270). */

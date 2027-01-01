@@ -83,7 +83,7 @@ export default function CrawlMenu({
   onToggleSound,
   haptics = true,
   onToggleHaptics,
-  gyro = false,
+  gyro = true,
   onToggleGyro,
   onClose,
   onPrevious,

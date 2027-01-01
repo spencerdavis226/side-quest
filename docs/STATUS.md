@@ -2,6 +2,17 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Motion Tilt On by Default (Matching Haptics) with Once-Per-Session Play-Tap iOS Prompt
+
+- **Opt-Out Motion Tilt Default (`src/app/persistence.ts`, `src/main.tsx`, `src/screens/GameDialogs.tsx`, `src/components/tray/Menu.tsx`):**
+  - Switched `Preferences.gyro?: true` to `Preferences.gyroOff?: true` (omitted when Motion tilt is on, matching `muted?: true` and `hapticsOff?: true` — Haptics was already on by default), preserved across `loadPreferences`, `chooseLength`, and `chooseQuest`.
+  - Synced `setGyroEnabled(!prefs.gyroOff)` on boot/changes and updated `CrawlMenu` default prop to `gyro = true`.
+- **Once-Per-Session iOS Permission on Play (`src/presentation/gyro.ts`, `src/main.tsx`, `tests/card-physics.test.ts`):**
+  - Added `requestGyroPermissionOnStart()` called synchronously inside `start()` (**Play**) and `replay()` (**Play again**) whenever `!prefs.gyroOff`. On Android/non-iOS it resolves immediately with zero prompts; on iOS Safari it prompts `DeviceOrientationEvent.requestPermission()` at most once per page session, re-binding `deviceorientation` immediately on grant and never re-prompting on subsequent Play taps if declined (while the Pause menu **Motion tilt** row still lets the user explicitly grant or turn it off). Turning Motion tilt off (`gyroOff: true`) skips the Play prompt altogether.
+  - Updated unit tests in `tests/card-physics.test.ts` covering Play-tap once-per-session iOS prompting, Pause opt-in, and `Preferences.gyroOff` persistence.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 899/899 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,327 KiB runtime**, **194.7 KiB gzip initial**, **599.3 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+
 ## Done 2026-12-31: Fix iOS 26.5+ Button Text Wrapping & Chevron Styling with Haptic Overlays
 
 - **Resilient Direct-Child Button Selectors (`src/presentation/theme.css`, `src/presentation/house-packs.css`):**

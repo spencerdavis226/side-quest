@@ -40,7 +40,7 @@ import { PresentationController, type Effect } from "./presentation/controller";
 import { usePresentation } from "./presentation/usePresentation";
 import { screenChange } from "./presentation/screenChange";
 import { playSfx, setMuted, unlockAudio, warmAudio } from "./presentation/audio";
-import { setGyroEnabled } from "./presentation/gyro";
+import { requestGyroPermissionOnStart, setGyroEnabled } from "./presentation/gyro";
 import { haptic, initHaptics, setHapticsEnabled } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
@@ -211,8 +211,8 @@ function App() {
     setHapticsEnabled(!prefs.hapticsOff);
   }, [prefs.hapticsOff]);
   useEffect(() => {
-    setGyroEnabled(!!prefs.gyro);
-  }, [prefs.gyro]);
+    setGyroEnabled(!prefs.gyroOff);
+  }, [prefs.gyroOff]);
   useEffect(() => {
     initHaptics();
     warmAudio();
@@ -396,6 +396,7 @@ function App() {
     );
     if (!packIds.length || starting) return;
     haptic("deal");
+    if (!prefs.gyroOff) void requestGyroPermissionOnStart();
     const { quest, heroic, ...rest } = prefs.config;
     const open = unlocks(chronicleRef.current);
     const config = {
@@ -452,6 +453,7 @@ function App() {
   const replay = (s: SessionState) => {
     if (starting) return;
     haptic("deal");
+    if (!prefs.gyroOff) void requestGyroPermissionOnStart();
     setNews(null);
     if (!s.quest?.party) return begin(replaySession(s));
     const ready = loadedPackBundle(s.config.packIds);
