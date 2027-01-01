@@ -639,3 +639,49 @@ test("missing frame keeps readable leather and parchment fallback surfaces", asy
   await expect(page.locator(".study-title h2")).toHaveText(plain[0].title);
   await expect(page.locator(".study-rules p")).toHaveText(plain[0].rules);
 });
+
+test("Setup quest buttons stack title above summary even with iOS haptic-hit label overlays", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await expect(page.locator(".quest-mode")).toHaveCount(2);
+  // Emulate iOS 26.5+ haptics.ts attaching a trailing <label class="haptic-hit">
+  // to every eligible button on Setup.
+  const result = await page.evaluate(() => {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("button")) {
+      if (btn.querySelector(":scope > .haptic-hit")) continue;
+      btn.classList.add("haptic-host");
+      const overlay = document.createElement("label");
+      overlay.className = "haptic-hit";
+      overlay.setAttribute("aria-hidden", "true");
+      btn.append(overlay);
+    }
+    const modes = [...document.querySelectorAll<HTMLButtonElement>(".quest-mode")].map(
+      (btn) => {
+        const strong = btn.querySelector("strong")!.getBoundingClientRect();
+        const small = btn.querySelector("small")!.getBoundingClientRect();
+        return {
+          title: btn.querySelector("strong")!.textContent,
+          stacked: small.top >= strong.bottom - 1,
+          leftAligned: Math.abs(small.left - strong.left) <= 2,
+        };
+      },
+    );
+    const chevronSize = parseFloat(
+      getComputedStyle(
+        document.querySelector(".pack-selector > span:last-of-type")!,
+      ).fontSize,
+    );
+    return { modes, chevronSize };
+  });
+  for (const mode of result.modes) {
+    expect(mode.stacked, `${mode.title} subtitle stacks below title`).toBe(true);
+    expect(
+      mode.leftAligned,
+      `${mode.title} subtitle aligns cleanly under title`,
+    ).toBe(true);
+  }
+  expect(result.chevronSize).toBeGreaterThanOrEqual(28);
+});
+
