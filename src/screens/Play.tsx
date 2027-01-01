@@ -149,7 +149,7 @@ const STAMP_MS = 1100;
 /** Tactile particle micro-burst (Phase 10); automatically quiet under Reduced
  * Motion or in hidden tabs. */
 function emitBurst(
-  preset: "sparks" | "coins" | "confetti" | "motes" | "dust" | "flare",
+  preset: "sparks" | "coins" | "confetti" | "motes" | "flare",
   options?: {
     x?: number;
     y?: number;
@@ -301,16 +301,9 @@ export function Play({
     const cx = rect ? rect.left + rect.width / 2 : undefined;
     const cy = rect ? rect.top + rect.height * 0.36 : undefined;
     const midY = rect ? rect.top + rect.height * 0.5 : undefined;
-    // Every card flip kicks a subtle deck-edge dust puff and soft tabletop glow.
+    // Every card flip nudges ambient motes and casts a soft tabletop glow.
     if (cx !== undefined && midY !== undefined) {
       impulseAmbient(cx, midY, 0, -90, Math.max(200, (rect?.width ?? 240) * 0.95));
-      emitBurst("dust", {
-        x: cx,
-        y: midY,
-        count: 6,
-        colors: ["#f5e2ba", "#d9b882"],
-        power: 0.24,
-      });
       flashLight({
         x: cx,
         y: midY,
