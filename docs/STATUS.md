@@ -2,6 +2,13 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Remove Center Particle Burst on Card Flip
+
+- **Removed Center Flip Dust Puff (`src/screens/Play.tsx`):**
+  - Removed the `emitBurst("dust", { x: cx, y: midY, ... })` particle puff fired at the center of `.card-stage` on every card flip (and removed the now-unused `"dust"` literal from `emitBurst`'s preset union). Subtle background ambient wake (`impulseAmbient`), tabletop light (`flashLight`), and special-card reveal bursts remain intact.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 899/899 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,327 KiB runtime**, **194.6 KiB gzip initial**, **599.3 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; display-only change, no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+
 ## Done 2026-12-31: Motion Tilt On by Default (Matching Haptics) with Once-Per-Session Play-Tap iOS Prompt
 
 - **Opt-Out Motion Tilt Default (`src/app/persistence.ts`, `src/main.tsx`, `src/screens/GameDialogs.tsx`, `src/components/tray/Menu.tsx`):**
