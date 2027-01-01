@@ -1508,7 +1508,7 @@
   --len: calc(var(--m) * 1150ms);
   /* The words (and the band behind them) hold longer than the impact, so
      the line under the shout can be read (2026-11-01). */
-  --hold: calc(var(--m) * 1600ms);
+  --hold: calc(var(--m) * 2600ms);
   /* A dark band behind the medallions, so they read over the card's text
      (2026-11-01 review: the table showed straight through). */
   background:
@@ -1674,18 +1674,18 @@
   }
 }
 
-/* `clash-word` stretched over `--hold`: in at the same 0.38 s, held to 90%. */
+/* `clash-word` stretched over `--hold`: in at the same 0.39 s, held to 90%. */
 @keyframes clash-hold {
   0%,
-  24% {
+  15% {
     opacity: 0;
     transform: scale(1.8);
   }
-  29% {
+  18% {
     opacity: 1;
     transform: scale(0.95);
   }
-  33%,
+  21%,
   90% {
     opacity: 1;
     transform: none;

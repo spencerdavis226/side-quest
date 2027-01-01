@@ -182,6 +182,20 @@ export const ballWords = (b: {
       ? `${BALL_NAMES[b.ball]} · needs ${b.need}+`
       : `needs ${b.need}+`;
 
+/** Swallow the click that follows a dismissing tap so it never lands on
+ * (or advances) the card underneath. */
+function swallowClick() {
+  const swallow = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  const stop = () =>
+    window.removeEventListener("click", swallow, { capture: true });
+  window.addEventListener("click", swallow, { capture: true, once: true });
+  setTimeout(stop, 700);
+  return stop;
+}
+
 function Ball3DView({
   ball,
   landed,
@@ -196,25 +210,34 @@ function Ball3DView({
   const host = useRef<HTMLDivElement>(null);
   const doneRef = useRef(onLanded);
   const fallbackRef = useRef(onFallback);
+  const landedRef = useRef(landed);
+  const stageRef = useRef<{ dispose(): void; resolveNow(): void } | null>(null);
   doneRef.current = onLanded;
   fallbackRef.current = onFallback;
+  landedRef.current = landed;
   useEffect(() => {
     let gone = false;
-    let stage: { dispose(): void } | null = null;
+    let stage: { dispose(): void; resolveNow(): void } | null = null;
     void import("../presentation/ball/stage")
       .then(({ mountBallStage }) => {
         if (gone || !host.current) return;
         stage = mountBallStage(host.current, ball, () => doneRef.current());
+        stageRef.current = stage;
         if (!stage) fallbackRef.current();
+        else if (landedRef.current) stage.resolveNow();
       })
       .catch(() => {
         if (!gone) fallbackRef.current();
       });
     return () => {
       gone = true;
+      stageRef.current = null;
       stage?.dispose();
     };
   }, [ball]);
+  useEffect(() => {
+    if (landed) stageRef.current?.resolveNow();
+  }, [landed]);
   return (
     <div className="ball-3d-host" ref={host} aria-hidden="true">
       {landed && <b className="ball-3d-face">{ball.face}</b>}
@@ -315,8 +338,11 @@ export function BallThrowStage({
       aria-hidden="true"
       onPointerDown={(event) => {
         event.stopPropagation();
+        event.preventDefault();
+        swallowClick();
         haptic("tap");
-        setLive(null);
+        if (!landed) setLanded(true);
+        else setLive(null);
       }}
     >
       <div className="ball-stage-reel">

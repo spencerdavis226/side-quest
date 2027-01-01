@@ -109,7 +109,7 @@ const LENGTH: Record<Moment["kind"], number> = {
   natural: 1700,
   evolution: 5400,
   entrance: 2700,
-  clash: 1600,
+  clash: 2600,
   sendin: 1350,
   omen: 2600,
   badge: 2100,
