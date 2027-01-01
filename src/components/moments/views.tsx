@@ -269,15 +269,24 @@ function at(
 
 /** The click that follows a skipping tap must not land on whatever is
  * under the stage: swallowed once, for a moment. Returns the remover. */
-function swallowClick() {
+function swallowClick(source?: Event) {
+  let timer = 0;
   const swallow = (e: Event) => {
     e.stopPropagation();
     e.preventDefault();
+    stop();
   };
-  const stop = () =>
+  const onNextDown = (e: Event) => {
+    if (e !== source) stop();
+  };
+  const stop = () => {
+    clearTimeout(timer);
     window.removeEventListener("click", swallow, { capture: true });
+    window.removeEventListener("pointerdown", onNextDown, { capture: true });
+  };
   window.addEventListener("click", swallow, { capture: true, once: true });
-  setTimeout(stop, 700);
+  window.addEventListener("pointerdown", onNextDown, { capture: true });
+  timer = window.setTimeout(stop, 700);
   return stop;
 }
 
@@ -335,7 +344,7 @@ function Stage({
     event.preventDefault();
     clearParticles();
     if (hold) {
-      swallowClick();
+      swallowClick(event.nativeEvent);
       setLeaving(true);
       setTimeout(() => done.current(), 300);
       return;
@@ -347,7 +356,7 @@ function Stage({
       setTimeout(() => done.current(), 1500);
       return;
     }
-    swallowClick();
+    swallowClick(event.nativeEvent);
     done.current();
   };
   const lift = (event: React.PointerEvent, cancelled = false) => {
@@ -355,7 +364,7 @@ function Stage({
     pressed.current = false;
     event.stopPropagation();
     event.preventDefault();
-    const stop = swallowClick();
+    const stop = swallowClick(event.nativeEvent);
     const target = passTo ? document.querySelector<HTMLElement>(passTo) : null;
     const r = target?.getBoundingClientRect();
     const over =
