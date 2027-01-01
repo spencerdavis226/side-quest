@@ -2,6 +2,16 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Premium Multi-Beat Card Flip & Every-Bounce Dice/Coin/Ball Haptics
+
+- **Fixed iOS Switch Bounces & Direct-Tap Interference (`src/app/haptics.ts`, `src/components/Cards.tsx`, `src/screens/Play.tsx`):**
+  - Removed the `|| hasSwitchSupport()` early return in `hapticBounce(energy)` so every 3D dice bounce, wall rebound, die-to-die clack, coin bounce/rim-spiral, and Poké Ball landing/wobble fires Taptic Engine ticks on iOS Safari (with a crisp double-tick on heavy slams `>= 0.72`) as well as punchier `12–38 ms` pulses (`26 ms` rate-limit) on Android.
+  - Separated the hidden programmatic switch (`#sq-haptic-switch`) from the iOS 26.5+ direct-tap switch (`#sq-haptic-direct`, mounted via `needsDirectTapOverlay()` only on Safari 26.5+/27+ with click listeners attached directly on the `<label>` overlay instead of calling `stopImmediatePropagation()` in `window` capture) so iOS 18–26.4 programmatic ticks are never suppressed and iOS 26.5+ native switch activation is never blocked.
+- **Choreographed Tactile Rhythms & Expanded Coverage (`src/app/haptics.ts`, `src/presentation/dice/{trajectory,library}.ts`, `src/presentation/ball/stage.ts`, `src/components/CardActions.tsx`, `src/screens/{Play,Setup}.tsx`, `tests/haptics.test.ts`):**
+  - Upgraded card flips to a 3-beat choreography synced to the 560 ms turn (`lift → mid-air snap → tabletop land`), deals to a 4-card riffle, discards to a 2-beat flick, and dialed up Android pattern weights (`12–75 ms`).
+  - Lowered `detectDiceImpacts` table-bounce threshold (`dvz > 0.85`) to catch late-roll settle hops, boosted die-on-die clacks, lowered dice micro-shake threshold (`>= 0.42`), added a crisp `select` settle click on ordinary dice rolls, and added both Poké Ball tabletop landing bounce haptics before the capture wobbles.
+  - Enabled live fuse heartbeat ticks across all haptic backends and added tap haptics to the remaining Setup/Play sheet buttons (`Use`, `House Rules`, `Card packs Done`).
+
 ## Done 2026-12-31: Stop Repeated iOS Motion & Orientation Permission Prompts
 
 - **No Unsolicited iOS Permission Popups (`src/presentation/gyro.ts`, `src/screens/GameDialogs.tsx`, `tests/card-physics.test.ts`):**

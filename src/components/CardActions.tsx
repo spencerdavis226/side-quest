@@ -5,7 +5,7 @@ import { timerSeconds } from "../game/timer";
 import { stillMotion } from "../presentation/motion";
 import { playSfx } from "../presentation/audio";
 import { flashLight } from "../presentation/lighting";
-import { haptic, hasSwitchSupport, hasVibrationSupport } from "../app/haptics";
+import { haptic, supportsHaptics } from "../app/haptics";
 import { burst, clearParticles } from "./moments/particles";
 
 // Secret and timed cards. Both are table activities, not game state: nothing
@@ -66,10 +66,10 @@ export function useCardActions(card: CardDefinition, key: string) {
       if (isFuse) playSfx({ kind: "fuse", phase: "stop" });
     };
   }, [timer, countdown, isFuse]);
-  // Escalating tactile heartbeat while passing a live fuse on vibration-capable phones.
+  // Escalating tactile heartbeat while passing a live fuse.
   useEffect(() => {
     if (!isFuse || timer.phase !== "running") return;
-    if (!hasVibrationSupport() || hasSwitchSupport()) return;
+    if (!supportsHaptics()) return;
     const { endsAt } = timer;
     let id = 0;
     const beat = () => {

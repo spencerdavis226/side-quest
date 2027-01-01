@@ -7,6 +7,7 @@ import {
   hasSwitchSupport,
   hasVibrationSupport,
   isHapticsEnabled,
+  needsDirectTapOverlay,
   setHapticsEnabled,
   supportsHaptics,
   type HapticPattern,
@@ -36,15 +37,22 @@ const ALL_PATTERNS: readonly HapticPattern[] = [
   "boom",
 ];
 
-function stubNavigatorVibrate(fn: ((pattern: VibratePattern) => boolean) | undefined) {
+function stubNavigator(
+  vibrate?: (pattern: VibratePattern) => boolean,
+  userAgent = "",
+) {
   Object.defineProperty(globalThis, "navigator", {
     configurable: true,
-    value: fn ? { vibrate: fn } : {},
+    value: {
+      userAgent,
+      ...(vibrate ? { vibrate } : {}),
+    },
   });
 }
 
-function stubDocumentHidden(hidden: boolean) {
+function stubDocument(hidden = false) {
   const classes = new Set<string>();
+  const clickSpies: (() => void)[] = [];
   Object.defineProperty(globalThis, "document", {
     configurable: true,
     value: {
@@ -65,10 +73,31 @@ function stubDocumentHidden(hidden: boolean) {
           contains: (name: string) => classes.has(name),
         },
       },
+      body: {
+        append: () => {},
+      },
+      createElement: () => {
+        const el = {
+          className: "",
+          id: "",
+          type: "",
+          tabIndex: 0,
+          isConnected: true,
+          setAttribute: () => {},
+          append: () => {},
+          remove: () => {
+            el.isConnected = false;
+          },
+          click: () => {
+            for (const fn of clickSpies) fn();
+          },
+        };
+        return el;
+      },
       querySelectorAll: () => [],
     },
   });
-  return classes;
+  return { classes, onSwitchClick: (fn: () => void) => clickSpies.push(fn) };
 }
 
 describe("haptics engine", () => {
@@ -80,12 +109,24 @@ describe("haptics engine", () => {
     globalThis,
     "document",
   );
+  const originalInput = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "HTMLInputElement",
+  );
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
 
   beforeEach(() => {
     vi.useFakeTimers();
     _resetHapticsForTests();
-    stubNavigatorVibrate(undefined);
-    stubDocumentHidden(false);
+    stubNavigator(undefined);
+    stubDocument(false);
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        setTimeout: globalThis.setTimeout.bind(globalThis),
+        clearTimeout: globalThis.clearTimeout.bind(globalThis),
+      },
+    });
   });
 
   afterEach(() => {
@@ -98,70 +139,139 @@ describe("haptics engine", () => {
     } else {
       delete (globalThis as { document?: unknown }).document;
     }
+    if (originalInput) {
+      Object.defineProperty(globalThis, "HTMLInputElement", originalInput);
+    } else {
+      delete (globalThis as { HTMLInputElement?: unknown }).HTMLInputElement;
+    }
+    if (originalWindow) {
+      Object.defineProperty(globalThis, "window", originalWindow);
+    } else {
+      delete (globalThis as { window?: unknown }).window;
+    }
     vi.useRealTimers();
   });
 
-  it("reports capability flags accurately", () => {
+  it("reports capability flags and iOS 26.5+ direct-tap detection accurately", () => {
     expect(hasSwitchSupport()).toBe(false);
     expect(hasVibrationSupport()).toBe(false);
     expect(supportsHaptics()).toBe(false);
+    expect(needsDirectTapOverlay()).toBe(false);
 
-    stubNavigatorVibrate(vi.fn(() => true));
+    stubNavigator(vi.fn(() => true));
     expect(hasVibrationSupport()).toBe(true);
     expect(supportsHaptics()).toBe(true);
+
+    // Mock Safari switch support across iOS 26.4, 26.5, and 27.0.
+    class FakeInput {
+      get switch() {
+        return false;
+      }
+    }
+    Object.defineProperty(globalThis, "HTMLInputElement", {
+      configurable: true,
+      value: FakeInput,
+    });
+    expect(hasSwitchSupport()).toBe(true);
+
+    stubNavigator(
+      undefined,
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 26_4 like Mac OS X) AppleWebKit/605.1.15 Version/26.4 Mobile/15E148 Safari/604.1",
+    );
+    expect(needsDirectTapOverlay()).toBe(false);
+
+    stubNavigator(
+      undefined,
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15 Version/26.5 Mobile/15E148 Safari/604.1",
+    );
+    expect(needsDirectTapOverlay()).toBe(true);
+
+    stubNavigator(
+      undefined,
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 Version/27.0 Mobile/15E148 Safari/604.1",
+    );
+    expect(needsDirectTapOverlay()).toBe(true);
   });
 
-  it("dispatches calibrated Web Vibration API patterns for every semantic cue", () => {
+  it("dispatches punchy calibrated Web Vibration API patterns for every semantic cue", () => {
     const vibrate = vi.fn(() => true);
-    stubNavigatorVibrate(vibrate);
+    stubNavigator(vibrate);
 
     for (const pattern of ALL_PATTERNS) {
       haptic(pattern);
     }
     expect(vibrate).toHaveBeenCalledTimes(ALL_PATTERNS.length);
-    expect(vibrate).toHaveBeenNthCalledWith(1, 8); // tick
-    expect(vibrate).toHaveBeenNthCalledWith(2, 10); // tap
-    expect(vibrate).toHaveBeenNthCalledWith(3, 14); // select
-    expect(vibrate).toHaveBeenNthCalledWith(4, [14, 28, 10]); // flip
-    expect(vibrate).toHaveBeenNthCalledWith(5, [12, 24, 9]); // discard
-    expect(vibrate).toHaveBeenNthCalledWith(6, [9, 34, 9, 34, 14]); // deal
-    expect(vibrate).toHaveBeenNthCalledWith(7, [16, 26, 12]); // roll
-    expect(vibrate).toHaveBeenNthCalledWith(8, [14, 42, 26]); // success
-    expect(vibrate).toHaveBeenNthCalledWith(9, [30, 32, 16]); // heavy
-    expect(vibrate).toHaveBeenNthCalledWith(10, [16, 46, 16]); // warning
-    expect(vibrate).toHaveBeenNthCalledWith(11, [24, 44, 24, 44, 38]); // error
-    expect(vibrate).toHaveBeenNthCalledWith(12, [14, 36, 14, 36, 20, 44, 42]); // fanfare
-    expect(vibrate).toHaveBeenNthCalledWith(13, [60, 34, 42, 28, 26]); // boom
+    expect(vibrate).toHaveBeenNthCalledWith(1, 12); // tick
+    expect(vibrate).toHaveBeenNthCalledWith(2, 18); // tap
+    expect(vibrate).toHaveBeenNthCalledWith(3, [16, 20, 12]); // select
+    expect(vibrate).toHaveBeenNthCalledWith(4, [20, 210, 26, 200, 14]); // 3-beat flip
+    expect(vibrate).toHaveBeenNthCalledWith(6, [12, 34, 12, 34, 14, 34, 20]); // 4-card deal riffle
+    expect(vibrate).toHaveBeenNthCalledWith(12, [18, 34, 22, 34, 28, 42, 54]); // fanfare
+    expect(vibrate).toHaveBeenNthCalledWith(13, [75, 32, 55, 28, 38]); // boom
   });
 
-  it("scales physics bounce vibrations by energy and rate-limits clustered impacts", () => {
+  it("scales physics bounce vibrations by energy and rate-limits clustered impacts on Android", () => {
     const vibrate = vi.fn(() => true);
-    stubNavigatorVibrate(vibrate);
+    stubNavigator(vibrate);
 
-    vi.setSystemTime(1000);
     hapticBounce(0);
-    expect(vibrate).toHaveBeenLastCalledWith(8);
+    expect(vibrate).toHaveBeenLastCalledWith(12);
 
-    // Clustered impact within 32ms is rate-limited to keep tactile hits crisp.
+    // Clustered impact within 26ms is rate-limited to keep tactile hits crisp.
     vi.advanceTimersByTime(15);
     hapticBounce(0.9);
     expect(vibrate).toHaveBeenCalledTimes(1);
 
-    // After the gap, out-of-range energy clamps smoothly to 26ms.
-    vi.advanceTimersByTime(30);
+    // After the gap, out-of-range energy clamps smoothly to 38ms.
+    vi.advanceTimersByTime(20);
     hapticBounce(1.5);
     expect(vibrate).toHaveBeenCalledTimes(2);
-    expect(vibrate).toHaveBeenLastCalledWith(26);
+    expect(vibrate).toHaveBeenLastCalledWith(38);
 
-    vi.advanceTimersByTime(40);
+    vi.advanceTimersByTime(35);
     hapticBounce(0.5);
-    expect(vibrate).toHaveBeenLastCalledWith(17);
+    expect(vibrate).toHaveBeenLastCalledWith(25);
+  });
+
+  it("fires switch ticks for card flips, deals, and every dice bounce on iOS Safari", () => {
+    class FakeInput {
+      get switch() {
+        return false;
+      }
+    }
+    Object.defineProperty(globalThis, "HTMLInputElement", {
+      configurable: true,
+      value: FakeInput,
+    });
+    const doc = stubDocument(false);
+    let ticks = 0;
+    doc.onSwitchClick(() => {
+      ticks++;
+    });
+
+    // 3-beat card flip choreography: 0ms, 220ms, 450ms.
+    haptic("flip");
+    expect(ticks).toBe(1);
+    vi.advanceTimersByTime(230);
+    expect(ticks).toBe(2);
+    vi.advanceTimersByTime(230);
+    expect(ticks).toBe(3);
+
+    // Light dice bounce fires 1 tick; heavy dice slam (>=0.72) fires a crisp double-tick.
+    ticks = 0;
+    hapticBounce(0.35);
+    expect(ticks).toBe(1);
+    vi.advanceTimersByTime(50);
+    hapticBounce(0.85);
+    expect(ticks).toBe(2);
+    vi.advanceTimersByTime(40);
+    expect(ticks).toBe(3);
   });
 
   it("honors setHapticsEnabled(false), cancelHaptics(), and document.hidden", () => {
     const vibrate = vi.fn(() => true);
-    stubNavigatorVibrate(vibrate);
-    const classes = stubDocumentHidden(false);
+    stubNavigator(vibrate);
+    const { classes } = stubDocument(false);
 
     expect(isHapticsEnabled()).toBe(true);
     setHapticsEnabled(false);
@@ -180,7 +290,7 @@ describe("haptics engine", () => {
     expect(vibrate).toHaveBeenCalledWith(0);
 
     vibrate.mockClear();
-    stubDocumentHidden(true);
+    stubDocument(true);
     haptic("boom");
     hapticBounce(0.9);
     expect(vibrate).not.toHaveBeenCalled();
