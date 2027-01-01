@@ -33,11 +33,15 @@ export function validateTimer(
     if (
       !whole(t.min, FUSE_LIMITS.min, FUSE_LIMITS.max) ||
       !whole(t.max, FUSE_LIMITS.min, FUSE_LIMITS.max) ||
-      t.max <= t.min
+      t.max <= t.min ||
+      "hold" in t && (t as { hold?: unknown }).hold !== undefined
     )
       throw Error("Invalid fuse: min and max seconds, max above min");
   } else if (t.kind === "countdown") {
-    if (!whole(t.seconds, COUNTDOWN_LIMITS.min, COUNTDOWN_LIMITS.max))
+    if (
+      !whole(t.seconds, COUNTDOWN_LIMITS.min, COUNTDOWN_LIMITS.max) ||
+      (t.hold !== undefined && t.hold !== true)
+    )
       throw Error("Invalid countdown seconds");
   } else throw Error("Invalid timer kind");
 }

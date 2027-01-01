@@ -1,4 +1,9 @@
-import type { CardDefinition, Category, DiceDefinition } from "../game/types";
+import type {
+  CardDefinition,
+  Category,
+  DiceDefinition,
+  TimerDefinition,
+} from "../game/types";
 
 /**
  * Shared card authoring helpers.
@@ -90,3 +95,22 @@ export const rollTable = (
   sides: 6 | 20,
   outcomes: NonNullable<DiceDefinition["outcomes"]>,
 ): DiceDefinition => ({ version: 1, count, sides, outcomes });
+
+/** A timed beat-the-clock challenge (sprint): Won and Lost are available while
+ * the clock runs and after TIME. */
+export const clock = (seconds: number, end: string): TimerDefinition => ({
+  version: 1,
+  kind: "countdown",
+  seconds,
+  end,
+});
+
+/** A timed endurance hold challenge: Lost is available while the clock runs,
+ * and Won unlocks only once the clock finishes. */
+export const hold = (seconds: number, end: string): TimerDefinition => ({
+  version: 1,
+  kind: "countdown",
+  seconds,
+  end,
+  hold: true,
+});

@@ -1,4 +1,5 @@
 import type { CardDefinition } from "../../game/types";
+import { clock, hold } from "../author";
 import { guard, keeper, moves, pair, plea, trinket, vs } from "./shared";
 
 // The side quests (2026-10-17 as the hidden rooms behind the bookcase, the
@@ -38,8 +39,14 @@ export const sideQuests: SideQuest[] = [
         cottage,
         "gingerbread-door",
         "The Gingerbread Door",
-        "A gingerbread door wants a password. Invent one in 5 seconds and sell it. Table says no: drink 3.",
+        "The door wants sweet talk: name 7 real desserts in 10 seconds. Fall short: drink 3.",
         null,
+        {
+          timer: clock(
+            10,
+            "Time! Named 7 desserts? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
       guard(
         cottage,
@@ -116,8 +123,14 @@ export const sideQuests: SideQuest[] = [
         fort,
         "bandit-bard",
         "The Bandit Bard",
-        "Sing the bandits a song about how great they are, 10 seconds. They hate it: drink 3.",
+        "Match the bard: name 7 musical instruments in 12 seconds. Fall short: drink 3.",
         null,
+        {
+          timer: clock(
+            12,
+            "Time! Named 7 instruments? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
       guard(
         fort,
@@ -173,8 +186,14 @@ export const sideQuests: SideQuest[] = [
         barrow,
         "stone-watcher",
         "The Stone Watcher",
-        "Freeze like a statue for 15 seconds while the table tries to crack you. Move: drink 3.",
+        "Stand on one foot with your eyes shut for 15 seconds. Touch down or peek: drink 3.",
         null,
+        {
+          timer: hold(
+            15,
+            "Time! Balanced eyes shut? Safe. Touched down or peeked? Drink 3.",
+          ),
+        },
       ),
       guard(
         barrow,
@@ -240,8 +259,14 @@ export const sideQuests: SideQuest[] = [
         shrine,
         "siren",
         "The Siren",
-        "The siren only trusts liars. Tell two truths and a lie. Anyone spots the lie: you drink 3.",
+        "Out-sing the siren: say 5 words that rhyme with 'drown' in 10s. Fall short: drink 3.",
         null,
+        {
+          timer: clock(
+            10,
+            "Time! Hit 5 real rhymes? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
       guard(
         shrine,
@@ -287,8 +312,14 @@ export const sideQuests: SideQuest[] = [
         vault,
         "last-guard",
         "The Last Guard",
-        "The vault's last guard wants a test of strength. Arm-wrestle your right neighbor. Lose: drink 3.",
+        "The vault guard tests your arms: do 12 push-ups in 20 seconds. Fall short: drink 3.",
         null,
+        {
+          timer: clock(
+            20,
+            "Time! Hit 12 push-ups? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
       guard(
         vault,

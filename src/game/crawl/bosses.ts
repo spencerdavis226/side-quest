@@ -25,11 +25,12 @@ export function bossBeat(quest: QuestState | undefined, card: CardDefinition) {
 export function atBeat(card: CardDefinition, beat: number): CardDefinition {
   const phase = beat > 0 ? card.phases?.[beat - 1] : undefined;
   if (!phase) return card;
-  const { dice: _dice, ...rest } = card;
+  const { dice: _dice, timer: _timer, ...rest } = card;
   return {
     ...rest,
     rules: phase.rules,
     ...(phase.dice ? { dice: phase.dice } : {}),
+    ...(phase.timer ? { timer: phase.timer } : {}),
   };
 }
 /** Swings a boss or an ambush needs; 0 for any other card. */

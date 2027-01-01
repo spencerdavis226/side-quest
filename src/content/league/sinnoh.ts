@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -34,14 +35,16 @@ export const sinnoh: Region = {
       "gardenia",
       "Gardenia",
       "Forest",
-      "Gardenia fears ghosts. Tell her a ghost story in 20 seconds. Table votes not scary: drink 4.",
+      "Gardenia's quiz: name 6 Grass-type Pokémon in 15 seconds. Fall short: drink 4.",
+      clock(15, "Time! Named 6 Grass-types? Safe. Fell short? Drink 4."),
     ),
     leader(
       2,
       "maylene",
       "Maylene",
       "Cobble",
-      "Maylene fights barefoot. Shoes off, thumb-war your left neighbor. Lose: drink 5.",
+      "Maylene's warm-up: do 15 squats in 20 seconds. Fall short: drink 5.",
+      clock(20, "Time! Hit 15 squats? Safe. Fell short? Drink 5."),
     ),
     leader(
       3,
@@ -64,7 +67,7 @@ export const sinnoh: Region = {
       "fantina",
       "Fantina",
       "Relic",
-      "Dance for Fantina: 15 seconds, no music. Table says not magnifique: drink 5.",
+      "Spin 5 times, shut your eyes, and touch your nose with both index fingers. Miss: drink 5.",
     ),
     leader(
       5,
@@ -87,7 +90,8 @@ export const sinnoh: Region = {
       "candice",
       "Candice",
       "Icicle",
-      "Candice says focus! Hold a wall sit for 30 seconds while the table heckles. Drop: drink 6.",
+      "Candice says focus: hold a wall-sit for 30 seconds, thighs parallel. Drop: drink 6.",
+      hold(30, "Time! Held the wall-sit? Safe. Stood early? Drink 6."),
     ),
     leader(
       7,
@@ -123,7 +127,8 @@ export const sinnoh: Region = {
       "bertha",
       "Bertha",
       "Ground",
-      "Grandma Bertha grills you about your life choices for 20 seconds. Dodge a question: drink 5.",
+      "Bertha's test: name 6 Ground-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 6 Ground-types? Safe. Fell short? Drink 5."),
     ),
     eliteFour(
       "flint",
@@ -143,7 +148,11 @@ export const sinnoh: Region = {
       "lucian",
       "Lucian",
       "Psychic",
-      "Lucian reads mid-battle. Perform your last sent text. Refuse: finish your drink.",
+      "Lucian's test: say every other letter A to Z (A, C, E...) in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Reached Y with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
   ],
 

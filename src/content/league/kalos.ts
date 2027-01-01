@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -19,7 +20,8 @@ export const kalos: Region = {
       "viola",
       "Viola",
       "Bug",
-      "Viola's photo shoot: hold a pose for 30 seconds while the table heckles. Laugh: drink 4.",
+      "Viola's shot: hold tree pose (foot on your knee) for 20 seconds. Touch down: drink 4.",
+      hold(20, "Time! Held the pose? Safe. Touched down early? Drink 4."),
     ),
     leader(
       1,
@@ -41,7 +43,8 @@ export const kalos: Region = {
       "korrina",
       "Korrina",
       "Rumble",
-      "Korrina's on skates. Spin 5 times, then walk a straight line. Wobble: drink 5.",
+      "Korrina's drill: hold a low lunge, back knee off the floor, 20 seconds. Drop: drink 5.",
+      hold(20, "Time! Held the lunge? Safe. Knee touched or stood early? Drink 5."),
     ),
     leader(
       3,
@@ -79,7 +82,8 @@ export const kalos: Region = {
       "valerie",
       "Valerie",
       "Fairy",
-      "Valerie's orders: trade an item of clothing with your right neighbor. Refuse: both drink 6.",
+      "Valerie's boutique: name 5 Fairy-type Pokémon in 15 seconds. Fall short: drink 6.",
+      clock(15, "Time! Named 5 Fairy-types? Safe. Fell short? Drink 6."),
     ),
     leader(
       6,
@@ -102,7 +106,8 @@ export const kalos: Region = {
       "wulfric",
       "Wulfric",
       "Iceberg",
-      "Wulfric loves a bear hug. Hug three players on one breath. Breathe early: drink 7.",
+      "Wulfric's deep freeze: hold your breath for 25 seconds. Breathe early: drink 7.",
+      hold(25, "Time! Held all 25 seconds? Safe. Breathed early? Drink 7."),
     ),
   ],
 
@@ -111,7 +116,7 @@ export const kalos: Region = {
       "malva",
       "Malva",
       "Fire",
-      "Malva reads the news. Make up a scandal about a player, anchor voice. Nobody laughs: drink 5.",
+      "Malva's broadcast: say 'red lorry, yellow lorry' five times clean. Slip once: drink 5.",
     ),
     eliteFour(
       "siebold",
@@ -128,7 +133,8 @@ export const kalos: Region = {
       "wikstrom",
       "Wikstrom",
       "Steel",
-      "Sir Wikstrom duels. Finger-fence your right neighbor. Poked first: drink 5.",
+      "Wikstrom's code: name 5 Steel-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 5 Steel-types? Safe. Fell short? Drink 5."),
     ),
     eliteFour(
       "drasna",

@@ -1,3 +1,4 @@
+import { clock as battleClock, hold } from "../author";
 import {
   gamble,
   ambush,
@@ -41,17 +42,20 @@ export const caverns: FloorCards = {
       ),
       timer: fuse("The lava spits. Whoever is holding the phone drinks 3."),
     },
-    // A table duel.
     trial(
       5,
       "forge-golem",
       "The Forge Golem",
-      "Your left neighbor names three weapons for the forge. Repeat them back in order. Miss one: drink 5.",
+      "The forge golem tests you: name 6 medieval weapons in 12s. Fall short: drink 5.",
       {
         jinx: {
           name: "Hammer Time",
           rule: "Whenever the cursed player yells 'Hammer!', the last to raise both hands drinks 1.",
         },
+        timer: battleClock(
+          12,
+          "Time! Named 6 weapons? Safe. Fell short? Drink 5.",
+        ),
       },
     ),
     monster(
@@ -62,12 +66,14 @@ export const caverns: FloorCards = {
       "It rises over you. Drink 5.",
       "You cool it with a bucket. Give 5 to whoever runs hottest.",
     ),
-    // A table duel.
     trial(
       5,
       "smoke-wraith",
       "The Smoke Wraith",
-      "You and your right neighbor hold your breath in the smoke. First to breathe drinks 4.",
+      "Thick smoke fills the cave. Hold your breath for 25 seconds. Breathe early: drink 4.",
+      {
+        timer: hold(25, "Time! Held all 25 seconds? Safe. Breathed early? Drink 4."),
+      },
     ),
     monster(
       5,
@@ -152,25 +158,49 @@ export const caverns: FloorCards = {
       5,
       "forge-oath",
       "The Forge Oath",
-      "The forge demands an oath. For 30 seconds, answer everything with 'By the flame!' Miss one: drink 5.",
+      "Say a real word for each letter of FLAME in order in 10 seconds. Slip: drink 5.",
+      {
+        timer: battleClock(
+          10,
+          "Time! Finished F-L-A-M-E? Safe. Slipped or timed out? Drink 5.",
+        ),
+      },
     ),
     trial(
       5,
       "bucket-line",
       "The Bucket Line",
-      "The cave is burning. Carry four empties on one arm across the room and back. Drop one: drink 5.",
+      "The cave is burning. Touch four walls and sit back down in 12s. Late: drink 5.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Touched 4 walls and sat? Safe. Late? Drink 5.",
+        ),
+      },
     ),
     trial(
       5,
       "fire-names",
       "Fire Names",
-      "Name ten fiery things, real or made up, in 20 seconds. Stumble: drink 5.",
+      "Name 7 real hot sauces, peppers or spicy foods in 15s. Fall short: drink 5.",
+      {
+        timer: battleClock(
+          15,
+          "Time! Named 7 spicy things? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     trial(
       5,
       "fire-ritual",
       "The Fire Ritual",
-      "Pitch the table a new fire ritual in 20 seconds. Fewer than half would join in: drink 5.",
+      "Trial by fire: hold a push-up halfway down for 15s. Drop or lock: drink 5.",
+      {
+        timer: hold(
+          15,
+          "Time! Held halfway? Safe. Dropped or locked arms? Drink 5.",
+        ),
+      },
     ),
     trap(
       5,
@@ -260,7 +290,13 @@ export const caverns: FloorCards = {
       5,
       "smiths-wares",
       "The Smith's Wares",
-      "Sell the smith's wares: make up three magic swords, with prices, in 15 seconds. Stall: drink 5.",
+      "Stock the forge: name 6 real metals in 12 seconds. Fall short: drink 5.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 6 metals? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     // A hidden fuse.
     {

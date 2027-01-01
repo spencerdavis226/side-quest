@@ -9,6 +9,7 @@ import type {
   OmenEffect,
   Evolution,
   Strike,
+  TimerDefinition,
 } from "../../game/types";
 import { cardFactory, choice, rollTable } from "../author";
 import { withNaturals } from "../naturals";
@@ -247,10 +248,12 @@ export const challenge = (
   id: string,
   title: string,
   rules: string,
+  timer?: TimerDefinition,
 ): CardDefinition => ({
   ...spot(leg, "Trainer", "trial", id, title, rules),
   battle: true,
   damage: WILD_HURT[leg],
+  ...(timer ? { timer } : {}),
 });
 
 /** A hazard: a save at the leg's odds; it only ever costs one. */

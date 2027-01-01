@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -22,7 +23,8 @@ export const galar: Region = {
       "milo",
       "Milo",
       "Grass",
-      "Milo herds Wooloo. Baa like a sheep for 20 seconds. Nobody laughs: drink 4.",
+      "Milo's pasture: name 7 farm animals in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 7 farm animals? Safe. Fell short? Drink 4."),
     ),
     leader(
       1,
@@ -59,14 +61,16 @@ export const galar: Region = {
       "bea",
       "Bea",
       "Fighting",
-      "Bea trains hard. Hold a plank for 30 seconds. Drop early: drink 6.",
+      "Bea trains hard: hold a plank for 30 seconds. Knees or elbows drop early: drink 6.",
+      hold(30, "Time! Held the plank? Safe. Dropped early? Drink 6."),
     ),
     leader(
       4,
       "opal",
       "Opal",
       "Fairy",
-      "Opal wants a pink successor. Name 5 pink things in 10 seconds. Miss one: drink 5.",
+      "Opal wants pink: name 6 naturally pink things in 10 seconds. Fall short: drink 5.",
+      clock(10, "Time! Named 6 pink things? Safe. Fell short? Drink 5."),
     ),
     leader(
       5,
@@ -89,7 +93,8 @@ export const galar: Region = {
       "piers",
       "Piers",
       "Dark",
-      "Piers is a punk. Scream a verse of any song like you mean it. Not punk enough: drink 6.",
+      "Piers's encore: hold one sung note for 12 seconds, no breath. Break: drink 6.",
+      hold(12, "Time! Held the note all 12 seconds? Safe. Broke early? Drink 6."),
     ),
     leader(
       7,
@@ -114,7 +119,11 @@ export const galar: Region = {
       "marnie",
       "Marnie",
       "Dark",
-      "Lead the table in a Team Yell chant for Marnie. Anyone sits it out: you drink 5.",
+      "Count 1 to 21, saying 'Yell' on multiples of 3, in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Hit 21 with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     {
       ...cupFinalist(
@@ -140,7 +149,8 @@ export const galar: Region = {
       "bede",
       "Bede",
       "Fairy",
-      "Bede is a brat. Throw a 10-second tantrum. Table says too tame: drink 5.",
+      "Bede's quiz: name 6 Psychic-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 6 Psychic-types? Safe. Fell short? Drink 5."),
     ),
     cupFinalist(
       "allister",

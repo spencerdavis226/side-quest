@@ -641,7 +641,11 @@ export function stalk(
     poach: calm && poachable(party, quest).length > 0,
     squat: coming.encounter === "rest" && !!coming.offers?.some((o) => o.heal),
     // An invoice holds the card (its roll, its Won and Lost) until paid.
-    invoice: room && !coming.press && !coming.timer && !coming.secret,
+    invoice:
+      room &&
+      !coming.press &&
+      !(coming.timer && !coming.battle) &&
+      !coming.secret,
     curse: room && !coming.jinx && !party.jinx && !!curseCard(quest, rival.who),
   };
   const weight = (k: RivalVerb) => profile.style[k] ?? 0;

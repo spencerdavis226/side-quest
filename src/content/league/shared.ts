@@ -3,6 +3,7 @@ import type {
   DiceDefinition,
   DiceOutcome,
   RibbonTone,
+  TimerDefinition,
 } from "../../game/types";
 import { cardFactory, rollTable } from "../author";
 import { withNaturals } from "../naturals";
@@ -67,18 +68,22 @@ const boss = (
   id: string,
   name: string,
   rules: string,
-  dice: DiceDefinition | undefined,
+  mechanic: DiceDefinition | TimerDefinition | undefined,
   hits: number,
   damage: number,
-): CardDefinition =>
+): CardDefinition => {
+  const dice = mechanic && !("kind" in mechanic) ? mechanic : undefined;
+  const timer = mechanic && "kind" in mechanic ? mechanic : undefined;
   // Every League d20 carries the crawls' natural 20 and natural 1.
-  withNaturals({
+  return withNaturals({
     ...card(id, name, "challenge", rules, dice),
+    ...(timer ? { timer } : {}),
     encounter: "boss",
     battle: true,
     hits,
     damage,
   });
+};
 
 /** A gym leader at its tier. Without dice the table settles it with Won and
  * Lost plaques, so its rules must be judged on the spot. */
@@ -88,9 +93,9 @@ const gym = (
   name: string,
   ribbon: string,
   rules: string,
-  dice?: DiceDefinition,
+  mechanic?: DiceDefinition | TimerDefinition,
 ): CardDefinition => ({
-  ...boss(`gym-${id}`, name, rules, dice, GYM_HITS[tier], GYM_HURT[tier]),
+  ...boss(`gym-${id}`, name, rules, mechanic, GYM_HITS[tier], GYM_HURT[tier]),
   quest: "pokemon",
   ribbon,
 });
@@ -101,8 +106,8 @@ export const leader = (
   name: string,
   badge: string,
   rules: string,
-  dice?: DiceDefinition,
-) => gym(tier, id, name, `Gym Leader · ${badge} Badge`, rules, dice);
+  mechanic?: DiceDefinition | TimerDefinition,
+) => gym(tier, id, name, `Gym Leader · ${badge} Badge`, rules, mechanic);
 
 /** Alola has no gyms: its island challenge is Trial Captains and Kahunas,
  * and each pays a Z-Crystal instead of a badge. */
@@ -113,8 +118,8 @@ export const islandTrial = (
   role: "Trial Captain" | "Kahuna",
   crystal: string,
   rules: string,
-  dice?: DiceDefinition,
-) => gym(tier, id, name, `${role} · ${crystal}`, rules, dice);
+  mechanic?: DiceDefinition | TimerDefinition,
+) => gym(tier, id, name, `${role} · ${crystal}`, rules, mechanic);
 
 /** The League gauntlet: one Legendary, four of the Elite Four, a Champion. */
 const gauntlet = (
@@ -123,11 +128,11 @@ const gauntlet = (
   ribbon: string,
   ribbonTone: RibbonTone,
   rules: string,
-  dice: DiceDefinition | undefined,
+  mechanic: DiceDefinition | TimerDefinition | undefined,
   hits: number,
   damage: number,
 ): CardDefinition => ({
-  ...boss(id, name, rules, dice, hits, damage),
+  ...boss(id, name, rules, mechanic, hits, damage),
   ribbon,
   ribbonTone,
 });
@@ -154,7 +159,7 @@ export const eliteFour = (
   name: string,
   type: string,
   rules: string,
-  dice?: DiceDefinition,
+  mechanic?: DiceDefinition | TimerDefinition,
 ) =>
   gauntlet(
     `elite-${id}`,
@@ -162,7 +167,7 @@ export const eliteFour = (
     `Elite Four · ${type}`,
     "violet",
     rules,
-    dice,
+    mechanic,
     ELITE_HITS,
     ELITE_HURT,
   );
@@ -173,7 +178,7 @@ export const cupFinalist = (
   name: string,
   type: string,
   rules: string,
-  dice?: DiceDefinition,
+  mechanic?: DiceDefinition | TimerDefinition,
 ) =>
   gauntlet(
     `elite-${id}`,
@@ -181,7 +186,7 @@ export const cupFinalist = (
     `Champion Cup · ${type}`,
     "violet",
     rules,
-    dice,
+    mechanic,
     ELITE_HITS,
     ELITE_HURT,
   );

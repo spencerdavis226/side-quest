@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   gamble,
   boss,
@@ -36,12 +37,12 @@ export const kingsRoad: FloorCards = {
         fumble: "They take the money and your pants. Drink 6, hands still up.",
       },
     ),
-    // A table duel: the left neighbor plays the guard and calls it.
     trial(
       0,
       "toll-gate",
       "The Toll Gate",
-      "Papers, or a bribe. Left neighbor plays the guard: talk your way past in 10 seconds, or drink 3.",
+      "The gatekeeper wants coin. Name 6 world currencies in 12 seconds. Fall short: drink 3.",
+      { timer: clock(12, "Time! Named 6 currencies? Safe. Fell short? Drink 3.") },
     ),
     monster(
       0,
@@ -97,12 +98,17 @@ export const kingsRoad: FloorCards = {
           "Wrapped up for later. Drink 6, then spider-walk to the door and back.",
       },
     ),
-    // A table duel.
     trial(
       0,
       "tax-collector",
       "The Tax Collector",
-      "The tax collector wants his cut. Right neighbor plays him: thumb war, best of three. Lose: drink 4.",
+      "The taxman audits you. Count up by 6s from 6 to 60 in 15 seconds. Slip: drink 4.",
+      {
+        timer: clock(
+          15,
+          "Time! Hit 60 cleanly? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     monster(
       0,
@@ -139,25 +145,33 @@ export const kingsRoad: FloorCards = {
       0,
       "rope-bridge",
       "The Rope Bridge",
-      "A rope bridge, one plank wide. Walk heel to toe across the room and back. Wobble: drink 3.",
+      "One plank wide. Walk heel-to-toe across the room and back. Step off line: drink 3.",
     ),
     trial(
       0,
       "sphinx",
       "The Sphinx",
-      "A sphinx sits across the road. Your left neighbor asks a riddle: 10 seconds, or drink 3.",
+      "Say a real word for each letter of SPHINX in order in 12 seconds. Slip: drink 3.",
+      {
+        timer: clock(
+          12,
+          "Time! Finished S-P-H-I-N-X? Safe. Slipped or timed out? Drink 3.",
+        ),
+      },
     ),
     trial(
       0,
       "stuck-cart",
       "The Stuck Cart",
-      "A cart stuck in the mud. Push it, push it real good: wall-sit for 30 seconds. Stand early: drink 3.",
+      "A cart stuck in the mud. Hold a wall-sit for 30 seconds, thighs parallel. Drop: drink 3.",
+      { timer: hold(30, "Time! Held the wall-sit? Safe. Dropped early? Drink 3.") },
     ),
     trial(
       0,
       "stare-down",
       "The Stare-Down",
-      "A knight blocks the road and stares. Right neighbor plays him. Blink or laugh first: drink 3.",
+      "A knight blocks the road and stares. Don't blink for 20 seconds. Blink early: drink 3.",
+      { timer: hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 3.") },
     ),
     trap(
       0,
@@ -248,12 +262,12 @@ export const kingsRoad: FloorCards = {
         ),
       },
     ),
-    // A secret on a clock.
     trial(
       0,
       "low-branch",
       "The Low Branch",
-      "Your right neighbor holds out an arm as the branch. Limbo under it. Touch it: drink 3.",
+      "A low branch blocks the road. Hold a deep squat for 20 seconds. Stand early: drink 3.",
+      { timer: hold(20, "Time! Held the squat? Safe. Stood early? Drink 3.") },
     ),
     trap(
       0,

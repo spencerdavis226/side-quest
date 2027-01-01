@@ -796,7 +796,8 @@
   .timer-live strong {
     font-size: clamp(22px, 5.6cqw, 38px);
   }
-  .card-actions.plaques-3 .timer-live strong {
+  .card-actions.plaques-3 .timer-live strong,
+  .card-choice.verdict.plaques-3 .timer-live strong {
     font-size: clamp(18px, 4.6cqw, 30px);
   }
   .wax-seal {

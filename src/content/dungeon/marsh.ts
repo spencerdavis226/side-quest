@@ -1,3 +1,4 @@
+import { clock as battleClock, hold } from "../author";
 import {
   ambush,
   boss,
@@ -74,12 +75,11 @@ export const marsh: FloorCards = {
         ),
       },
     ),
-    // A table duel.
     trial(
       6,
       "mud-golem",
       "The Mud Golem",
-      "Thumb war with your left neighbor, who plays the mud golem. Best of three. Lose: drink 3.",
+      "Sinking in muck. Stand up and sit back down on one leg, no hands. Touch down: drink 3.",
     ),
     monster(
       6,
@@ -135,12 +135,12 @@ export const marsh: FloorCards = {
         loot: "die",
       },
     ),
-    // A table duel.
     trial(
       6,
       "crabs",
       "Crabs",
-      "A giant crab. Now you've all got crabs. Walk sideways to the door and back. Laugh: drink 3.",
+      "A giant crab snaps at your shins. Hold a plank for 25 seconds. Drop early: drink 3.",
+      { timer: hold(25, "Time! Held the plank? Safe. Dropped early? Drink 3.") },
     ),
     mishap(
       6,
@@ -153,25 +153,46 @@ export const marsh: FloorCards = {
       6,
       "five-swamp-things",
       "Five Swamp Things",
-      "Name five things that live in a swamp in 10 seconds. Stumble: drink 3.",
+      "Name 6 real animals that live in a swamp in 12 seconds. Fall short: drink 3.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 6 swamp animals? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     trial(
       6,
       "ferrymans-song",
       "The Ferryman's Song",
-      "Pole a mime boat across the marsh, singing a filthy shanty, 15 seconds. Anyone laughs: you drink 3.",
+      "The ferryman wants a shanty. Hold one note for 12 seconds, no breath. Break: drink 3.",
+      {
+        timer: hold(12, "Time! Held all 12 seconds? Safe. Broke early? Drink 3."),
+      },
     ),
     trial(
       6,
       "hags-riddle",
       "The Hag's Riddle",
-      "Your right neighbor names a creature. Sum it up in one word. Booed: drink 3.",
+      "Bog hag's quiz: name 6 creatures from myth or folklore in 12 seconds. Miss: drink 3.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 6 mythical creatures? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     trial(
       6,
       "stepping-stones",
       "Stepping Stones",
-      "Balance an empty cup on the back of your hand while the table counts to ten. It falls: drink 3.",
+      "Balance on tiptoes, arms straight overhead, for 20 seconds. Heels drop: drink 3.",
+      {
+        timer: hold(
+          20,
+          "Time! Stayed on tiptoes? Safe. Heels dropped? Drink 3.",
+        ),
+      },
     ),
     trap(
       6,
@@ -252,7 +273,7 @@ export const marsh: FloorCards = {
       6,
       "snail-rhyme",
       "The Snail Rhyme",
-      "Say 'six slimy snails slid slowly south' five times fast. Trip up: drink 3.",
+      "Say 'six slimy snails slid slowly south' three times clean. Trip up: drink 3.",
     ),
     trap(
       6,

@@ -425,6 +425,10 @@ test("a plaque-settled gym is the table's call: no type chip, the full cost", as
   await expect(page.locator(".game-card .stake-loss")).toHaveAccessibleName(
     "Losing costs 2 HP",
   );
+  await page
+    .locator(".card-choice")
+    .getByRole("button", { name: /Start the clock/ })
+    .click();
   await page.getByRole("button", { name: "Lost", exact: true }).click();
   expect((await saved(page)).quest.party.hearts).toBe(8);
 });
@@ -566,6 +570,10 @@ test("Veteran Ada shuts the badge case until her card is put aside", async ({
 
 test("losing the last HP whites the team out", async ({ page }, info) => {
   await seed(page, reveal(leagueAt("pokemon.gym-jasmine", { hearts: 1 })));
+  await page
+    .locator(".card-choice")
+    .getByRole("button", { name: /Start the clock/ })
+    .click();
   await page.getByRole("button", { name: "Lost", exact: true }).click();
   await expect(page.locator(".crawl-end.wiped h1")).toHaveText(
     /Whited\s*out\./,
@@ -894,7 +902,8 @@ for (const width of [320, 390]) {
         await page.keyboard.press("Escape");
         await expect(dialog).toHaveCount(0);
       } else {
-        expect(count, name).toBe(ready.length ? 3 : 2);
+        const base = currentCard(s).timer ? 1 : 2;
+        expect(count, name).toBe(base + (ready.length ? 1 : 0));
       }
     }
     // A battle settled with Won and Lost has no roll for a caught Pokémon

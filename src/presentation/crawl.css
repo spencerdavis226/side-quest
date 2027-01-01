@@ -254,6 +254,12 @@
 .card-choice:not(.card-actions).plaques-4 {
   grid-template-columns: repeat(4, 1fr);
 }
+.card-choice.verdict.plaques-3 .card-choice-option small {
+  display: none;
+}
+.card-choice.verdict.plaques-3 .timer-live strong {
+  font-size: clamp(22px, 8.4cqw, max(32px, 6.8cqw));
+}
 /* Items are violet everywhere: their seals, the merchant's wares, and the
    Flee and Reroll plaques. */
 .loot-plaque {

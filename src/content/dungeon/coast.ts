@@ -1,4 +1,4 @@
-import { flip } from "../author";
+import { clock as battleClock, flip, hold } from "../author";
 import {
   gamble,
   ambush,
@@ -94,12 +94,17 @@ export const coast: FloorCards = {
       "The Piranha Pool",
       "Piranhas in the tide pool. On three, point at who'd skinny-dip anyway. Most fingers: drink 3.",
     ),
-    // A table duel.
     trial(
       2,
       "merfolk-herald",
       "The Merfolk Herald",
-      "A merfolk herald wants your deeds. Out-brag your left neighbor for 15 seconds. Loser: drink 4.",
+      "The merfolk quiz you: name 7 sea creatures in 12 seconds. Fall short: drink 4.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 7 sea creatures? Safe. Fell short? Drink 4.",
+        ),
+      },
     ),
     monster(
       2,
@@ -110,13 +115,18 @@ export const coast: FloorCards = {
       "You bite the eel first. Give 5.",
       { crit: "You send the eel instead. It never writes back. Give 10." },
     ),
-    // A table duel.
     trial(
       2,
       "mimic-barrel",
       "The Mimic Barrel",
-      "The barrel is a mimic. You and your right neighbor each mime pouring a pint. Worse pour drinks 5.",
-      { loot: "draught" },
+      "The mimic demands booze: name 6 beer brands in 10 seconds. Fall short: drink 5.",
+      {
+        loot: "draught",
+        timer: battleClock(
+          10,
+          "Time! Named 6 beer brands? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     monster(
       2,
@@ -132,30 +142,47 @@ export const coast: FloorCards = {
         },
       },
     ),
-    // A hidden fuse.
     trial(
       2,
       "drowned-choir",
       "The Drowned Choir",
-      "Hum a song until the table names it. 20 seconds. Nobody gets it: drink 5.",
+      "Hold one continuous note for 15 seconds, no breath. Break early: drink 5.",
+      {
+        timer: hold(15, "Time! Held all 15 seconds? Safe. Broke early? Drink 5."),
+      },
     ),
     trial(
       2,
       "rising-tide",
       "Rising Tide",
       "The tide's at your chin. Hold your breath for 30 seconds. Breathe early: drink 5.",
+      {
+        timer: hold(30, "Time! Held all 30 seconds? Safe. Breathed early? Drink 5."),
+      },
     ),
     trial(
       2,
       "ships-cook",
       "The Ship's Cook",
-      "Feed the crew: name everyone's drink from memory. Miss one: drink 5.",
+      "Feed the crew: name 7 real cheeses in 12 seconds. Fall short: drink 5.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 7 cheeses? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     trial(
       2,
       "sea-shanty",
       "Sea Shanty",
-      "Lead the table in the filthiest shanty you know. If nobody joins by the second line, drink 5.",
+      "Say 6 real words that rhyme with 'ship' in 12 seconds. Fall short: drink 5.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Hit 6 real rhymes? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     trap(
       2,
@@ -253,7 +280,13 @@ export const coast: FloorCards = {
       2,
       "bail-out",
       "Bail Out",
-      "Mime bailing water out of the boat for 20 seconds without laughing. Laugh: drink 5.",
+      "The hull's leaking. Do 15 jumping jacks in 15 seconds. Fall short: drink 5.",
+      {
+        timer: battleClock(
+          15,
+          "Time! Hit 15 jumping jacks? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     trap(
       2,

@@ -1,4 +1,5 @@
 import type { CardDefinition } from "../../game/types";
+import { hold } from "../author";
 import { LORE, ambush, card, trial } from "./shared";
 
 // The road remembers (The Quest 2.0 Phase 6, 2026-11-14): some plaques and
@@ -78,7 +79,13 @@ export const echoes: Record<string, CardDefinition> = {
       5,
       "echo-ferryman-waits",
       "The Ferryman Waits",
-      "The ferryman you stiffed is waiting. The drawer pays him in compliments for ten seconds.",
+      "The ferryman wants his toll: chug continuously for 6 seconds. Stop early: drink 3.",
+      {
+        timer: hold(
+          6,
+          "Time! Chugged all 6 seconds? Safe. Stopped early? Drink 3.",
+        ),
+      },
     ),
     damage: 2,
   }),

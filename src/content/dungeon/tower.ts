@@ -1,3 +1,4 @@
+import { clock as battleClock, hold } from "../author";
 import {
   ambush,
   boss,
@@ -32,12 +33,12 @@ import { questSecrets } from "./secrets";
 
 export const tower: FloorCards = {
   fights: [
-    // A table duel.
     trial(
       7,
       "gargoyle",
       "The Gargoyle",
-      "Stare-down with your left neighbor, playing the gargoyle. Blink or laugh first: drink 4.",
+      "A stone gargoyle glares. Keep both eyes open for 20 seconds. Blink early: drink 4.",
+      { timer: hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 4.") },
     ),
     monster(
       7,
@@ -102,12 +103,17 @@ export const tower: FloorCards = {
         },
       },
     ),
-    // A table duel.
     trial(
       7,
       "imp",
       "The Imp",
-      "Imp-tail wrestle: link pinkies with your right neighbor and pull. Let go first: drink 4.",
+      "Count 1 to 21, saying 'imp' on multiples of 3, in 15 seconds. Slip: drink 4.",
+      {
+        timer: battleClock(
+          15,
+          "Time! Hit 21 cleanly? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     monster(
       7,
@@ -130,25 +136,49 @@ export const tower: FloorCards = {
       7,
       "cold-spell",
       "The Cold Spell",
-      "The wind wants something colder than itself. Say the coldest line you can. Nobody winces: drink 4.",
+      "Recite the months backwards, December to January, in 15 seconds. Slip: drink 4.",
+      {
+        timer: battleClock(
+          15,
+          "Time! Hit January cleanly? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     trial(
       7,
       "petrified",
       "Petrified",
-      "Strike your most dramatic pose and hold it, stone still, for 15 seconds. Move: drink 4.",
+      "Petrified: hold tree pose (foot on your knee) for 20 seconds. Touch down: drink 4.",
+      {
+        timer: hold(
+          20,
+          "Time! Held stone still? Safe. Touched down early? Drink 4.",
+        ),
+      },
     ),
     trial(
       7,
       "pickup-spell",
       "The Pickup Spell",
-      "Cast a pickup line on your own drink, said like a spell. The table groans: drink 4.",
+      "Arcane tongues: say 5 real words starting with Q in 12 seconds. Fall short: drink 4.",
+      {
+        timer: battleClock(
+          12,
+          "Time! Named 5 Q-words? Safe. Fell short? Drink 4.",
+        ),
+      },
     ),
     trial(
       7,
       "spell-it-out",
       "Spell It Out",
-      "Name a magic word for every letter of SPELL in 10 seconds. Stumble: drink 4.",
+      "Say a real word for each letter of SPELL in order in 8 seconds. Slip: drink 4.",
+      {
+        timer: battleClock(
+          8,
+          "Time! Finished S-P-E-L-L? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     trap(
       7,
@@ -234,7 +264,7 @@ export const tower: FloorCards = {
       7,
       "incantation",
       "The Incantation",
-      "Say 'which witch wished which wicked wish' three times fast. Fumble it: drink 4.",
+      "Say 'which witch wished which wicked wish' three times clean. Trip up: drink 4.",
     ),
     trap(
       7,

@@ -385,6 +385,7 @@ export interface DragonMove {
 export interface Phase {
   rules: string;
   dice?: DiceDefinition;
+  timer?: TimerDefinition;
 }
 /** A lasting effect and its name, as the party dialog shows it. `rules` is
  * written from `effect` (`describeOmen`). */
@@ -572,7 +573,16 @@ export type Loot = (typeof LOOT)[number];
  * seconds are shown counting down. Display only: a reload unlights it. */
 export type TimerDefinition =
   | { version: 1; kind: "fuse"; min: number; max: number; end: string }
-  | { version: 1; kind: "countdown"; seconds: number; end: string };
+  | {
+      version: 1;
+      kind: "countdown";
+      seconds: number;
+      end: string;
+      /** For timed battle challenges: when true ("hold for 30 seconds"),
+       * Won unlocks only once the clock finishes; when omitted ("name 8 in
+       * 10 seconds"), Won is also available while the clock is running. */
+      hold?: true;
+    };
 export const RIBBON_TONES = ["pearl", "violet", "crimson"] as const;
 export type RibbonTone = (typeof RIBBON_TONES)[number];
 /** One stage of a quest's finale: `pick` cards drawn at random from

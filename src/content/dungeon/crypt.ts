@@ -1,4 +1,4 @@
-import { flip } from "../author";
+import { clock, flip, hold } from "../author";
 import {
   gamble,
   ambush,
@@ -72,12 +72,12 @@ export const crypt: FloorCards = {
       "Announced as 'Sir Smallcock'. Drink 4.",
       "You correct him with dignity. Rename someone; they drink 4.",
     ),
-    // A table duel.
     trial(
       1,
       "vampire-bat",
       "The Vampire Bat",
-      "Staring contest with your right neighbor, who plays the bat. Blink or laugh first: drink 3.",
+      "A vampire bat locks onto you. Don't blink for 20 seconds. Blink early: drink 3.",
+      { timer: hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 3.") },
     ),
     monster(
       1,
@@ -121,13 +121,11 @@ export const crypt: FloorCards = {
       "Die a Virgin",
       "On three, point at who'll die a virgin, mummified. Most fingers: drink 3.",
     ),
-    // A secret on a clock.
-    // A table duel.
     trial(
       1,
       "lichs-scribe",
       "The Lich's Scribe",
-      "The lich's scribe tests you: your left neighbor asks three trivia questions. Miss two: drink 4.",
+      "Eyes shut, spell 'skeleton' backwards with no restarts. Misspell: drink 4.",
       {
         jinx: {
           name: "Question Master",
@@ -139,25 +137,40 @@ export const crypt: FloorCards = {
       1,
       "tomb-of-silence",
       "Tomb of Silence",
-      "No laughing in the tomb. The table gets 30 seconds to crack you. Laugh: drink 4.",
+      "Dead quiet in the tomb. Hold your breath for 25 seconds. Breathe early: drink 4.",
+      {
+        timer: hold(25, "Time! Held all 25 seconds? Safe. Breathed early? Drink 4."),
+      },
     ),
     trial(
       1,
       "bone-tower",
       "The Bone Tower",
-      "Stack the empties into a tower that stands for 5 seconds. Collapse: drink 4.",
+      "Bone-steady hands: hold a full drink at arm's length for 25 seconds. Drop: drink 4.",
+      {
+        timer: hold(25, "Time! Held it steady? Safe. Lowered early? Drink 4."),
+      },
     ),
     trial(
       1,
       "backwards-chant",
       "Backwards Chant",
-      "Wake the dead: say the alphabet from Z to A in 20 seconds. Stumble: drink 4.",
+      "Wake the dead: say the alphabet from Z to A in 20 seconds. Slip: drink 4.",
+      {
+        timer: clock(
+          20,
+          "Time! Hit A cleanly? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     trial(
       1,
       "seance",
       "The Séance",
-      "Hands joined, you summon a spirit: a dead jester. Make someone laugh in 20 seconds, or drink 4.",
+      "Summon the dead: name 6 horror movies in 12 seconds. Fall short: drink 4.",
+      {
+        timer: clock(12, "Time! Named 6 horror movies? Safe. Fell short? Drink 4."),
+      },
     ),
     mishap(
       1,
@@ -250,7 +263,13 @@ export const crypt: FloorCards = {
       1,
       "your-own-eulogy",
       "Your Own Eulogy",
-      "Give your own eulogy in 10 seconds. The table says if it moved them. Not moved: drink 4.",
+      "Say a real word for each letter of GRAVE in order in 10 seconds. Slip: drink 4.",
+      {
+        timer: clock(
+          10,
+          "Time! Finished G-R-A-V-E? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     // Four seats, four dice.
     {

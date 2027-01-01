@@ -1,4 +1,5 @@
-import type { CardDefinition, Phase } from "../../game/types";
+import type { CardDefinition, Phase, TimerDefinition } from "../../game/types";
+import { clock, hold } from "../author";
 import { d20, moves, pair, type Roll } from "./shared";
 
 // Boss phases (2026-10-25): a boss's later beats, so a fight dealt again is
@@ -10,11 +11,10 @@ import { d20, moves, pair, type Roll } from "./shared";
 // naturals pass, so every d20 here doubles on a 20 and a 1.
 
 type Beat = (need: number) => Phase;
-/** A table contest: the rules say who plays the boss and what losing
- * costs; the table taps Won or Lost. */
+/** A solo binary contest: settled with Won or Lost (optionally timed). */
 const duel =
-  (rules: string): Beat =>
-  () => ({ rules });
+  (rules: string, timer?: TimerDefinition): Beat =>
+  () => ({ rules, ...(timer ? { timer } : {}) });
 /** Another roll at the boss's odds. */
 const roll =
   (rules: string, fight: Roll): Beat =>
@@ -28,12 +28,13 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // The King's Road (was the Cellar).
   "bridge-troll": [
     duel(
-      "He climbs back up, loincloth gone. Arm-wrestle your left neighbor, playing the troll. Lose: drink 3.",
+      "He climbs back up, loincloth gone. Drink 3 on one foot, eyes shut. Touch down: drink 3.",
     ),
   ],
   "robber-baron": [
     duel(
-      "His court is in session. Plead your case to the table for 20 seconds; they vote. Guilty: drink 3.",
+      "His tax audit: count up by sevens from 7 to 70 in 15 seconds. Slip: drink 3.",
+      clock(15, "Time! Hit 70 cleanly? Safe. Slipped or timed out? Drink 3."),
     ),
   ],
   ogre: [
@@ -62,18 +63,20 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "headless-rider": [
     duel(
-      "He rides back. Left neighbor plays him: rock, paper, scissors, best of three. Lose: drink 3.",
+      "He rides back. Eyes shut, spell 'headless' backwards, no restarts. Misspell: drink 3.",
     ),
   ],
   // The Old Forest (was the Wine Cellar).
   "wolf-king": [
     duel(
-      "He circles you. Staring contest with your left neighbor, playing the wolf. Blink first: drink 3.",
+      "He locks onto your eyes. Don't blink for 20 seconds. Blink early: drink 3.",
+      hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 3."),
     ),
   ],
   "faerie-queen": [
     duel(
-      "She demands a rhyming toast. Give her one, ten seconds, no ums; the table judges. Fail: drink 3.",
+      "Say 5 real words that rhyme with 'crown' in 10 seconds. Fall short: drink 3.",
+      clock(10, "Time! Hit 5 real rhymes? Safe. Fell short? Drink 3."),
     ),
   ],
   "old-bear": [
@@ -84,7 +87,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "green-knight": [
     duel(
-      "His game: you strike, then he does. Arm-wrestle your left neighbor, playing him. Lose: drink 3.",
+      "Take his blow: hold a wall-sit, thighs parallel, for 25 seconds. Drop: drink 3.",
+      hold(25, "Time! Held the wall-sit? Safe. Dropped early? Drink 3."),
     ),
   ],
   "hungry-wood": [
@@ -104,17 +108,20 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // The Marsh (was the Brewery).
   "bog-hydra": [
     duel(
-      "The heads argue over you. Hold one note while the table counts to ten. Run out of air: drink 3.",
+      "Out-bellow the heads: hold one note for 12 seconds, no breath. Break: drink 3.",
+      hold(12, "Time! Held all 12 seconds? Safe. Broke early? Drink 3."),
     ),
   ],
   "frog-king": [
     duel(
-      "He wants his court flattered. Croak his praises for 15 seconds. Laugh or stall: drink 3.",
+      "Hop for his court: do 15 squats in 20 seconds. Fall short: drink 3.",
+      clock(20, "Time! Hit 15 squats? Safe. Fell short? Drink 3."),
     ),
   ],
   "drowned-lich": [
     duel(
-      "Name swamp creatures back and forth with your left neighbor. Stall or repeat first: drink 3.",
+      "Say the alphabet backwards from Z to P in 10 seconds. Slip: drink 3.",
+      clock(10, "Time! Hit P cleanly? Safe. Slipped or timed out? Drink 3."),
     ),
   ],
   "marsh-serpent": [
@@ -153,12 +160,14 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "crypt-guardian": [
     duel(
-      "Arm-wrestle your left neighbor, playing the guardian. Lose: drink 4.",
+      "Hold the crypt gate: hold a plank for 25 seconds. Drop early: drink 4.",
+      hold(25, "Time! Held the plank? Safe. Dropped early? Drink 4."),
     ),
   ],
   "dancing-dead": [
     duel(
-      "He plays faster. Freestyle four filthy lines about the table, in rhyme. Stop or stall: drink 4.",
+      "He plays faster: name 6 real dance styles in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 6 dance styles? Safe. Fell short? Drink 4."),
     ),
   ],
   "lich-lord": [
@@ -180,7 +189,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "crypt-keeper": [
     duel(
-      "Name five embarrassing things buried with a king, in ten seconds. Fall short: drink 4.",
+      "Name 6 US states starting with M in 15 seconds. Fall short: drink 4.",
+      clock(15, "Time! Named 6 M-states? Safe. Fell short? Drink 4."),
     ),
   ],
   // The Goblin Mines (was the Sewers).
@@ -192,17 +202,19 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "ogre-foreman": [
     duel(
-      "He wants your miner's stance. Hold it on one leg while the table counts to 15. Wobble: drink 4.",
+      "Miner's stance: stand on one foot, arms straight out, for 15s. Drop: drink 4.",
+      hold(15, "Time! Held steady? Safe. Touched down or dropped arms? Drink 4."),
     ),
   ],
   "mine-lord": [
     duel(
-      "Kneel and swear fealty to the Mine Lord, in one breath, in rhyme. Stumble: drink 4.",
+      "Pay tribute: name 6 real gemstones in 12 seconds. Fall short: drink 4.",
+      clock(12, "Time! Named 6 gemstones? Safe. Fell short? Drink 4."),
     ),
   ],
   "mother-of-goblins": [
     duel(
-      "She wants an apology. Apologize to your left neighbor for 15 seconds, sincerely. Laugh: drink 4.",
+      "Say 'she sells seashells by the seashore' three times clean. Trip up: drink 4.",
     ),
   ],
   "rock-worm": [
@@ -225,7 +237,7 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // The Wizard's Tower (was the Walk-in Freezer).
   "tower-itself": [
     duel(
-      "The light's out. Eyes shut, touch the nose of your left neighbor on the first try. Miss: drink 4.",
+      "Spin 3 times, close eyes, and touch your nose with both index fingers. Miss: drink 4.",
     ),
   ],
   "mad-alchemist": [
@@ -240,43 +252,50 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   archmage: [
     duel(
-      "He casts a holding spell. Freeze while the table counts to 15. Move, laugh or blink: drink 4.",
+      "He casts a holding spell. Don't blink for 20 seconds. Blink early: drink 4.",
+      hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 4."),
     ),
   ],
   "puppet-master": [
     duel(
-      "He makes the table dance. Name six dances in ten seconds. Fall short: drink 4.",
+      "His parlor game: name 6 board games in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 6 board games? Safe. Fell short? Drink 4."),
     ),
   ],
   "frozen-apprentice": [
     duel(
-      "He asks what he missed. Name three new things in ten seconds. Fall short: drink 4.",
+      "Test his math: recite powers of 2 from 2 to 512 in 15 seconds. Slip: drink 4.",
+      clock(15, "Time! Hit 512 cleanly? Safe. Slipped or timed out? Drink 4."),
     ),
   ],
   // The side quests' keepers (Realms, 2026-11-03).
   "granny-hex": [
     duel(
-      "She wants the goat back. Haggle with your left neighbor for ten seconds. Table says no: drink 4.",
+      "Stock her cauldron: name 6 real herbs or spices in 12 seconds. Fall short: drink 4.",
+      clock(12, "Time! Named 6 herbs or spices? Safe. Fell short? Drink 4."),
     ),
   ],
   "one-eyed-mag": [
     duel(
-      "She wants a duel of insults. Trade three with your left neighbor; the table judges. Lose: drink 4.",
+      "Eyes shut, spell 'plunder' backwards with no restarts. Misspell: drink 4.",
     ),
   ],
   "barrow-king": [
     duel(
-      "He demands your lineage: name four ancestors, real or not, in ten seconds. Fail: drink 4.",
+      "Name his realm: name 6 European countries in 12 seconds. Fall short: drink 4.",
+      clock(12, "Time! Named 6 countries? Safe. Fell short? Drink 4."),
     ),
   ],
   "sea-witch": [
     duel(
-      "She sings. The table has ten seconds to make you laugh. Laugh: drink 4.",
+      "She drags you under: hold your breath for 25 seconds. Breathe early: drink 4.",
+      hold(25, "Time! Held all 25 seconds? Safe. Breathed early? Drink 4."),
     ),
   ],
   "deep-worm": [
     duel(
-      "It coils for another strike. Arm-wrestle your left neighbor. Lose: drink 4.",
+      "Pry open its jaws: do 15 push-ups in 25 seconds. Fall short: drink 4.",
+      clock(25, "Time! Hit 15 push-ups? Safe. Fell short? Drink 4."),
     ),
   ],
 };

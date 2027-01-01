@@ -1,3 +1,4 @@
+import { clock as battleClock, hold } from "../author";
 import {
   pair,
   gamble,
@@ -76,12 +77,17 @@ export const oldForest: FloorCards = {
       secretPool: questSecrets.silentDruid,
       timer: clock(GUESSED),
     },
-    // A table duel.
     trial(
       3,
       "moaning-hag",
       "The Moaning Hag",
-      "You and your left neighbor moan about your knees like old hags. The weaker one drinks 3.",
+      "The hag mocks your bad knees. Do 15 squats in 20 seconds. Fall short: drink 3.",
+      {
+        timer: battleClock(
+          20,
+          "Time! Hit 15 squats? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     monster(
       3,
@@ -129,12 +135,17 @@ export const oldForest: FloorCards = {
       "Pinecones!",
       "A pinecone storm in the canopy. Everyone ducks on three; the last to duck drinks 2.",
     ),
-    // A table duel.
     trial(
       3,
       "deez-nuts",
       "Nut Catch",
-      "Your right neighbor throws you a mimed nut. Catch it in your mouth. Booed: drink 3.",
+      "Squirrels block the trail. Name 6 real kinds of nuts in 10 seconds. Fall short: drink 3.",
+      {
+        timer: battleClock(
+          10,
+          "Time! Named 6 nuts? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     monster(
       3,
@@ -148,25 +159,37 @@ export const oldForest: FloorCards = {
       3,
       "elves-test",
       "The Elves' Test",
-      "Eyes shut; the elves hand you someone's drink. Name whose it is. Wrong: drink 3.",
+      "Elven palate test: name 6 real cocktails in 10 seconds. Fall short: drink 3.",
+      {
+        timer: battleClock(
+          10,
+          "Time! Named 6 cocktails? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     trial(
       3,
       "heron",
       "The Heron",
-      "Stand on one leg like a heron, eyes shut, for 10 seconds. Wobble or peek: drink 3.",
+      "Stand on one leg like a heron, eyes shut, for 12 seconds. Touch down or peek: drink 3.",
+      {
+        timer: hold(
+          12,
+          "Time! Balanced eyes shut? Safe. Touched down or peeked? Drink 3.",
+        ),
+      },
     ),
     trial(
       3,
       "elf-lords-wine",
       "The Elf Lord's Wine",
-      "Review your drink like a very old elf lord for 15 seconds. Crack a smile: drink 3.",
+      "Drink 3 with both elbows pinned tight to your ribs. Lift an elbow: drink 3.",
     ),
     trial(
       3,
       "morning-wood",
       "Morning Wood",
-      "Complain about your morning like a stiff old oak for 20 seconds. Anyone laughs: you drink 3.",
+      "Say 'red leather, yellow leather' five times clean with no slips. Trip up: drink 3.",
     ),
     trap(
       3,
@@ -243,7 +266,13 @@ export const oldForest: FloorCards = {
       3,
       "name-that-tree",
       "Name That Tree",
-      "Your left neighbor names three trees, one made up. Spot the fake. Wrong: drink 3.",
+      "The dryad tests you. Name 6 real kinds of trees in 10 seconds. Fall short: drink 3.",
+      {
+        timer: battleClock(
+          10,
+          "Time! Named 6 real trees? Safe. Fell short? Drink 3.",
+        ),
+      },
     ),
     trap(
       3,
