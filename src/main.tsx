@@ -767,7 +767,7 @@ function App() {
         <GameDialogs
           onSpend={(item) => controller.spend(item)}
           onDrop={(drop) => controller.drop(drop)}
-          onUndo={undoable ? () => controller.undo() : undefined}
+          onUndo={undoable && !motion ? () => controller.undo() : undefined}
           modal={modal}
           setModal={setModal}
           session={session}

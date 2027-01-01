@@ -184,15 +184,24 @@ export const ballWords = (b: {
 
 /** Swallow the click that follows a dismissing tap so it never lands on
  * (or advances) the card underneath. */
-function swallowClick() {
+function swallowClick(source?: Event) {
+  let timer = 0;
   const swallow = (e: Event) => {
     e.stopPropagation();
     e.preventDefault();
+    stop();
   };
-  const stop = () =>
+  const onNextDown = (e: Event) => {
+    if (e !== source) stop();
+  };
+  const stop = () => {
+    clearTimeout(timer);
     window.removeEventListener("click", swallow, { capture: true });
+    window.removeEventListener("pointerdown", onNextDown, { capture: true });
+  };
   window.addEventListener("click", swallow, { capture: true, once: true });
-  setTimeout(stop, 700);
+  window.addEventListener("pointerdown", onNextDown, { capture: true });
+  timer = window.setTimeout(stop, 700);
   return stop;
 }
 
@@ -339,7 +348,7 @@ export function BallThrowStage({
       onPointerDown={(event) => {
         event.stopPropagation();
         event.preventDefault();
-        swallowClick();
+        swallowClick(event.nativeEvent);
         haptic("tap");
         if (!landed) setLanded(true);
         else setLive(null);

@@ -99,7 +99,6 @@ export function TopBar({
       <IconButton
         className="menu-button"
         label="Open game menu"
-        disabled={disabled}
         onClick={onOpenMenu}
       >
         <span className="menu-icon" aria-hidden="true">
