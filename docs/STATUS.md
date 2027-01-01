@@ -2,6 +2,18 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Pin Tabletop Card Well to Actual Card Center + Expand Plan to 78 (Adding 15 Custom Home Screens)
+
+- **Dynamic Card-Center Tabletop Pinning (`src/presentation/table-pin.ts`, `src/screens/Play.tsx`, `src/style.css`, `src/presentation/landscape.css`, `src/presentation/theme.css`, `tests/table-pin.test.ts`):**
+  - Added pure `computeTablePin` + `applyTablePin` measuring `.card-stage`'s exact live bounding rect on mount, resize, `ResizeObserver`, `visualViewport` resize, and orientation changes so the painted tabletop's card-landing well pins dead-center to the actual card (with a subtle symmetric ~4% halo and guaranteed full viewport coverage with zero exposed edges) across iPhone SE, iPhone 15/16 Pro (with/without Dynamic Island insets), iPad, and 16:9 AirPlay/TV.
+  - Wired `var(--table-bg-pos, ...)` and `var(--table-bg-size, ...)` identically across `body:before`, `html.standalone body:before`, `html.standalone .status-edge`, and `.biome-surface` so the standalone iOS status-bar strip and crawl biome overlays stay 100% locked in step; clears automatically on unmount for Setup & Completion.
+- **Portrait Blueprint Recentering & Home Screen Pipeline (`scripts/tabletop-art.ts`, `public/art/table{,-speakeasy,-vip,-cabin}.webp`):**
+  - Shifted `zone_guide_portrait.png` well center from `46%` → `50%` (`w=68%`, `h=56%`) and cleanly reframed the 4 Batch 1 portrait tabletops via a 3-band vertical shift (zero side mirroring, 100% untouched circular bottom props) so the brass/gold/copper card well wraps the real iPhone card symmetrically on all four sides.
+  - Expanded `scripts/tabletop-art.ts` to **78 total targets** (48 Play tabletops + **30 custom Home Screen backgrounds** for all 15 themes in Portrait & Landscape using card-free `home_guide_*.png` blueprints).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**71/71 files, 891/891 tests**, including new `tests/table-pin.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**11,319 KiB runtime**, **192.6 KiB gzip initial**, **599.0 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, saves, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-01T00:22:00-08:00`) to generate, PR, verify, merge, and deploy the remaining **71 / 78** tabletops & custom Home Screen backgrounds across quota cycles until all 78/78 are live.
+
 ## Done 2026-12-31: Card-Aware Nano Banana Tabletop Overhaul — Batch 1 (7 of 48)
 
 - **Blueprint-Guided Card-Aware Tabletop Pipeline (`scripts/tabletop-art.ts`):**

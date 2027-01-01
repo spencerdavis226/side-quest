@@ -917,8 +917,9 @@ html.secret-candlelight .tension-spotlight {
 .biome-surface {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  background-size: var(--table-bg-size, cover);
+  background-position: var(--table-bg-pos, center);
+  background-repeat: no-repeat;
   animation: biome-in 900ms ease-out both;
 }
 @keyframes biome-in {

@@ -105,6 +105,11 @@ import {
 import { playSfx } from "../presentation/audio";
 import { flashLight } from "../presentation/lighting";
 import { impulseAmbient } from "../components/AmbientCanvas";
+import {
+  isLandscapeViewport,
+  LANDSCAPE_QUERY,
+} from "../presentation/frame-surfaces";
+import { applyTablePin, computeTablePin } from "../presentation/table-pin";
 /** Dev-only: `?flip=native` turns the face culling below off (a device
  * experiment). Always false in a production build. */
 const NATIVE_FLIP =
@@ -790,6 +795,55 @@ export function Play({
     }
     setPointerTilt(null);
   };
+  useLayoutEffect(() => {
+    const syncPin = () => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const w = stage.offsetWidth || rect.width;
+      const h = stage.offsetHeight || rect.height;
+      const left = rect.left + (rect.width - w) / 2;
+      const top = rect.top + (rect.height - h) / 2;
+      const vw = window.innerWidth;
+      const vh = Math.max(
+        window.innerHeight,
+        document.documentElement.clientHeight,
+      );
+      applyTablePin(
+        computeTablePin({
+          vw,
+          vh,
+          card: { left, top, width: w, height: h },
+          landscape: isLandscapeViewport(),
+        }),
+      );
+    };
+    syncPin();
+    const raf = requestAnimationFrame(syncPin);
+    const ro =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(syncPin)
+        : null;
+    if (ro) {
+      if (stageRef.current) ro.observe(stageRef.current);
+      ro.observe(document.documentElement);
+    }
+    const mql =
+      typeof matchMedia === "function" ? matchMedia(LANDSCAPE_QUERY) : null;
+    mql?.addEventListener("change", syncPin);
+    window.addEventListener("resize", syncPin, { passive: true });
+    window.visualViewport?.addEventListener("resize", syncPin, {
+      passive: true,
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      mql?.removeEventListener("change", syncPin);
+      window.removeEventListener("resize", syncPin);
+      window.visualViewport?.removeEventListener("resize", syncPin);
+      applyTablePin(null);
+    };
+  }, []);
   useEffect(() => {
     const clearRect = () => {
       cardRectRef.current = null;
