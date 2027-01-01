@@ -8,7 +8,7 @@ import {
   spendLoot,
   type Random,
 } from "../src/game/engine";
-import { returnToCard, rollDice } from "../src/game/dice";
+import { returnToCard, rollDice, rollTarget } from "../src/game/dice";
 import { parseSession } from "../src/app/persistence";
 import { cards, packs } from "../src/content/catalog";
 import { starters } from "../src/content/league/starters";
@@ -189,5 +189,16 @@ describe("League starters", () => {
     expect(currentCard(s).id).toBe("pokemon.gym-brock");
     s = advance(returnToCard(rollDice(s, () => 0.999)), zero);
     expect(party(s).loot).toEqual(["die"]);
+  });
+
+  it("rollTarget separates the gross target from the roll bonus and net die face", () => {
+    const s = advance(withStarter("pikachu", "pokemon.route-zigzagoon"), zero);
+    const card = currentCard(s);
+    const t = rollTarget(s, card)!;
+    // Pikachu gives +1 to every battle d20: base stays gross, bonus is +1,
+    // and target is the net die face (base - 1).
+    expect(t.bonus).toBe(1);
+    expect(t.target).toBe(t.base - 1);
+    expect(t.base).toBeGreaterThan(t.target);
   });
 });

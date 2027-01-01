@@ -2,6 +2,19 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: Consistent Gross Roll Targets & Active Modifier Seal in Adventure Modes
+
+- **Why it was confusing:** in The Quest and Pokémon League, the bottom-right target gem (`.stake-target`) showed the *net* raw die face needed (`base - bonus`), while bonuses were announced as `+N` / `−N` (HUD send-in chip, perks, push-your-luck) and the results screen showed the math to the *gross* total (`face + bonus = total`) right above the *net* gem (so `8 + 2 = 10` next to `9+` could be a loss, or `12 − 2 = 10` next to `12+` could be a win).
+- **Consistent gross target + active roll modifier (`src/game/dice.ts`, `src/components/crawl/CardStakes.tsx`, `src/components/Cards.tsx`, `src/components/crawl/Record.tsx`, `src/presentation/crawl.css`, `src/presentation/landscape.css`):**
+  - Extended `rollTarget(session, card)` to return `{ target, base, bonus, count, sides }` (preserving `.target` unchanged for balance simulations and unit tests, with zero save/engine math changes).
+  - The bottom-right `.stake-target` gem now always displays the **gross** total to beat (`target.base+`), both before rolling and on the results screen, so `[ face ] ±bonus = [ total ]` compares directly against the gem.
+  - Added a compact `.stake-bonus` pill (`+2 roll` / `−2 roll`, portrait + landscape) beside `.stake-target` before rolling whenever `target.bonus !== 0` (hidden once resolved since the results equation already shows the modifier), and updated `SealLegend` in How to play.
+  - Skipped printing misleading `+bonus = total` arithmetic on Natural 20 and Natural 1 results (`!roll.natural`), since naturals ignore roll modifiers (never showing `1 + 2 = 1` or `20 − 2 = 20`).
+- **Verified (`tests/starters.test.ts`, `tests/lair.test.ts`, `tests/browser/quest.spec.ts`, `tests/browser/crawl.spec.ts`):**
+  - `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 905/905 tests**), `BASE_PATH=/side-quest/ npm run build` (**12,437 KiB runtime**, **200.5 KiB gzip initial**, **600.9 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings), and Playwright `@release` Chromium (**14/14 passed** + visual screenshot check of `send-in.png` / `sent-in.png`).
+- **Risks:** None; display-only change, no engine math, budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-02T01:19:00Z` / `5:19 PM PT`) for the remaining **46 / 78** backgrounds (`biome-forest:l`, `biome-mines:l`, remaining 7 crawl biomes × 2, and all 15 custom Home Screen backgrounds × 2).
+
 ## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 3 (32 of 78; All 15 Primary Themes Complete)
 
 - **Batch 3 Tabletops Shipped (14 new → 32 / 78 ready, `2,194 KiB` total across upgraded assets; all at `q=82`):**

@@ -734,14 +734,18 @@ test("@release a beaten wild Pokémon is caught into the bag, and sent in for +1
   );
   await page.screenshot({ path: info.outputPath("bag-caught.png") });
   await page.keyboard.press("Escape");
-  // The gem shows the roll to beat; Pidgey takes one off it.
+  // The gem shows the gross roll total to beat; the bonus seal beside it
+  // shows the active d20 modifier (+1 from Pikachu, +2 once Pidgey joins).
   const gem = page.locator(".game-card .stake-target b");
+  const bonusSeal = page.locator(".game-card .stake-bonus b");
   const need = Number((await gem.textContent())!.replace("+", ""));
+  await expect(bonusSeal).toHaveText("+1");
   const box = (await go.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.x + box.width).toBeLessThanOrEqual(320);
   await go.click();
-  await expect(gem).toHaveText(`${need - 1}+`);
+  await expect(gem).toHaveText(`${need}+`);
+  await expect(bonusSeal).toHaveText("+2");
   await expect(page.locator(".tag-assist")).toHaveAccessibleName(
     "Pidgey sent in: +1 to the roll",
   );
@@ -749,6 +753,32 @@ test("@release a beaten wild Pokémon is caught into the bag, and sent in for +1
   expect(after.quest.party.assist).toBe(PIDGEY);
   expect(after.quest.party.team).toEqual([PIDGEY]);
   await page.screenshot({ path: info.outputPath("sent-in.png") });
+  // On the results screen, the equation sums to the gross total and compares
+  // directly against the same gross target gem (no double-counting).
+  const face = need - 3;
+  await seed(
+    page,
+    returnToCard(rollDice(after, () => (face - 1) / 20 + 0.001)),
+  );
+  await expect(page.locator(".dice-result-faces .dice-result-face")).toHaveText(
+    String(face),
+  );
+  await expect(page.locator(".dice-result-bonus")).toHaveText("+2");
+  await expect(page.locator(".dice-result-total strong")).toHaveText(
+    String(need - 1),
+  );
+  await expect(gem).toHaveText(`${need}+`);
+  await expect(page.locator(".game-card .stake-bonus")).toHaveCount(0);
+  await expect(page.locator(".game-card .study-face")).toHaveClass(
+    /battle-lost/,
+  );
+  // A natural 1 ignores roll bonuses: never prints "1 + 2 = 1".
+  await seed(page, returnToCard(rollDice(after, () => 0.001)));
+  await expect(page.locator(".dice-result-faces .dice-result-face")).toHaveText(
+    "1",
+  );
+  await expect(page.locator(".dice-result-bonus")).toHaveCount(0);
+  await expect(gem).toHaveText(`${need}+`);
 });
 
 // The Fisherman (Water, which beats the Fire starter) face up on Route 6, with

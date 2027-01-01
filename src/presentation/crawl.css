@@ -172,6 +172,36 @@
   font: 600 max(9px, 2cqw) / 1 var(--font-card-title);
   opacity: 0.85;
 }
+/* Active d20 roll modifier beside the target gem before rolling. */
+.stake-bonus {
+  flex-direction: column;
+  gap: 0;
+  min-width: max(32px, 6.8cqw);
+  height: max(30px, 6.4cqw);
+  padding: 0 max(7px, 1.4cqw);
+  border-radius: max(15px, 3.2cqw);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+}
+.stake-bonus.positive {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.3), transparent 45%),
+    radial-gradient(circle at 30% 25%, #3a9665, #185736 75%);
+  color: #ecfff4;
+}
+.stake-bonus.negative {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.25), transparent 45%),
+    radial-gradient(circle at 30% 25%, #c7622e, #7a2912 75%);
+  color: #fff0df;
+}
+.stake-bonus b {
+  font-size: max(13px, 2.8cqw);
+  line-height: 1;
+}
+.stake-bonus small {
+  font: 600 max(8.5px, 1.8cqw) / 1 var(--font-card-title);
+  opacity: 0.9;
+}
 .stake-heal {
   background: radial-gradient(circle at 30% 25%, #f6e2a5, #b88a3c 75%);
   color: #4a1410;
@@ -1299,6 +1329,12 @@
   min-width: 58px;
   height: 28px;
   font-size: 15px;
+}
+.crawl-legend dt.stake-bonus b {
+  font-size: 13px;
+}
+.crawl-legend dt.stake-bonus small {
+  font-size: 9px;
 }
 .crawl-legend dt .crawl-icon {
   width: 17px;

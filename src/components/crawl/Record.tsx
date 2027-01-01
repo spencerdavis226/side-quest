@@ -825,12 +825,19 @@ export function SealLegend({ theme }: { theme: CrawlTheme }) {
         </dt>
         <dd>{theme.legend[0]}</dd>
       </div>
-      {/* The roll to beat (2026-10-31), bottom right on a fight. */}
+      {/* The gross roll total to beat, bottom right on a fight. */}
       <div>
         <dt className="stake stake-target stake-gem">
           <b>11+</b>
         </dt>
-        <dd>Roll this or more to win, bonuses counted.</dd>
+        <dd>Total needed to win, after roll bonuses.</dd>
+      </div>
+      <div>
+        <dt className="stake stake-bonus positive">
+          <b>+2</b>
+          <small>roll</small>
+        </dt>
+        <dd>Added to or taken from your d20 roll.</dd>
       </div>
       <div>
         <dt className="stake stake-hits">

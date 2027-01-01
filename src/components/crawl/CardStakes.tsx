@@ -45,6 +45,7 @@ export function CardStakes({
   theme,
   strike,
   target,
+  resolved = false,
 }: {
   card: CardDefinition;
   party: PartyState;
@@ -52,9 +53,19 @@ export function CardStakes({
   quest?: QuestState;
   hits?: number;
   theme: CrawlTheme;
-  /** The roll to beat (`rollTarget`): a gem in the foot's right corner
-   * (2026-10-31, owner: like Hearthstone's attack and health gems). */
-  target?: { target: number; count: number; sides: number } | null;
+  /** The roll to beat (`rollTarget`): `base` is the gross target shown on the
+   * gem in the foot's right corner, and `bonus` is the active d20 modifier
+   * shown beside it before the roll resolves. */
+  target?: {
+    target: number;
+    base: number;
+    bonus: number;
+    count: number;
+    sides: number;
+  } | null;
+  /** True once the card's roll result is shown on the face (its modifier is
+   * already printed in the result equation). */
+  resolved?: boolean;
   /** A strike's matchup: it costs hearts only when it is lost (against the
    * starter's type). */
   strike?: "advantage" | "disadvantage" | "even";
@@ -241,20 +252,32 @@ export function CardStakes({
             <CrawlIcon name="trinket" theme={theme} />
           </span>
         )}
+        {target && d20 && !resolved && target.bonus !== 0 && (
+          <span
+            className={`stake stake-bonus ${target.bonus > 0 ? "positive" : "negative"}`}
+            aria-label={`${target.bonus > 0 ? "Plus" : "Minus"} ${Math.abs(target.bonus)} to the roll`}
+          >
+            <b>
+              {target.bonus < 0 ? "−" : "+"}
+              {Math.abs(target.bonus)}
+            </b>
+            <small>roll</small>
+          </span>
+        )}
         {target && (
           <span
             className="stake stake-target stake-gem"
             aria-label={
               coin
                 ? "Flip heads to win"
-                : `Roll ${target.target} or more${d20 ? "" : ` on ${target.count}d${target.sides}`} to win`
+                : `Roll ${target.base} or more${d20 ? "" : ` on ${target.count}d${target.sides}`} to win`
             }
           >
             {coin ? (
               <b>Heads</b>
             ) : (
               <>
-                <b>{target.target}+</b>
+                <b>{target.base}+</b>
                 {!d20 && (
                   <small>
                     {target.count}d{target.sides}

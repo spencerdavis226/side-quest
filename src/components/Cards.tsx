@@ -72,7 +72,13 @@ export function CardFace({
   /** The crawl's words and marks, with `party`. */
   crawl?: CrawlTheme;
   /** The roll a crawl battle has to beat (`rollTarget`), for its gem. */
-  target?: { target: number; count: number; sides: number } | null;
+  target?: {
+    target: number;
+    base: number;
+    bonus: number;
+    count: number;
+    sides: number;
+  } | null;
   /** A League fight's type matchup against the starter (`cardMatchup`). */
   matchup?: Matchup | null;
   /** A strike's outcome (the engine's `strikeOutcome`); read from `matchup`
@@ -359,9 +365,11 @@ export function CardFace({
                     : `${roll!.edge ? `Rolled with ${roll!.edge}: kept ` : "Rolled "}${roll!.values.join(" plus ")}${
                         roll!.values.length > 1 ? `, total ${roll!.total}` : ""
                       }${
-                        roll!.bonus
-                          ? `, ${roll!.bonus < 0 ? "minus" : "plus"} ${Math.abs(roll!.bonus)}, reads ${readTotal(card.dice!, roll!.values, roll!)}`
-                          : ""
+                        roll!.natural
+                          ? `, natural ${roll!.natural}`
+                          : roll!.bonus
+                            ? `, ${roll!.bonus < 0 ? "minus" : "plus"} ${Math.abs(roll!.bonus)}, reads ${readTotal(card.dice!, roll!.values, roll!)}`
+                            : ""
                       }${roll!.dropped ? `; dropped ${roll!.dropped.join(" plus ")}` : ""}`
                 }
               >
@@ -382,9 +390,10 @@ export function CardFace({
                     ),
                   )}
                 </span>
-                {/* A starter's bonus on a crawl d20: the face, the bonus, and
-                    the total the card reads. */}
-                {!!roll!.bonus && (
+                {/* A crawl d20's roll modifier: the face, the bonus, and the
+                    gross total compared against the card's target gem. Natural
+                    20s and 1s ignore modifiers. */}
+                {!!roll!.bonus && !roll!.natural && (
                   <span className="dice-result-total" aria-hidden="true">
                     <span className="dice-result-bonus">
                       {roll!.bonus < 0 ? "−" : "+"}
@@ -463,6 +472,7 @@ export function CardFace({
               theme={crawl}
               strike={card.strike ? strikeEdge : undefined}
               target={target}
+              resolved={resolved}
             />
           )}
           {/* A crawl plays one pack: its seals take the foot instead. */}
