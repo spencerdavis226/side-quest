@@ -9,6 +9,7 @@ import { PackLogo } from "./PackMarks";
 import { asset, theme } from "../presentation/theme";
 import type { PackDefinition } from "../game/types";
 import type { DeckChoice } from "../app/persistence";
+import { haptic } from "../app/haptics";
 export function Button({
   variant = "primary",
   className = "",
@@ -181,7 +182,13 @@ export function Modal({
     >
       <div className="dialog-head">
         <h2 id="dialog-title">{title}</h2>
-        <IconButton label="Close" onClick={onClose}>
+        <IconButton
+          label="Close"
+          onClick={() => {
+            haptic("tap");
+            onClose();
+          }}
+        >
           <CloseIcon />
         </IconButton>
       </div>

@@ -86,6 +86,8 @@ export interface Preferences {
   muted?: true;
   /** Optional mobile gyroscope tilt (omitted when off). */
   gyro?: true;
+  /** Tactile haptics disabled when true (omitted when haptics are on). */
+  hapticsOff?: true;
 }
 export const defaults: Preferences = {
   config: { version: 1, packIds: ["core"], limit: 50 },
@@ -112,6 +114,7 @@ export function chooseLength(
     ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
     ...(prefs.muted ? { muted: true as const } : {}),
     ...(prefs.gyro ? { gyro: true as const } : {}),
+    ...(prefs.hapticsOff ? { hapticsOff: true as const } : {}),
   };
 }
 /** Choose pack `id`'s quest mode: it plays its own pack, plus whatever else
@@ -140,6 +143,7 @@ export function chooseQuest(
     ...(prefs.leagueTheme ? { leagueTheme: prefs.leagueTheme } : {}),
     ...(prefs.muted ? { muted: true as const } : {}),
     ...(prefs.gyro ? { gyro: true as const } : {}),
+    ...(prefs.hapticsOff ? { hapticsOff: true as const } : {}),
   };
 }
 /** Packs folded into another since they shipped (2026-10-24: the House sheet
@@ -792,6 +796,8 @@ export function loadPreferences(
           : undefined;
       const savedMuted = p.muted === true ? (true as const) : undefined;
       const savedGyro = p.gyro === true ? (true as const) : undefined;
+      const savedHapticsOff =
+        p.hapticsOff === true ? (true as const) : undefined;
       if (
         p.choice === "quest" &&
         packs.some((pack) => pack.id === quest && pack.quest)
@@ -808,6 +814,7 @@ export function loadPreferences(
           ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
           ...(savedMuted ? { muted: true as const } : {}),
           ...(savedGyro ? { gyro: true as const } : {}),
+          ...(savedHapticsOff ? { hapticsOff: true as const } : {}),
         };
       } else if (p.choice === "infinite" || p.choice === "endless") {
         choice = "infinite";
@@ -834,6 +841,7 @@ export function loadPreferences(
         ...(savedLeagueTheme ? { leagueTheme: savedLeagueTheme } : {}),
         ...(savedMuted ? { muted: true as const } : {}),
         ...(savedGyro ? { gyro: true as const } : {}),
+        ...(savedHapticsOff ? { hapticsOff: true as const } : {}),
       };
     }
   } catch {

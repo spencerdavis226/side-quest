@@ -21,6 +21,7 @@ import {
   cardFrontKind,
   ownAccent,
 } from "./cardAccent";
+import { HAPTIC_SWITCH_ID, hasSwitchSupport } from "../app/haptics";
 /** Whether the rules fit or scroll. Measured on resize only: the fades at
  * the scroller's ends follow the scroll in CSS (a scroll-driven animation,
  * Safari 26), so scrolling re-renders nothing. */
@@ -55,6 +56,7 @@ export function CardFace({
   ball = null,
   finish = null,
   accent = null,
+  hapticTarget = false,
 }: {
   card: CardDefinition;
   packIds?: readonly string[];
@@ -92,6 +94,9 @@ export function CardFace({
   finish?: "gold" | "silver" | "prism" | null;
   /** The title band's colour (`cardAccent`); the frame's teal without. */
   accent?: Accent | null;
+  /** Render the face root as a direct-tap haptic label on iOS Safari while
+   * keeping scrollable `.study-rules` untouched. */
+  hapticTarget?: boolean;
 }) {
   // A strike reads the line for its matchup (the engine's `strikeText`).
   const outcome =
@@ -245,9 +250,12 @@ export function CardFace({
     return () => observer.disconnect();
   }, [resolved, card.id, shown, thrown]);
   const frontKind = cardFrontKind(card);
+  const useHapticLabel = hapticTarget && hasSwitchSupport();
+  const FaceTag = useHapticLabel ? "label" : "div";
   return (
-    <div
-      className={`study-face${card.ribbon ? ` has-ribbon tone-${card.ribbonTone ?? "gold"}` : ""}${lost ? " battle-lost" : ""}${finish ? ` foiled foil-${finish}` : ""}${accent ? " accented" : ""}`}
+    <FaceTag
+      htmlFor={useHapticLabel ? HAPTIC_SWITCH_ID : undefined}
+      className={`study-face${useHapticLabel ? " haptic-card-face" : ""}${card.ribbon ? ` has-ribbon tone-${card.ribbonTone ?? "gold"}` : ""}${lost ? " battle-lost" : ""}${finish ? ` foiled foil-${finish}` : ""}${accent ? " accented" : ""}`}
       style={accentStyle(accent)}
       data-accent={accent?.source}
       data-front={frontKind ?? undefined}
@@ -461,7 +469,7 @@ export function CardFace({
           {!party && <CardPackMarks cardId={card.id} packIds={packIds} />}
         </div>
       </div>
-    </div>
+    </FaceTag>
   );
 }
 export function CardFrame({

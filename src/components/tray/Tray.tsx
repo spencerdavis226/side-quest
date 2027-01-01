@@ -134,7 +134,7 @@ export default function Tray({
 
   const choose = (i: number) => {
     if (i === at) return;
-    haptic();
+    haptic("select");
     setIndex(i);
   };
   const keys = (event: KeyboardEvent) => {

@@ -20,6 +20,7 @@ import {
 } from "three";
 import { createThemeEnvironment } from "../stage/env3d";
 import { playSfx } from "../audio";
+import { hapticBounce } from "../../app/haptics";
 import { flashLight } from "../lighting";
 import { burst } from "../../components/moments/particles";
 
@@ -366,6 +367,7 @@ export function mountBallStage(
       if (idx !== lastWobble) {
         lastWobble = idx;
         playSfx({ kind: "ball", step: "wobble", index: idx });
+        hapticBounce(Math.min(1, 0.55 + idx * 0.18));
         const rect = container.getBoundingClientRect();
         flashLight({
           x: rect.left + rect.width / 2,

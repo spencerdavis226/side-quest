@@ -26,6 +26,7 @@ import {
   type LeagueThemeChoice,
   type QuestThemeChoice,
 } from "../presentation/mode-themes";
+import { haptic } from "../app/haptics";
 
 // House Rules pack builder & QR share (Phase 5): lazy chunk, opened from the
 // Card packs sheet so zero builder/QR code touches the initial load.
@@ -115,6 +116,7 @@ export function Setup({
   // Heroic: two fewer hearts (The Quest 2.0 Phase 7).
   const heroic = theQuest && earned.has("heroic") && !!prefs.config.heroic;
   const setHeroic = (on: boolean) => {
+    haptic("select");
     const { heroic: _was, ...config } = prefs.config;
     onChange({ ...prefs, config: on ? { ...config, heroic: true } : config });
   };
@@ -129,12 +131,18 @@ export function Setup({
     : 0;
   // Leaving a quest mode switches its pack off again if choosing it switched
   // the pack on (persistence.ts).
-  const pickLength = (choice: DeckChoice) =>
+  const pickLength = (choice: DeckChoice) => {
+    haptic("select");
     onChange(choice === "quest" ? prefs : chooseLength(prefs, choice));
+  };
   // A quest mode plays its own pack, plus whatever else is selected.
-  const pickQuest = (id: string) => onChange(chooseQuest(prefs, id, packs));
+  const pickQuest = (id: string) => {
+    haptic("select");
+    onChange(chooseQuest(prefs, id, packs));
+  };
   const toggle = (id: string) => {
     if (id === questPack) return;
+    haptic("select");
     const next = new Set(prefs.config.packIds);
     if (next.has(id)) next.delete(id);
     else next.add(id);
@@ -162,6 +170,7 @@ export function Setup({
         label={prefs.muted ? "Turn sound on" : "Mute sound"}
         aria-pressed={!!prefs.muted}
         onClick={() => {
+          haptic("select");
           const nextMuted = !prefs.muted;
           const { muted: _was, ...rest } = prefs;
           onChange(nextMuted ? { ...rest, muted: true } : rest);
@@ -187,7 +196,10 @@ export function Setup({
       <IconButton
         className="setup-help"
         label="How to play"
-        onClick={() => setGuideOpen(true)}
+        onClick={() => {
+          haptic("tap");
+          setGuideOpen(true);
+        }}
       >
         <svg
           className="ui-icon"
@@ -266,7 +278,10 @@ export function Setup({
                   ? `${selected.map((pack) => pack.title).join(", ")}, ${cardCount} cards`
                   : "Pick at least one"
               }`}
-              onClick={() => setPacksOpen(true)}
+              onClick={() => {
+                haptic("tap");
+                setPacksOpen(true);
+              }}
             >
               <span>
                 <strong>Choose packs</strong>
@@ -285,7 +300,10 @@ export function Setup({
               variant="menu-row"
               className="theme-selector"
               aria-label={`Theme: ${activeModeThemeLabel}`}
-              onClick={() => setThemeOpen(true)}
+              onClick={() => {
+                haptic("tap");
+                setThemeOpen(true);
+              }}
             >
               <span className="theme-selector-preview" aria-hidden="true">
                 {activeModeTheme ? (
@@ -338,7 +356,10 @@ export function Setup({
                 variant="menu-row"
                 className="theme-selector"
                 aria-label={`Theme: ${activeModeThemeLabel}`}
-                onClick={() => setThemeOpen(true)}
+                onClick={() => {
+                  haptic("tap");
+                  setThemeOpen(true);
+                }}
               >
                 <span className="theme-selector-preview" aria-hidden="true">
                   {activeModeTheme ? (
@@ -393,7 +414,10 @@ export function Setup({
                 <Button
                   variant="menu-row"
                   className="chronicle-open"
-                  onClick={() => setChronicleOpen(true)}
+                  onClick={() => {
+                    haptic("tap");
+                    setChronicleOpen(true);
+                  }}
                 >
                   <span>
                     <strong>Chronicle</strong>

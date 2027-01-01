@@ -22,6 +22,7 @@ import {
   type Moment,
 } from "./detect";
 import { playSfx } from "../../presentation/audio";
+import { haptic } from "../../app/haptics";
 
 // The moments director (2026-11-01): one queue for every full-screen moment,
 // so a natural 20, a Felled stamp, a badge and the next boss's entrance play
@@ -159,21 +160,47 @@ export function MomentDirector({
   }, [motion, active, done]);
   useEffect(() => {
     if (!active) return;
-    // Play procedural stinger for milestone moments.
+    // Play procedural stinger and calibrated tactile haptic for hero moments.
     if (active.kind === "natural") {
       playSfx({ kind: "moment", beat: active.nat === 20 ? "nat20" : "nat1" });
+      haptic(active.nat === 20 ? "fanfare" : "error");
     } else if (
       active.kind === "entrance" ||
       active.kind === "enraged" ||
       active.kind === "dragonmove"
     ) {
       playSfx({ kind: "moment", beat: "boss" });
+      haptic("heavy");
     } else if (active.kind === "badge") {
       playSfx({ kind: "moment", beat: "badge" });
+      haptic("fanfare");
     } else if (active.kind === "evolution") {
       playSfx({ kind: "moment", beat: "levelup" });
+      haptic("fanfare");
     } else if (active.kind === "press") {
       playSfx({ kind: "moment", beat: "pot" });
+      haptic(active.bust ? "error" : "select");
+    } else if (
+      active.kind === "hidden" ||
+      active.kind === "ally" ||
+      active.kind === "lore" ||
+      active.kind === "join" ||
+      active.kind === "loot" ||
+      active.kind === "door"
+    ) {
+      haptic("success");
+    } else if (active.kind === "doubles") {
+      haptic(active.win ? "success" : "warning");
+    } else if (active.kind === "swing") {
+      haptic(active.hit ? "heavy" : "warning");
+    } else if (active.kind === "clash") {
+      haptic(active.edge === "advantage" ? "select" : "warning");
+    } else if (
+      active.kind === "faint" ||
+      active.kind === "fallen" ||
+      active.kind === "thread"
+    ) {
+      haptic("warning");
     }
     // A held moment (an evolution or a level up) waits for the table's tap.
     const held = active.kind === "evolution";

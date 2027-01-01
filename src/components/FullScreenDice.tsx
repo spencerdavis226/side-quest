@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CardDefinition, DicePalette, DiceRoll } from "../game/types";
 import { REDUCED_MOTION, reducedMotion } from "../presentation/motion";
+import { haptic } from "../app/haptics";
 import "./fullscreen-dice.css";
 
 type Stage = Awaited<
@@ -270,6 +271,7 @@ export default function FullScreenDice({
         Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8
       )
         return;
+      haptic("tap");
       callbacks.current.onTap();
     };
     document.addEventListener("keydown", key);

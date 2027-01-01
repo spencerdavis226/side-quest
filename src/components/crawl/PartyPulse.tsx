@@ -4,6 +4,7 @@ import type { PartyState } from "../../game/types";
 import { stillMotion } from "../../presentation/motion";
 import { playSfx } from "../../presentation/audio";
 import { flashLight } from "../../presentation/lighting";
+import { haptic } from "../../app/haptics";
 import { burst, stream } from "../moments/particles";
 import { flyTarget } from "../moments/fly";
 import { IDLE_MS, useIdle } from "../Atmosphere";
@@ -28,6 +29,9 @@ export function PartyPulse({
       kind: "moment",
       beat: party.hearts < before ? "hurt" : "heal",
     });
+    haptic(
+      party.wiped ? "error" : party.hearts < before ? "heavy" : "success",
+    );
     setFlash({
       kind: party.wiped ? "wipe" : party.hearts < before ? "hurt" : "heal",
       at: Date.now(),

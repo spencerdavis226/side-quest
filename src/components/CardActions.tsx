@@ -5,6 +5,7 @@ import { timerSeconds } from "../game/timer";
 import { stillMotion } from "../presentation/motion";
 import { playSfx } from "../presentation/audio";
 import { flashLight } from "../presentation/lighting";
+import { haptic, hasSwitchSupport, hasVibrationSupport } from "../app/haptics";
 import { burst, clearParticles } from "./moments/particles";
 
 // Secret and timed cards. Both are table activities, not game state: nothing
@@ -47,8 +48,15 @@ export function useCardActions(card: CardDefinition, key: string) {
       setNow(t);
       if (t >= endsAt) {
         if (isFuse) playSfx({ kind: "fuse", phase: "boom" });
+        haptic(isFuse ? "boom" : "heavy");
         setTimer({ phase: "done", at: t });
-      } else id = window.setTimeout(tick, wait(t));
+      } else {
+        if (countdown) {
+          const left = Math.ceil((endsAt - t) / 1000);
+          if (left <= 3 && left > 0) haptic("warning");
+        }
+        id = window.setTimeout(tick, wait(t));
+      }
     };
     id = window.setTimeout(tick, wait(Date.now()));
     document.addEventListener("visibilitychange", tick);
@@ -58,6 +66,23 @@ export function useCardActions(card: CardDefinition, key: string) {
       if (isFuse) playSfx({ kind: "fuse", phase: "stop" });
     };
   }, [timer, countdown, isFuse]);
+  // Escalating tactile heartbeat while passing a live fuse on vibration-capable phones.
+  useEffect(() => {
+    if (!isFuse || timer.phase !== "running") return;
+    if (!hasVibrationSupport() || hasSwitchSupport()) return;
+    const { endsAt } = timer;
+    let id = 0;
+    const beat = () => {
+      const left = endsAt - Date.now();
+      if (left <= 180) return;
+      if (!document.hidden) haptic("tick");
+      // Pace quickens as the fuse burns down without revealing the exact second.
+      const gap = left < 3500 ? 440 : left < 8000 ? 720 : 1080;
+      id = window.setTimeout(beat, gap);
+    };
+    id = window.setTimeout(beat, 650);
+    return () => window.clearTimeout(id);
+  }, [isFuse, timer]);
   // Emit live sizzling sparks along the card perimeter while a fuse burns.
   useEffect(() => {
     if (!isFuse || timer.phase !== "running" || stillMotion()) return;
@@ -175,6 +200,7 @@ export function useCardActions(card: CardDefinition, key: string) {
   }, []);
   const start = () => {
     if (!card.timer || timer.phase !== "idle") return;
+    haptic("roll");
     const t = Date.now();
     setNow(t);
     setTimer({
@@ -245,16 +271,23 @@ export function CardActions({
             } catch {
               /* not capturable */
             }
+            haptic("tick");
             setHolding(true);
           }}
-          onPointerUp={() => setHolding(false)}
+          onPointerUp={() => {
+            haptic("tick");
+            setHolding(false);
+          }}
           onPointerCancel={() => setHolding(false)}
           onLostPointerCapture={() => setHolding(false)}
           onContextMenu={(event) => event.preventDefault()}
           // A pointer reads by holding. Keyboard and VoiceOver activation
           // (no pointer, `detail` 0) toggles instead.
           onClick={(event) => {
-            if (event.detail === 0) setHolding(!holding);
+            if (event.detail === 0) {
+              haptic("tick");
+              setHolding(!holding);
+            }
           }}
           onBlur={() => setHolding(false)}
         >
@@ -427,7 +460,11 @@ export function PointCountdown({ onDone }: { onDone: () => void }) {
   const word = useRef<HTMLElement>(null);
   useEffect(() => {
     const ids = [
+      setTimeout(() => haptic("warning"), 60),
+      setTimeout(() => haptic("warning"), 700),
+      setTimeout(() => haptic("warning"), 1400),
       setTimeout(() => {
+        haptic("fanfare");
         const r = word.current?.getBoundingClientRect();
         const cx = r ? r.left + r.width / 2 : undefined;
         const cy = r ? r.top + r.height / 2 : undefined;
@@ -459,6 +496,7 @@ export function PointCountdown({ onDone }: { onDone: () => void }) {
       onPointerDown={(event) => {
         event.stopPropagation();
         event.preventDefault();
+        haptic("tap");
         const swallow = (e: Event) => {
           e.stopPropagation();
           e.preventDefault();

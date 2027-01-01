@@ -2,6 +2,23 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Prevalent, Premium Cross-Platform Haptics & Vibrations
+
+- **Dual-Engine Tactile Haptics (`src/app/haptics.ts`, `src/style.css`, `src/app/CLAUDE.md`):**
+  - Replaced the single-pulse hidden switch experiment with a 13-pattern semantic vocabulary (`tick`, `tap`, `select`, `flip`, `discard`, `deal`, `roll`, `success`, `heavy`, `warning`, `error`, `fanfare`, `boom`) plus energy-scaled, rate-limited `hapticBounce(energy)` (`8–26 ms`, `32 ms` minimum gap).
+  - **Android / Chromium (`navigator.vibrate`):** full calibrated millisecond rhythms across UI taps, gestures, physics collisions, fuses/countdowns, and hero moments.
+  - **iOS Safari 18–26.4:** synchronous `<input type="checkbox" switch>` ticks plus scheduled multi-pulse rhythms (`roll`/`success`/`heavy`/`warning` double-pulse; `error`/`fanfare`/`boom` triple-pulse) within the active gesture window.
+  - **iOS Safari 26.5+ / iOS 27 (WebKit bug 309082):** automatic `initHaptics()` DOM observer equips eligible leaf `<button>`s with transparent `<label for="sq-haptic-switch" class="haptic-hit">` overlays (zero-specificity `:where(.haptic-host)` anchor), `.card-back` renders a direct-tap overlay, and active play `CardFace` renders its root as `<label for="sq-haptic-switch" class="study-face haptic-card-face">` (preserving native `.study-rules` scrolling). Real taps ride the native switch activation only when the handler calls `haptic()`, and call `event.preventDefault()` otherwise so disabled/scrolled/conditional taps stay silent while `window` capture stops `"LABEL"`/`"INPUT"` targets from leaking.
+- **User Preference & Pause Menu Toggles (`src/app/persistence.ts`, `src/main.tsx`, `src/screens/GameDialogs.tsx`, `src/components/tray/Menu.tsx`):**
+  - Added optional `Preferences.hapticsOff?: true` (default **On**, omitted when on; preserved across `loadPreferences`, `chooseLength`, `chooseQuest`) and **Haptics: On / Off** rows in both Plain Pause and Crawl Pause menus (gated by `supportsHaptics()`).
+- **Prevalent Coverage Across Cards, Gestures, Timers, 3D Stages & Moments (`src/screens/{Play,Setup,Completion}.tsx`, `src/components/{Cards,CardActions,UI,ThemeStudioModal,FullScreenDice,BallThrow}.tsx`, `src/components/tray/{Tray,Inventory}.tsx`, `src/components/crawl/PartyPulse.tsx`, `src/components/moments/Director.tsx`, `src/presentation/{dice/library,coin/stage,ball/stage}.ts`):**
+  - Card tap reveal (`flip`), roll (`roll`), discard (`discard`), blocked-plaque nudge (`warning`), drag-to-flip 90° midpoint detent & swipe-to-discard threshold detent (`tick`), Won/Lost/Spoils/Offers/Choice/Press/Catch/Rival/Item plaques.
+  - Secret hold/release wax-seal ticks, fuse ignition (`roll`), live escalating fuse heartbeat ticks, 3-2-1 countdown warning beats, BOOM/TIME slams, and Most Likely To `3, 2, 1, POINT!` rhythmic cadence.
+  - Physics-synced 3D dice collisions + Nat 20/Nat 1/Doubles settle bursts, 3D coin bounces/rim-spiral/settle, 3D Poké Ball escalating capture wobbles + catch fanfare / break-free shudder, Party Pulse heart hurt/heal/wipe, Moment Director hero beats, Setup modes/packs/themes/start, Prologue, Tray, and Completion fanfare/unlock seals.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 896/896 tests**, including new `tests/haptics.test.ts`), and `BASE_PATH=/side-quest/ npm run build` (**11,326 KiB runtime**, **194.5 KiB gzip initial**, **599.2 KiB gzip lazy**; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-01T00:22:00-08:00`) for the remaining **71 / 78** tabletops & custom Home Screen backgrounds.
+
 ## Done 2026-12-31: Pin Tabletop Card Well to Actual Card Center + Expand Plan to 78 (Adding 15 Custom Home Screens)
 
 - **Dynamic Card-Center Tabletop Pinning (`src/presentation/table-pin.ts`, `src/screens/Play.tsx`, `src/style.css`, `src/presentation/landscape.css`, `src/presentation/theme.css`, `tests/table-pin.test.ts`):**
