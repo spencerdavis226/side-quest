@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   ambush,
   elite,
@@ -27,12 +28,12 @@ import {
 
 export const frozenPass: FloorCards = {
   fights: [
-    // A table duel.
     trial(
       8,
       "eagle-king",
       "The Eagle King",
-      "Screech-off with your left neighbor; the table picks the better eagle. Worse eagle: drink 5.",
+      "The Eagle King tests you: name 6 real birds in 10 seconds. Fall short: drink 5.",
+      { timer: clock(10, "Time! Named 6 birds? Safe. Fell short? Drink 5.") },
     ),
     monster(
       8,
@@ -126,38 +127,60 @@ export const frozenPass: FloorCards = {
         ),
       },
     ),
-    // A secret on a clock.
-    // A table duel.
     trial(
       8,
       "snow-fox",
       "The Snow Fox",
-      "Guarding the rations: rock-paper-scissors with your right neighbor, best of 3. Lose: drink 5.",
-      { loot: "die" },
+      "Outsmart the fox: name 6 winter or arctic animals in 12s. Fall short: drink 5.",
+      {
+        loot: "die",
+        timer: clock(
+          12,
+          "Time! Named 6 cold animals? Safe. Fell short? Drink 5.",
+        ),
+      },
     ),
     trial(
       8,
       "to-the-mountain",
       "To the Mountain",
-      "Give a toast to the mountain in 15 seconds, no 'um'. Say 'um': drink 5.",
+      "Thin air up here: count down from 60 by sevens to 4 in 20s. Slip: drink 5.",
+      {
+        timer: clock(
+          20,
+          "Time! Reached 4 cleanly? Safe. Slipped or timed out? Drink 5.",
+        ),
+      },
     ),
     trial(
       8,
       "mountain-names",
       "Mountain Names",
-      "Name five famous mountains in 10 seconds. Stumble: drink 5.",
+      "Name 5 real mountains or mountain ranges in 15 seconds. Fall short: drink 5.",
+      {
+        timer: clock(15, "Time! Named 5 mountains? Safe. Fell short? Drink 5."),
+      },
     ),
     trial(
       8,
       "slow-dance",
       "The Slow Dance",
-      "Slow dance with your right neighbor, eyes locked, hands visible, 10 seconds. Laugh: drink 5.",
+      "Don't slip on the ice: hold a side plank for 20 seconds. Hip drops: drink 5.",
+      {
+        timer: hold(20, "Time! Held the side plank? Safe. Hip dropped? Drink 5."),
+      },
     ),
     trial(
       8,
       "summit-pose",
       "The Summit Pose",
-      "Give the table your best heroic summit pose. The table votes it fake: drink 5.",
+      "Hold a low lunge, back knee off the floor, for 20 seconds. Drop: drink 5.",
+      {
+        timer: hold(
+          20,
+          "Time! Held the lunge? Safe. Touched down early? Drink 5.",
+        ),
+      },
     ),
     trap(
       8,
@@ -242,7 +265,7 @@ export const frozenPass: FloorCards = {
       8,
       "heckling-yeti",
       "The Heckling Yeti",
-      "A yeti on the next peak heckles you. Roast him back in 10 seconds. Weak roast: drink 5.",
+      "Yeti quiz: eyes shut, spell 'avalanche' backwards, no restarts. Misspell: drink 5.",
     ),
     trap(
       8,

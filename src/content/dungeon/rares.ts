@@ -1,4 +1,5 @@
 import type { CardDefinition } from "../../game/types";
+import { clock } from "../author";
 import {
   ELITE_NEED,
   FLOORS,
@@ -49,8 +50,14 @@ export const regionRares: Record<string, CardDefinition[]> = {
         0,
         "rare-king-in-disguise",
         "The King in Disguise",
-        "A beggar who is plainly the king. Chat with him 20 seconds; bow or say 'king' and drink 3.",
-        { loot: "candy" },
+        "The disguised king quizzes you: name 7 capital cities in 15s. Fall short: drink 3.",
+        {
+          loot: "candy",
+          timer: clock(
+            15,
+            "Time! Named 7 capitals? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
     ),
     rare({
@@ -141,7 +148,13 @@ export const regionRares: Record<string, CardDefinition[]> = {
         1,
         "rare-death-playing-chess",
         "Death, Playing Chess",
-        "Death challenges the table's champion to rock-paper-scissors, best of three. Lose: drink 3.",
+        "Death sets the board: name all 6 chess piece types in 10s. Fall short: drink 3.",
+        {
+          timer: clock(
+            10,
+            "Time! Named all 6 chess pieces? Safe. Fell short? Drink 3.",
+          ),
+        },
       ),
       reward: { heal: 5 },
       damage: 2,
@@ -211,8 +224,14 @@ export const regionRares: Record<string, CardDefinition[]> = {
         2,
         "rare-ghost-ship",
         "The Ghost Ship",
-        "A ghost ship wants a shanty. Everyone sings a line in turn; a stumble loses it and drinks 3.",
-        { loot: "die" },
+        "Ghost crew's drill: say every other letter from A to Z in 15s. Slip: drink 3.",
+        {
+          loot: "die",
+          timer: clock(
+            15,
+            "Time! Hit Y cleanly? Safe. Slipped or timed out? Drink 3.",
+          ),
+        },
       ),
     ),
     rare({

@@ -1,4 +1,4 @@
-import { rollTable } from "../author";
+import { clock, hold, rollTable } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -37,7 +37,8 @@ export const kanto: Region = {
       "misty",
       "Misty",
       "Cascade",
-      "Misty's Cascade. Chug for 10 seconds without stopping. Stop early: drink 4 more.",
+      "Misty's Cascade: chug continuously for 6 seconds. Stop early: drink 4 more.",
+      hold(6, "Time! Chugged all 6 seconds? Safe. Stopped early? Drink 4 more."),
     ),
     leader(
       2,
@@ -83,21 +84,27 @@ export const kanto: Region = {
       "koga",
       "Koga",
       "Soul",
-      "Ninja test: sneak a sip of someone's drink within 30 seconds. Caught: drink 5.",
+      "Koga's ninja focus: hold a squat on your tiptoes for 15 seconds. Heels drop: drink 5.",
+      hold(15, "Time! Stayed on tiptoes? Safe. Heels dropped? Drink 5."),
     ),
     leader(
       5,
       "sabrina",
       "Sabrina",
       "Marsh",
-      "Answer 3 yes-or-no questions from the table. Any pause or lie: drink 3.",
+      "Sabrina's mind test: count down from 40 by fours to 0 in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Hit 0 with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     leader(
       6,
       "blaine",
       "Blaine",
       "Volcano",
-      "Quiz! Answer 3 trivia questions from the table. Get 2 right to win. Each miss: drink 3.",
+      "Blaine's quiz: name 6 Fire-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 6 Fire-types? Safe. Fell short? Drink 5."),
     ),
     leader(
       7,
@@ -154,14 +161,16 @@ export const kanto: Region = {
       "bruno",
       "Bruno",
       "Fighting",
-      "Bruno trains to the limit. Handstand against a wall for 10 seconds. Drop: drink 5.",
+      "Bruno trains hard: hold a handstand against a wall for 10 seconds. Drop: drink 5.",
+      hold(10, "Time! Held the handstand? Safe. Dropped early? Drink 5."),
     ),
     {
       ...eliteFour(
         "agatha",
         "Agatha",
         "Ghost",
-        "For one minute, nobody says a name. Anyone else who does drinks 3. If you do, you lose.",
+        "Agatha's hex: name 5 Ghost-type Pokémon in 15 seconds. Fall short: drink 5.",
+        clock(15, "Time! Named 5 Ghost-types? Safe. Fell short? Drink 5."),
       ),
       jinx: {
         name: "No Names",

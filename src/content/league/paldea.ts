@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -37,7 +38,8 @@ export const paldea: Region = {
       "brassius",
       "Brassius",
       "Grass",
-      "Brassius demands art. Pose as a Pokémon statue. Nobody names it: drink 4.",
+      "Hold a V-sit with both feet off the floor for 20 seconds. Feet touch down: drink 4.",
+      hold(20, "Time! Feet stayed up? Safe. Touched down early? Drink 4."),
     ),
     leader(
       2,
@@ -60,7 +62,8 @@ export const paldea: Region = {
       "kofu",
       "Kofu",
       "Water",
-      "Kofu sells fish. Sell your drink to the table in 20 seconds. Nobody buys it: drink 5.",
+      "Kofu's market: name 7 real fish or shellfish in 12 seconds. Fall short: drink 5.",
+      clock(12, "Time! Named 7 fish or shellfish? Safe. Fell short? Drink 5."),
     ),
     leader(
       4,
@@ -83,7 +86,8 @@ export const paldea: Region = {
       "ryme",
       "Ryme",
       "Ghost",
-      "Ryme raps. Freestyle 4 bars on your left neighbor. Table votes trash: drink 6.",
+      "Ryme's beat: say 6 words that rhyme with 'ghost' in 12 seconds. Miss: drink 6.",
+      clock(12, "Time! Hit 6 real rhymes? Safe. Fell short? Drink 6."),
     ),
     leader(
       6,
@@ -106,7 +110,8 @@ export const paldea: Region = {
       "grusha",
       "Grusha",
       "Ice",
-      "Grusha shreds. Mime a snowboard run, tricks and all. Table votes lame: drink 7.",
+      "Grusha's edge: hold a side plank for 20 seconds. Hip touches down early: drink 7.",
+      hold(20, "Time! Held the side plank? Safe. Hip dropped early? Drink 7."),
     ),
   ],
 
@@ -115,7 +120,11 @@ export const paldea: Region = {
       "rika",
       "Rika",
       "Ground",
-      "Rika runs the interview. Name your three worst habits in 10 seconds. Stall: drink 5.",
+      "Recite the months backwards, December to January, in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Hit January with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "poppy",
@@ -149,7 +158,8 @@ export const paldea: Region = {
       "hassel",
       "Hassel",
       "Dragon",
-      "Hassel weeps at art. Describe the table like a painting. Nobody is moved: drink 5.",
+      "Hassel's lesson: name 5 Dragon-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 5 Dragon-types? Safe. Fell short? Drink 5."),
     ),
     eliteFour(
       "crispin",
@@ -169,13 +179,21 @@ export const paldea: Region = {
       "amarys",
       "Amarys",
       "Steel",
-      'Amarys hates friends. Get a neighbor to say "friend" in 30 seconds or drink 5.',
+      "Amarys's math: recite powers of 2 from 2 to 512 in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Reached 512 cleanly? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "lacey",
       "Lacey",
       "Fairy",
-      "Lacey's pop quiz: count down from 30 by threes in 15 seconds. Slip once: drink 5.",
+      "Lacey's quiz: count down from 30 by threes to 0 in 15 seconds. Slip once: drink 5.",
+      clock(
+        15,
+        "Time! Hit 0 with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "drayton",

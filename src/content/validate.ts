@@ -286,7 +286,8 @@ export function validateCatalog(cs: CardDefinition[], ps: PackDefinition[]) {
       if (
         c.battle !== true ||
         c.secret !== undefined ||
-        c.timer !== undefined ||
+        (c.timer !== undefined &&
+          (c.timer.kind !== "countdown" || c.dice !== undefined)) ||
         (c.dice && (!results.includes(true) || !results.includes(false)))
       )
         fail(`Invalid battle: ${c.id}`);
@@ -296,6 +297,8 @@ export function validateCatalog(cs: CardDefinition[], ps: PackDefinition[]) {
       (c.dice?.outcomes?.some((o) => o.win) || c.dice?.doublesWin)
     )
       fail(`Win outcome on a card that is not a battle: ${c.id}`);
+    if (c.timer?.kind === "countdown" && c.timer.hold && !c.battle)
+      fail(`Hold timer on a non-battle card: ${c.id}`);
     // A strike is a fight the type matchup settles: three lines, and nothing
     // that would put the card aside another way.
     if (
@@ -698,6 +701,15 @@ export function validateCatalog(cs: CardDefinition[], ps: PackDefinition[]) {
             ph.rules.length > 110
           )
             return true;
+          if (ph.timer !== undefined) {
+            if (ph.dice !== undefined) return true;
+            try {
+              validateTimer(ph.timer);
+            } catch {
+              return true;
+            }
+            if (ph.timer.kind !== "countdown") return true;
+          }
           if (ph.dice === undefined) return false;
           try {
             validateDice(ph.dice);

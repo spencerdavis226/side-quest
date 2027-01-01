@@ -19,7 +19,11 @@ export type TimerPhase =
 
 /** One card's hold and timer state; `key` names the card in play, and a new
  * key starts over (unheld, unlit). */
-export function useCardActions(card: CardDefinition, key: string) {
+export function useCardActions(
+  card: CardDefinition,
+  key: string,
+  paused = false,
+) {
   const [owner, setOwner] = useState(key);
   const [timer, setTimer] = useState<TimerPhase>({ phase: "idle" });
   const [holding, setHolding] = useState(false);
@@ -32,7 +36,7 @@ export function useCardActions(card: CardDefinition, key: string) {
   const countdown = card.timer?.kind === "countdown";
   const isFuse = card.timer?.kind === "fuse";
   useEffect(() => {
-    if (timer.phase !== "running") return;
+    if (timer.phase !== "running" || paused) return;
     if (isFuse) playSfx({ kind: "fuse", phase: "start" });
     const { endsAt } = timer;
     // Wake only when something shows: a countdown as each second turns over,
@@ -65,10 +69,10 @@ export function useCardActions(card: CardDefinition, key: string) {
       document.removeEventListener("visibilitychange", tick);
       if (isFuse) playSfx({ kind: "fuse", phase: "stop" });
     };
-  }, [timer, countdown, isFuse]);
+  }, [timer, countdown, isFuse, paused]);
   // Escalating tactile heartbeat while passing a live fuse.
   useEffect(() => {
-    if (!isFuse || timer.phase !== "running") return;
+    if (!isFuse || timer.phase !== "running" || paused) return;
     if (!supportsHaptics()) return;
     const { endsAt } = timer;
     let id = 0;
@@ -82,10 +86,10 @@ export function useCardActions(card: CardDefinition, key: string) {
     };
     id = window.setTimeout(beat, 650);
     return () => window.clearTimeout(id);
-  }, [isFuse, timer]);
+  }, [isFuse, timer, paused]);
   // Emit live sizzling sparks along the card perimeter while a fuse burns.
   useEffect(() => {
-    if (!isFuse || timer.phase !== "running" || stillMotion()) return;
+    if (!isFuse || timer.phase !== "running" || paused || stillMotion()) return;
     let frame = 0;
     let lastEmit = 0;
     const t0 = performance.now();
@@ -137,7 +141,7 @@ export function useCardActions(card: CardDefinition, key: string) {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [isFuse, timer.phase]);
+  }, [isFuse, timer.phase, paused]);
   const prevHolding = useRef(false);
   useEffect(() => {
     if (holding === prevHolding.current) return;
@@ -235,6 +239,49 @@ export function hasActions(card: CardDefinition, actions: Actions) {
   return !!card.secret || (!!card.timer && actions.timer.phase !== "done");
 }
 
+/** Live timer plaque shared by secret/timed cards and timed Won/Lost battles,
+ * including the full-screen 3-2-1 portal tick. */
+export function CountdownLive({
+  remaining,
+  fuse = false,
+}: {
+  remaining: number;
+  fuse?: boolean;
+}) {
+  return (
+    <div
+      className={`card-choice-option roll timer-live${fuse ? " fuse" : remaining <= 3 ? " final" : ""}`}
+      role="timer"
+      aria-label={fuse ? "The fuse is lit" : `${remaining} seconds left`}
+    >
+      {fuse ? (
+        <>
+          <span className="fuse-spark" aria-hidden="true" />
+          Fuse lit
+          <small>keep it moving</small>
+        </>
+      ) : (
+        <>
+          <strong>{remaining}</strong>
+          <small>seconds</small>
+          {remaining <= 3 &&
+            remaining > 0 &&
+            createPortal(
+              <span
+                key={remaining}
+                className="countdown-tick"
+                aria-hidden="true"
+              >
+                {remaining}
+              </span>,
+              document.body,
+            )}
+        </>
+      )}
+    </div>
+  );
+}
+
 /** The plaques over the foot of a secret or timed card. */
 export function CardActions({
   card,
@@ -314,36 +361,7 @@ export function CardActions({
             </small>
           </button>
         ) : (
-          <div
-            className={`card-choice-option roll timer-live${fuse ? " fuse" : remaining <= 3 ? " final" : ""}`}
-            role="timer"
-            aria-label={fuse ? "The fuse is lit" : `${remaining} seconds left`}
-          >
-            {fuse ? (
-              <>
-                <span className="fuse-spark" aria-hidden="true" />
-                Fuse lit
-                <small>keep it moving</small>
-              </>
-            ) : (
-              <>
-                <strong>{remaining}</strong>
-                <small>seconds</small>
-                {remaining <= 3 &&
-                  remaining > 0 &&
-                  createPortal(
-                    <span
-                      key={remaining}
-                      className="countdown-tick"
-                      aria-hidden="true"
-                    >
-                      {remaining}
-                    </span>,
-                    document.body,
-                  )}
-              </>
-            )}
-          </div>
+          <CountdownLive remaining={remaining} fuse={fuse} />
         ))}
       {/* A table that doesn't want a timed card can put it aside, lit or not. */}
       {showTimer && (

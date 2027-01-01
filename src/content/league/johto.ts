@@ -1,4 +1,4 @@
-import { rollTable } from "../author";
+import { clock, hold, rollTable } from "../author";
 import {
   champion,
   d20,
@@ -18,7 +18,7 @@ export const johto: Region = {
       "falkner",
       "Falkner",
       "Zephyr",
-      "Drink 3 standing on one foot. Touch down before you finish and you lose: drink 3 more.",
+      "Falkner's roost: drink 3 standing on one foot. Touch down early: drink 3 more.",
     ),
     leader(
       1,
@@ -64,28 +64,35 @@ export const johto: Region = {
       "morty",
       "Morty",
       "Fog",
-      "Morty's Gastly stares. Out-stare the player opposite you. Blink first: drink 4.",
+      "Morty's Gastly stares. Keep both eyes open for 20 seconds. Blink early: drink 4.",
+      hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 4."),
     ),
     leader(
       4,
       "chuck",
       "Chuck",
       "Storm",
-      "Arm-wrestle the strongest player. Loser drinks 6. If they refuse, they drink 6.",
+      "Chuck's dojo: hold a push-up halfway down for 15 seconds. Drop or lock arms: drink 6.",
+      hold(15, "Time! Held halfway? Safe. Dropped or locked arms? Drink 6."),
     ),
     leader(
       5,
       "jasmine",
       "Jasmine",
       "Mineral",
-      "Hold a full drink at arm's length, 30 seconds. Lower it: finish it. Win: give 4.",
+      "Hold a full drink straight out at arm's length for 30 seconds. Lower it: finish it.",
+      hold(
+        30,
+        "Time! Held it straight out? Safe. Lowered or bent elbow? Finish it.",
+      ),
     ),
     leader(
       6,
       "pryce",
       "Pryce",
       "Glacier",
-      "Pryce's ice bath. Chug a full glass of ice water without stopping. Stop for air: drink 5.",
+      "Pryce's freeze: hold a wall-sit with arms straight out for 25 seconds. Drop: drink 5.",
+      hold(25, "Time! Held the wall-sit? Safe. Dropped early? Drink 5."),
     ),
     leader(
       7,
@@ -110,13 +117,18 @@ export const johto: Region = {
       "will",
       "Will",
       "Psychic",
-      "Your right neighbor thinks of a number from 1 to 10. Guess it in three; each miss: drink 2.",
+      "Will's trance: count up by sevens from 7 to 70 in 15 seconds. Slip: drink 5.",
+      clock(
+        15,
+        "Time! Hit 70 with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "karen",
       "Karen",
       "Dark",
-      "Tell the table something you've never told them, or finish your drink.",
+      "Karen's test: name 5 Dark-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 5 Dark-types? Safe. Fell short? Drink 5."),
     ),
   ],
 

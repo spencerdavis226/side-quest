@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -39,7 +40,8 @@ export const alola: Region = {
       "Hala",
       "Kahuna",
       "Fightinium Z",
-      "Hala's sumo: palm-push your right neighbor. Move a foot first: drink 5.",
+      "Hala's sumo stance: hold a deep squat for 25 seconds. Stand early: drink 5.",
+      hold(25, "Time! Held the squat? Safe. Stood early? Drink 5."),
     ),
     islandTrial(
       2,
@@ -47,7 +49,8 @@ export const alola: Region = {
       "Lana",
       "Trial Captain",
       "Waterium Z",
-      "Lana lies. Tell two truths and a lie. The table spots the lie: drink 5.",
+      "Lana's catch: name 7 Water-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 7 Water-types? Safe. Fell short? Drink 5."),
     ),
     islandTrial(
       3,
@@ -72,7 +75,8 @@ export const alola: Region = {
       "Mallow",
       "Trial Captain",
       "Grassium Z",
-      "Mallow's cooking: splash three players' drinks into yours, then down it. Gag: drink 6.",
+      "Mallow's kitchen: name 7 real spices or herbs in 12 seconds. Fall short: drink 6.",
+      clock(12, "Time! Named 7 spices or herbs? Safe. Fell short? Drink 6."),
     ),
     islandTrial(
       5,
@@ -96,7 +100,7 @@ export const alola: Region = {
       "Nanu",
       "Kahuna",
       "Darkinium Z",
-      "Nanu's a lazy cop. Get someone to confess a crime in 30 seconds or drink 6.",
+      "Nanu's test: eyes shut, spell 'Persian' backwards, no restarts. Misspell: drink 6.",
     ),
     islandTrial(
       7,
@@ -122,13 +126,18 @@ export const alola: Region = {
       "acerola",
       "Acerola",
       "Ghost",
-      "Hide your drink. Your left neighbor hunts it for 15 seconds. Found: drink 5.",
+      "Acerola's test: count down from 50 by sevens to 1 in 20 seconds. Slip: drink 5.",
+      clock(
+        20,
+        "Time! Reached 1 with no slips? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "kahili",
       "Kahili",
       "Flying",
-      "Kahili golfs. Mime a full swing, then name three birds in 5 seconds. Fall short: drink 5.",
+      "Kahili's birdie: name 6 real birds in 10 seconds. Fall short: drink 5.",
+      clock(10, "Time! Named 6 birds? Safe. Fell short? Drink 5."),
     ),
     eliteFour(
       "molayne",

@@ -1,4 +1,5 @@
-import type { CardDefinition, Phase } from "../../game/types";
+import type { CardDefinition, Phase, TimerDefinition } from "../../game/types";
+import { clock, hold } from "../author";
 import { naturalDice } from "../naturals";
 import { moves, pair, vs, type Roll } from "./journey";
 import { HIDEOUT_BOSS_NEED, RIVAL_NEED } from "./journey";
@@ -13,8 +14,8 @@ import { CHAMPION_NEED, GYM_NEED, LEGENDARY_NEED } from "./shared";
 
 type Beat = (need: number) => Phase;
 const duel =
-  (rules: string): Beat =>
-  () => ({ rules });
+  (rules: string, timer?: TimerDefinition): Beat =>
+  () => ({ rules, ...(timer ? { timer } : {}) });
 const roll =
   (rules: string, fight: Roll): Beat =>
   (need) => ({ rules, dice: naturalDice(fight(need)) });
@@ -29,7 +30,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // Legendaries: the catch (every last beat since 2026-11-02).
   "legendary-articuno": [
     duel(
-      "It's weakened. Throw a ball: name three Ice-type Pokémon in ten seconds. Fall short: drink 4.",
+      "It's weakened. Name 4 Ice-type Pokémon in 12 seconds to catch it. Fall short: drink 4.",
+      clock(12, "Time! Named 4 Ice-types? Caught. Fell short? Drink 4."),
     ),
   ],
   "legendary-zapdos": [
@@ -43,12 +45,14 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-moltres": [
     duel(
-      "Catch it before it burns out: name eight Fire-type Pokémon in 20 seconds. Fall short: drink 4.",
+      "Catch it before it burns out: name 7 Fire-type Pokémon in 20 seconds. Fall short: drink 4.",
+      clock(20, "Time! Named 7 Fire-types? Caught. Fell short? Drink 4."),
     ),
   ],
   "legendary-mewtwo": [
     duel(
-      "It's tired. Out-stare your left neighbor and the ball holds. Look away first: drink 4.",
+      "Mewtwo locks eyes. Don't blink for 20 seconds to hold the ball. Blink early: drink 4.",
+      hold(20, "Time! Zero blinks? Caught. Blinked early? Drink 4."),
     ),
   ],
   "legendary-mew": [
@@ -63,7 +67,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-lugia": [
     duel(
-      "Catch it under the waves: hold your breath while the table counts to 15. Gasp early: drink 4.",
+      "Catch it under the waves: hold your breath for 20 seconds. Breathe early: drink 4.",
+      hold(20, "Time! Held all 20 seconds? Caught. Breathed early? Drink 4."),
     ),
   ],
   "legendary-ho-oh": [
@@ -77,12 +82,13 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-beasts": [
     duel(
-      "Suicune stops to drink. Left neighbor holds out two fists; one hides the ball. Wrong fist: drink 4.",
+      "Suicune stops to drink. Eyes shut, spell 'Suicune' backwards, no restarts. Miss: drink 4.",
     ),
   ],
   "legendary-celebi": [
     duel(
-      "Throw the ball back in time: say the alphabet from Z back to P, no stops. Stumble: drink 4.",
+      "Throw back in time: say the alphabet from Z back to P in 10 seconds. Slip: drink 4.",
+      clock(10, "Time! Hit P cleanly? Caught. Slipped or timed out? Drink 4."),
     ),
   ],
   "legendary-eon-duo": [
@@ -93,7 +99,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-deoxys": [
     duel(
-      "It changes forme mid-throw. Hold a pose while the table counts to 15 to catch it. Break: drink 4.",
+      "Deoxys shifts forme. Stand on one foot, eyes shut, for 15 seconds. Drop: drink 4.",
+      hold(15, "Time! Held steady? Caught. Touched down or peeked? Drink 4."),
     ),
   ],
   "legendary-groudon": [
@@ -104,22 +111,29 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-kyogre": [
     duel(
-      "Drain the sea and it's yours: chug while the table counts to five. Stop early: drink 4.",
+      "Drain the sea: chug continuously for 5 seconds on the clock. Stop early: drink 4.",
+      hold(5, "Time! Chugged all 5 seconds? Caught. Stopped early? Drink 4."),
     ),
   ],
   "legendary-rayquaza": [
     duel(
-      "Ride it to the ball: balance your drink on your head while the table counts to 10. Drop: drink 4.",
+      "Balance your drink on your head, hands off, for 10 seconds. Drop or spill: drink 4.",
+      hold(10, "Time! Balanced all 10 seconds? Caught. Dropped? Drink 4."),
     ),
   ],
   "legendary-regi-trio": [
     duel(
-      "Registeel wakes. Spell its name backwards in ten seconds to catch it. Fail: drink 4.",
+      "Registeel wakes. Eyes shut, spell 'Registeel' backwards in 10 seconds. Miss: drink 4.",
+      clock(
+        10,
+        "Time! Spelled it backwards? Caught. Missed or timed out? Drink 4.",
+      ),
     ),
   ],
   "legendary-dialga": [
     duel(
-      "Stop time and throw: freeze mid-sip while the table counts to ten. Move: drink 4.",
+      "Stop time: hold your drink straight out at arm's length for 20 seconds. Drop: drink 4.",
+      hold(20, "Time! Held it steady? Caught. Lowered early? Drink 4."),
     ),
   ],
   "legendary-palkia": [
@@ -133,12 +147,16 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-giratina": [
     duel(
-      "Throw it backwards: say your name backwards three times fast. Stumble: drink 4.",
+      "Eyes shut, spell your own first and last name backwards cleanly. Miss a letter: drink 4.",
     ),
   ],
   "legendary-darkrai": [
     duel(
-      "Catch it in your dream: eyes shut, name every player in order around the table. Miss one: drink 4.",
+      "Say a real word for each letter of DREAM in order in 10 seconds. Slip: drink 4.",
+      clock(
+        10,
+        "Time! Finished D-R-E-A-M? Caught. Slipped or timed out? Drink 4.",
+      ),
     ),
   ],
   "legendary-arceus": [
@@ -153,12 +171,17 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-reshiram": [
     duel(
-      "The truth catches it: the table asks you one question, and you answer it honestly. Refuse: drink 4.",
+      "Touch four walls and sit back down in 12 seconds to catch Reshiram. Late: drink 4.",
+      clock(12, "Time! Touched 4 walls and sat? Caught. Late? Drink 4."),
     ),
   ],
   "legendary-zekrom": [
     duel(
-      "Pitch why Zekrom should join you, ten seconds. The table votes. No: drink 4.",
+      "Say a real word for each letter of SPARK in order in 10 seconds. Slip: drink 4.",
+      clock(
+        10,
+        "Time! Finished S-P-A-R-K? Caught. Slipped or timed out? Drink 4.",
+      ),
     ),
   ],
   "legendary-xerneas": [
@@ -172,22 +195,25 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-yveltal": [
     duel(
-      "Play dead until it lands by the ball: stay still while the table counts to 15. Move: drink 4.",
+      "Yveltal drains you: hold a plank for 25 seconds to catch it. Knees drop: drink 4.",
+      hold(25, "Time! Held the plank? Caught. Dropped early? Drink 4."),
     ),
   ],
   "legendary-tapu-koko": [
     duel(
-      "Earn its respect and it joins you: ten push-ups or ten squats, your pick, now. Quit: drink 4.",
+      "Tapu Koko's trial: do 12 push-ups in 20 seconds to catch it. Fall short: drink 4.",
+      clock(20, "Time! Hit 12 push-ups? Caught. Fell short? Drink 4."),
     ),
   ],
   "legendary-necrozma": [
     duel(
-      "Eyes still shut, throw true: clink glasses with your left neighbor on the first try. Miss: drink 4.",
+      "Spin 3 times, shut your eyes, and touch your nose with your left pinky. Miss: drink 4.",
     ),
   ],
   "legendary-zacian": [
     duel(
-      "Fetch: the table hides your phone while you look away. Find it in 30 seconds or drink 4.",
+      "Zacian's blade: name 6 medieval weapons in 12 seconds to catch it. Fall short: drink 4.",
+      clock(12, "Time! Named 6 weapons? Caught. Fell short? Drink 4."),
     ),
   ],
   "legendary-eternatus": [
@@ -198,7 +224,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "legendary-koraidon": [
     duel(
-      "Hold the wheelie and it's yours: lean back, arms out, while the table counts to ten. Fall: drink 4.",
+      "Koraidon revs up: hold a wall-sit for 25 seconds, thighs parallel. Drop: drink 4.",
+      hold(25, "Time! Held the wall-sit? Caught. Stood early? Drink 4."),
     ),
   ],
   "legendary-miraidon": [
@@ -311,7 +338,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // The villains' bosses.
   "boss-giovanni": [
     duel(
-      "He stands up. Staring contest with your left neighbor, playing Giovanni. Blink first: drink 4.",
+      "Giovanni stares you down. Keep both eyes open for 20 seconds. Blink early: drink 4.",
+      hold(20, "Time! Zero blinks? Safe. Blinked early? Drink 4."),
     ),
   ],
   "boss-maxie": [
@@ -322,26 +350,39 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "boss-archie": [
     duel(
-      "Rain Dance: dance for ten seconds like it's pouring. The table votes. Weak: drink 4.",
+      "Archie's tide: name 6 real seas or oceans in 12 seconds. Fall short: drink 4.",
+      clock(12, "Time! Named 6 seas or oceans? Safe. Fell short? Drink 4."),
     ),
   ],
   "boss-cyrus": [
     duel(
-      "No emotions: the table has ten seconds to make you smile. Smile: drink 4.",
+      "Cyrus's cosmos: name all 8 planets in order from the Sun in 12 seconds. Slip: drink 4.",
+      clock(
+        12,
+        "Time! Named all 8 in order? Safe. Slipped or timed out? Drink 4.",
+      ),
     ),
   ],
   "boss-ghetsis": [
     duel(
-      "Prove you're not trash: name three things you're good at in ten seconds. Fall short: drink 4.",
+      "Ghetsis's test: say the alphabet from Z to A in 20 seconds. Slip: drink 4.",
+      clock(
+        20,
+        "Time! Hit A with no slips? Safe. Slipped or timed out? Drink 4.",
+      ),
     ),
   ],
   "boss-lysandre": [
     duel(
-      "Describe your beautiful world in one sentence. The table votes. Ugly: drink 4.",
+      "Lysandre's eye: name 6 real gemstones in 12 seconds. Fall short: drink 4.",
+      clock(12, "Time! Named 6 gemstones? Safe. Fell short? Drink 4."),
     ),
   ],
   "boss-guzma": [
-    duel("Arm wrestle your left neighbor, playing Guzma. Lose: drink 4."),
+    duel(
+      "Guzma's brawl: do 12 push-ups in 20 seconds. Fall short: drink 4.",
+      clock(20, "Time! Hit 12 push-ups? Safe. Fell short? Drink 4."),
+    ),
   ],
   "boss-rose": [
     roll(
@@ -351,7 +392,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "boss-cassiopeia": [
     duel(
-      "Plot twist: tell the table one thing about you nobody here knows. Refuse: drink 4.",
+      "Cassiopeia's code: name 5 Eevee evolutions in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 5 Eeveelutions? Safe. Fell short? Drink 4."),
     ),
   ],
   // Gyms 5 to 8 (2026-10-25): the leader opens, then sends out their ace.
@@ -395,7 +437,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       4,
       duel(
-        "Clay sends out Excadrill. Name five things buried in a mine in ten seconds. Fall short: drink 4.",
+        "Excadrill enters. Name 6 real metals or ores in 12 seconds. Fall short: drink 4.",
+        clock(12, "Time! Named 6 metals or ores? Safe. Fell short? Drink 4."),
       ),
     ),
   ],
@@ -403,7 +446,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       4,
       duel(
-        "Clemont sends out Heliolisk. Explain a gadget in your pocket like a scientist. Laugh: drink 4.",
+        "Heliolisk enters. Name 6 elements on the periodic table in 12 seconds. Miss: drink 4.",
+        clock(12, "Time! Named 6 elements? Safe. Fell short? Drink 4."),
       ),
     ),
   ],
@@ -429,7 +473,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       4,
       duel(
-        "Larry sends out Staraptor. Mime a whole lunch break in ten seconds. Boring: drink 4.",
+        "Staraptor enters. Name 6 fast-food chains in 10 seconds. Fall short: drink 4.",
+        clock(10, "Time! Named 6 chains? Safe. Fell short? Drink 4."),
       ),
     ),
   ],
@@ -464,7 +509,7 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       5,
       duel(
-        "Byron sends out Bastiodon. Out-flex your left neighbor; the table judges. Lose: drink 4.",
+        "Bastiodon enters. Eyes shut, spell 'Bastiodon' backwards, no restarts. Miss: drink 4.",
       ),
     ),
   ],
@@ -472,7 +517,11 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       5,
       duel(
-        "Skyla sends out Swanna. Flap like a swan while the table counts to ten. Stop: drink 4.",
+        "Swanna enters. Stand on one foot, eyes shut, for 12 seconds. Touch down: drink 4.",
+        hold(
+          12,
+          "Time! Balanced all 12 seconds? Safe. Touched down or peeked? Drink 4.",
+        ),
       ),
     ),
   ],
@@ -489,7 +538,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       5,
       duel(
-        "Olivia sends out Lycanroc. Howl a breakup song for five seconds. Laugh: drink 4.",
+        "Lycanroc howls. Hold one continuous note for 12 seconds, no breath. Break: drink 4.",
+        hold(12, "Time! Held all 12 seconds? Safe. Broke early? Drink 4."),
       ),
     ),
   ],
@@ -497,7 +547,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       5,
       duel(
-        "Gordie sends out Coalossal. Name five rocks in ten seconds. Fall short: drink 4.",
+        "Coalossal enters. Name 5 real rock types or minerals in 12 seconds. Miss: drink 4.",
+        clock(12, "Time! Named 5 rocks or minerals? Safe. Fell short? Drink 4."),
       ),
     ),
   ],
@@ -532,7 +583,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       6,
       duel(
-        "Lunatone and Solrock spin. You and your partner say one word on three. Mismatch: you both drink 3.",
+        "Lunatone and Solrock spin. Count up by 6s from 6 to 60 in 15 seconds. Slip: drink 4.",
+        clock(15, "Time! Hit 60 cleanly? Safe. Slipped or timed out? Drink 4."),
       ),
     ),
   ],
@@ -558,7 +610,7 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       6,
       duel(
-        "Olympia sends out Meowstic. Predict who at the table speaks next. Wrong: drink 4.",
+        "Meowstic enters. Eyes shut, spell 'Meowstic' backwards, no restarts. Miss: drink 4.",
       ),
     ),
   ],
@@ -584,7 +636,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       6,
       duel(
-        "Tulip sends out Florges. Compliment the makeup your left neighbor mimed, sincerely. Laugh: drink 4.",
+        "Florges enters. Name 6 real flowers in 10 seconds. Fall short: drink 4.",
+        clock(10, "Time! Named 6 flowers? Safe. Fell short? Drink 4."),
       ),
     ),
   ],
@@ -592,7 +645,7 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        "Giovanni sends out Nidoking. Beg for mercy in one sentence; the table votes. No mercy: drink 5.",
+        "Nidoking enters. Eyes shut, spell 'Nidoking' backwards, no restarts. Miss: drink 5.",
       ),
     ),
   ],
@@ -600,7 +653,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        "Clair sends out Kingdra. Tell her she's right again, in rhyme. Stumble: drink 5.",
+        "Kingdra enters. Say 5 words that rhyme with 'scale' in 10 seconds. Miss: drink 5.",
+        clock(10, "Time! Hit 5 real rhymes? Safe. Fell short? Drink 5."),
       ),
     ),
   ],
@@ -617,7 +671,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        'Volkner sends out Electivire. Tell a fun fact that gets a "whoa." Nobody says it: drink 5.',
+        "Electivire enters. Name 6 things that plug into a wall in 10 seconds. Miss: drink 5.",
+        clock(10, "Time! Named 6 plug-in items? Safe. Fell short? Drink 5."),
       ),
     ),
   ],
@@ -625,7 +680,11 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        "Drayden sends out Haxorus. Keep your campaign promise now, or drink 5.",
+        "Haxorus enters. Count down from 64 by fours to 20 in 15 seconds. Slip: drink 5.",
+        clock(
+          15,
+          "Time! Reached 20 cleanly? Safe. Slipped or timed out? Drink 5.",
+        ),
       ),
     ),
   ],
@@ -642,7 +701,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        "Hapu sends out Mudsdale. Gallop around the table and back. Refuse: drink 5.",
+        "Mudsdale enters. Do 15 high-knees in 12 seconds. Fall short: drink 5.",
+        clock(12, "Time! Hit 15 high-knees? Safe. Fell short? Drink 5."),
       ),
     ),
   ],
@@ -650,7 +710,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
     atTier(
       7,
       duel(
-        "Raihan sends out Duraludon. Take a group selfie in ten seconds. Anyone missing from it: drink 5.",
+        "Duraludon enters. Take a group selfie with everyone in frame in 10s. Miss: drink 5.",
+        clock(10, "Time! Everyone in the photo? Safe. Missing someone? Drink 5."),
       ),
     ),
   ],
@@ -666,7 +727,8 @@ const beats: Readonly<Record<string, Beat[]>> = {
   // The rival on Victory Road.
   "rival-blue": [
     duel(
-      "His second Pokémon. Rock, paper, scissors with your left neighbor, playing Blue. Lose: drink 3.",
+      "Blue's test: name 6 Kanto Pokémon in 10 seconds. Fall short: drink 3.",
+      clock(10, "Time! Named 6 Kanto Pokémon? Safe. Fell short? Drink 3."),
     ),
   ],
   "rival-silver": [
@@ -685,21 +747,26 @@ const beats: Readonly<Record<string, Beat[]>> = {
   ],
   "rival-wally": [
     duel(
-      "Wally needs a pep talk. Give your left neighbor one for ten seconds; they judge it. Flat: drink 3.",
+      "Wally's Gardevoir: eyes shut, spell 'Gardevoir' backwards, no restarts. Miss: drink 3.",
     ),
   ],
   "rival-barry": [
     duel(
-      "Pay the fine in compliments: three to your left neighbor in ten seconds. Fall short: drink 3.",
+      "Barry's fine: do 15 jumping jacks in 15 seconds. Fall short: drink 3.",
+      clock(15, "Time! Hit 15 jumping jacks? Safe. Fell short? Drink 3."),
     ),
   ],
   "rival-hop": [
     duel(
-      "Hop wants a better curry. Name five curry ingredients in ten seconds. Fall short: drink 3.",
+      "Hop's curry: name 5 real curry ingredients in 10 seconds. Fall short: drink 3.",
+      clock(10, "Time! Named 5 ingredients? Safe. Fell short? Drink 3."),
     ),
   ],
   "rival-nemona": [
-    duel("One more! Ten jumping jacks while the table counts. Stop: drink 3."),
+    duel(
+      "Nemona wants more: do 12 lunges in 20 seconds. Fall short: drink 3.",
+      clock(20, "Time! Hit 12 lunges? Safe. Fell short? Drink 3."),
+    ),
   ],
 };
 

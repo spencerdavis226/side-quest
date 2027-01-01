@@ -39,6 +39,7 @@ export function kind(c: CardDefinition): string {
   if (c.press) return "push your luck";
   if (c.offers) return "choice";
   if (c.secret) return "secret";
+  if (c.battle && !c.dice) return "table fight";
   if (c.timer) return "timer";
   if (c.strike) return "strike";
   if (c.dice)

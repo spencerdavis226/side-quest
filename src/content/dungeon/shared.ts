@@ -203,10 +203,11 @@ export const pair =
     return doubles ? { ...dice, doubles, doublesWin: true } : dice;
   };
 
-type Stakes = { loot?: Loot; jinx?: Jinx };
-const stakes = ({ loot, jinx }: Stakes) => ({
+type Stakes = { loot?: Loot; jinx?: Jinx; timer?: TimerDefinition };
+const stakes = ({ loot, jinx, timer }: Stakes) => ({
   ...(loot ? { reward: { loot } } : {}),
   ...(jinx ? { jinx } : {}),
+  ...(timer ? { timer } : {}),
 });
 
 const room = (

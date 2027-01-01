@@ -1,4 +1,5 @@
 import type { CardDefinition } from "../../game/types";
+import { clock } from "../author";
 import {
   ace,
   catchable,
@@ -137,7 +138,8 @@ const route1: CardDefinition[] = [
     0,
     "route-bug-catcher",
     "Bug Catcher",
-    "A kid with a bug net bets you can't name five bug Pokémon in 10 seconds. Lose: drink 2.",
+    "Bug Catcher bets you can't name 5 Bug-type Pokémon in 12 seconds. Fall short: drink 2.",
+    clock(12, "Time! Named 5 Bug-types? Safe. Fell short? Drink 2."),
   ),
   hazard(
     0,
@@ -312,7 +314,8 @@ const route2: CardDefinition[] = [
     1,
     "route-picnicker",
     "Picnicker Gina",
-    "Picnicker Gina dares you to eat something off the floor. Do it or drink 3.",
+    "Picnicker Gina's basket: name 6 fruits in 8 seconds. Fall short: drink 3.",
+    clock(8, "Time! Named 6 fruits? Safe. Fell short? Drink 3."),
   ),
   hazard(
     1,
@@ -509,7 +512,7 @@ const route3: CardDefinition[] = [
     2,
     "route-juggler",
     "Juggler Rico",
-    "Juggler Rico juggles three Voltorb. Mime juggling them for 5 seconds without laughing, or drink 3.",
+    "Juggler Rico's trick: say 'toy boat' five times clean with no slips. Trip up: drink 3.",
   ),
   // A loss lays Meowth's catchphrase.
   {
@@ -718,7 +721,7 @@ const route4: CardDefinition[] = [
     3,
     "route-psychic",
     "Psychic Tyron",
-    "Think of a number from 1 to 5. Your left neighbor guesses. They get it: you drink 3.",
+    "Psychic Tyron's test: eyes shut, spell 'Alakazam' backwards, no restarts. Miss: drink 3.",
   ),
   hazard(
     3,
@@ -893,7 +896,8 @@ const route5: CardDefinition[] = [
     4,
     "route-black-belt",
     "Black Belt Kenji",
-    "Black Belt Kenji wants 20 push-ups. Everyone counts. Fall short: drink 3.",
+    "Black Belt Kenji wants 15 push-ups in 25 seconds. Fall short: drink 3.",
+    clock(25, "Time! Hit 15 push-ups? Safe. Fell short? Drink 3."),
   ),
   hazard(
     4,
@@ -1086,7 +1090,8 @@ const route6: CardDefinition[] = [
     5,
     "route-fisherman",
     "Fisherman Ned",
-    "Your left neighbor plays Fisherman Ned and tells a fish story. Top it. Ned wins the vote: drink 4.",
+    "Fisherman Ned's haul: name 6 real ocean creatures in 10s. Fall short: drink 4.",
+    clock(10, "Time! Named 6 ocean creatures? Safe. Fell short? Drink 4."),
   ),
   // Every win finds the Master Ball (2026-11-01, owner: "add a master ball
   // item").
@@ -1293,7 +1298,7 @@ const route7: CardDefinition[] = [
     6,
     "route-sage",
     "Sage Li",
-    "Sage Li tests your balance: drink 2 on one foot with your eyes shut. Wobble: drink 4.",
+    "Sage Li's balance: drink 2 on one foot, eyes shut. Touch down or peek: drink 4.",
   ),
   hazard(
     6,
@@ -1494,7 +1499,8 @@ const route8: CardDefinition[] = [
     7,
     "route-pokemaniac",
     "PokéManiac Ed",
-    "PokéManiac Ed dares you to name 10 Pokémon in 15 seconds. Miss: drink 4.",
+    "PokéManiac Ed dares you to name 10 Pokémon in 15 seconds. Fall short: drink 4.",
+    clock(15, "Time! Named 10 Pokémon? Safe. Fell short? Drink 4."),
   ),
   hazard(
     7,

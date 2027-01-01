@@ -1,4 +1,4 @@
-import { flip } from "../author";
+import { clock, flip, hold } from "../author";
 import {
   gamble,
   ambush,
@@ -79,12 +79,17 @@ export const mines: FloorCards = {
       "The Rock Troll",
       "A rock troll wants a flex-off. Everyone flexes; the table picks the weakest flex. They drink 3.",
     ),
-    // A table duel.
     trial(
       4,
       "hungry-goblin",
       "The Hungry Goblin",
-      "You and your left neighbor race to mime eating a loaf. The table calls the slower: drink 4.",
+      "Feed the goblin: recite everyone's drink in seat order in 15s. Miss one: drink 4.",
+      {
+        timer: clock(
+          15,
+          "Time! Named everyone's drink? Safe. Missed one? Drink 4.",
+        ),
+      },
     ),
     monster(
       4,
@@ -135,12 +140,11 @@ export const mines: FloorCards = {
         ),
       },
     ),
-    // A table duel.
     trial(
       4,
       "echo-cave",
       "The Echo Cave",
-      "Your right neighbor echoes everything you say for 20 seconds. You laugh first: drink 4.",
+      "The cave mocks you. Say 'unique New York' five times clean. Trip up: drink 4.",
       {
         jinx: {
           name: "Bat Signal",
@@ -152,25 +156,41 @@ export const mines: FloorCards = {
       4,
       "troll-stench",
       "Troll Stench",
-      "Hold your nose and describe your day for 30 seconds. Let go: drink 4.",
+      "Outrun the troll's fart: do 12 push-ups in 20 seconds. Fall short: drink 4.",
+      { timer: clock(20, "Time! Hit 12 push-ups? Safe. Fell short? Drink 4.") },
     ),
     trial(
       4,
       "crawlspace",
       "The Crawlspace",
-      "Crawl under the table and out the other side without touching a leg. Touch one: drink 4.",
+      "Tunnel squeeze: hold a V-sit, feet off the floor, for 20 seconds. Drop: drink 4.",
+      {
+        timer: hold(20, "Time! Feet stayed up? Safe. Touched down early? Drink 4."),
+      },
     ),
     trial(
       4,
       "spell-the-mine",
       "Spell the Mine",
-      "Say a word starting with each letter of GOBLIN, in order, in 10 seconds. Stumble: drink 4.",
+      "Say a real word for each letter of GOBLIN in order in 10 seconds. Slip: drink 4.",
+      {
+        timer: clock(
+          10,
+          "Time! Finished G-O-B-L-I-N? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     trial(
       4,
       "mine-cart-race",
       "Mine Cart Race",
-      "Race your left neighbor: take a sip, then say 'cart' three times. Slower: drink 4.",
+      "Count the ore carts: count down from 40 by fours to 0 in 15s. Slip: drink 4.",
+      {
+        timer: clock(
+          15,
+          "Time! Hit 0 cleanly? Safe. Slipped or timed out? Drink 4.",
+        ),
+      },
     ),
     // A hidden fuse.
     {
@@ -255,7 +275,10 @@ export const mines: FloorCards = {
       4,
       "hold-your-breath",
       "Hold Your Breath",
-      "Hold your breath for 20 seconds while the table describes troll breath. Gasp early: drink 4.",
+      "Choke down the fumes: hold your breath for 25 seconds. Breathe early: drink 4.",
+      {
+        timer: hold(25, "Time! Held all 25 seconds? Safe. Breathed early? Drink 4."),
+      },
     ),
     trap(
       4,

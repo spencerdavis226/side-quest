@@ -240,6 +240,24 @@ const situations: [string, GameConfig, Find][] = [
   // The 2026-10-25 overhaul: a boss on a later beat, as a duel, and as the
   // beat Previous Card shows; the League's catch and a Champion's ace.
   [
+    "league-timed-battle",
+    league,
+    (s) =>
+      s.phase === "revealed" &&
+      !!currentCard(s).battle &&
+      !currentCard(s).dice &&
+      !!currentCard(s).timer,
+  ],
+  [
+    "crawl-timed-trial",
+    crawl,
+    (s) =>
+      s.phase === "revealed" &&
+      !!currentCard(s).battle &&
+      !currentCard(s).dice &&
+      !!currentCard(s).timer,
+  ],
+  [
     "crawl-boss-duel-beat",
     crawl,
     (s) =>

@@ -1,4 +1,4 @@
-import { rollTable } from "../author";
+import { clock, hold, rollTable } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -21,7 +21,8 @@ export const hoenn: Region = {
       "roxanne",
       "Roxanne",
       "Stone",
-      "Name 8 Pokémon types in 10 seconds. Miss any and you lose: drink 2 per miss.",
+      "Roxanne's quiz: name 8 Pokémon types in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 8 types? Safe. Fell short? Drink 4."),
     ),
     leader(
       1,
@@ -29,6 +30,7 @@ export const hoenn: Region = {
       "Brawly",
       "Knuckle",
       "Brawly wants 10 push-ups in 20 seconds. Fall short: drink 6.",
+      clock(20, "Time! Hit 10 push-ups? Safe. Fell short? Drink 6."),
     ),
     leader(
       2,
@@ -75,14 +77,16 @@ export const hoenn: Region = {
       "norman",
       "Norman",
       "Balance",
-      "Your dad Norman is disappointed. Make the table laugh in 30 seconds or drink 6.",
+      "Norman's test: name 8 Normal-type Pokémon in 15 seconds. Fall short: drink 6.",
+      clock(15, "Time! Named 8 Normal-types? Safe. Fell short? Drink 6."),
     ),
     leader(
       5,
       "winona",
       "Winona",
       "Feather",
-      "Drink 4 standing on a chair, flapping like a bird. Wobble off or spill: finish your drink.",
+      "Winona's perch: balance on tiptoes, arms overhead, for 20 seconds. Heels drop: drink 5.",
+      hold(20, "Time! Stayed on tiptoes? Safe. Heels touched down? Drink 5."),
     ),
     leader(
       6,
@@ -113,7 +117,7 @@ export const hoenn: Region = {
       "wallace",
       "Wallace",
       "Rain",
-      "Cross the room heel to toe, drink balanced on your head. Spill or wobble: finish it.",
+      "Walk heel-to-toe across the room, drink on your head. Drop or spill: finish it.",
     ),
   ],
 
@@ -133,7 +137,7 @@ export const hoenn: Region = {
       "phoebe",
       "Phoebe",
       "Ghost",
-      "Shut your eyes while someone swaps drinks with you. Guess who. Wrong: drink 4 of theirs.",
+      "Phoebe's seance: eyes shut, spell 'Dusclops' backwards, no restarts. Misspell: drink 5.",
     ),
     eliteFour(
       "glacia",

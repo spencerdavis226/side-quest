@@ -1,3 +1,4 @@
+import { clock, hold } from "../author";
 import {
   CHAMPION_NEED,
   champion,
@@ -20,7 +21,11 @@ export const unova: Region = {
       "striaton-trio",
       "Cilan, Chili & Cress",
       "Trio",
-      "Waiters' test: recite everyone's drink in seat order. Each miss: drink 2. Two misses lose.",
+      "Waiters' test: recite everyone's drink in seat order in 15 seconds. Miss one: drink 4.",
+      clock(
+        15,
+        "Time! Named every drink in order? Safe. Missed one? Drink 4.",
+      ),
     ),
     leader(
       1,
@@ -42,14 +47,16 @@ export const unova: Region = {
       "burgh",
       "Burgh",
       "Insect",
-      "Burgh's art test: finger-draw a bug on your neighbor's back. They can't name it: drink 4.",
+      "Burgh's field guide: name 6 real insects in 10 seconds. Fall short: drink 4.",
+      clock(10, "Time! Named 6 insects? Safe. Fell short? Drink 4."),
     ),
     leader(
       3,
       "elesa",
       "Elesa",
       "Bolt",
-      "Elesa wants a runway walk. Strut to the door and back. Table scores you under 7/10: drink 5.",
+      "Elesa's spotlight: name 6 Electric-type Pokémon in 15 seconds. Fall short: drink 5.",
+      clock(15, "Time! Named 6 Electric-types? Safe. Fell short? Drink 5."),
     ),
     leader(
       4,
@@ -87,7 +94,8 @@ export const unova: Region = {
       "brycen",
       "Brycen",
       "Freeze",
-      "Brycen was a movie star. Act out a movie. Table can't name it in 20 seconds: drink 6.",
+      "Brycen's audition: name 6 action movies in 12 seconds. Fall short: drink 6.",
+      clock(12, "Time! Named 6 action movies? Safe. Fell short? Drink 6."),
     ),
     leader(
       7,
@@ -112,7 +120,11 @@ export const unova: Region = {
       "shauntal",
       "Shauntal",
       "Ghost",
-      "Shauntal writes smut. Narrate 20 seconds of it about two players. Stop: drink 5.",
+      "Say a real word for each letter of GHOST in order in 10 seconds. Slip: drink 5.",
+      clock(
+        10,
+        "Time! Finished G-H-O-S-T? Safe. Slipped or timed out? Drink 5.",
+      ),
     ),
     eliteFour(
       "grimsley",
@@ -133,7 +145,11 @@ export const unova: Region = {
       "caitlin",
       "Caitlin",
       "Psychic",
-      "Caitlin naps mid-battle. Fake-snore through a whole sip. Laugh or spill: drink 5.",
+      "Stand on one foot with your eyes shut for 15 seconds. Touch down or peek: drink 5.",
+      hold(
+        15,
+        "Time! Balanced eyes shut? Safe. Touched down or peeked? Drink 5.",
+      ),
     ),
     eliteFour(
       "marshal",

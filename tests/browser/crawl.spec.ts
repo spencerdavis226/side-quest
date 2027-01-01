@@ -229,7 +229,7 @@ test("a Hired Sword passes a lost fight's drinks to someone else", async ({
 test("a trial is settled with plaques; a loss costs hearts", async ({
   page,
 }, info) => {
-  await seed(page, reveal(crawlAt("dungeon.tomb-of-silence", STEP.floor2 + 1)));
+  await seed(page, reveal(crawlAt("dungeon.lichs-scribe", STEP.floor2 + 1)));
   await expect(
     page.getByRole("button", { name: "Won", exact: true }),
   ).toBeVisible();
@@ -1257,10 +1257,10 @@ test("a boss's next beat is a duel, and its felling win brings spoils", async ({
   );
   await page.locator(".game-card").click();
   await expect.poll(async () => (await saved(page)).quest.party.hits).toBe(1);
-  // The troll climbs back up: an arm-wrestle, settled by the table.
+  // The troll climbs back up: a solo binary balance challenge.
   await page.locator(".game-card").click();
   await expect(page.locator(".game-card")).toHaveAccessibleName(
-    /Arm-wrestle.*Choose Won or Lost/,
+    /Drink 3 on one foot.*Choose Won or Lost/,
   );
   await page.screenshot({ path: info.outputPath("duel-beat.png") });
   await page.getByRole("button", { name: "Won", exact: true }).click();
@@ -1409,3 +1409,117 @@ test("a decision taps the hidden haptic switch, and only it", async ({
   expect(seen.every((tag) => tag !== "LABEL" && tag !== "INPUT")).toBe(true);
   expect(seen.length).toBeGreaterThan(0);
 });
+
+test("a hold trial hides Won and Skip until the clock finishes, and Lost settles early", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await seed(
+    page,
+    reveal(crawlAt("dungeon.tomb-of-silence", STEP.floor2 + 1)),
+  );
+  const startClock = page
+    .locator(".card-choice")
+    .getByRole("button", { name: /Start the clock/ });
+  // Idle: Start the clock only (no Won, no Skip).
+  await expect(startClock).toBeVisible();
+  await expect(page.getByRole("button", { name: "Won", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
+  await startClock.click();
+
+  // Running: countdown + Lost only (Won locked).
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Won", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Lost", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("hold-trial-running.png") });
+
+  // Finish the 25s hold: step cleanly so the 1.6s TIME blast is still mounted.
+  for (let i = 0; i < 70; i++) {
+    if ((await page.getByRole("timer").count()) === 0) break;
+    await page.clock.runFor(400);
+  }
+  await expect(page.locator(".timer-blast.time")).toBeVisible();
+  await expect(page.locator(".game-card")).toHaveAccessibleName(
+    /Time! Held all 25 seconds\?.*Choose Won or Lost/,
+  );
+  await expect(page.getByRole("button", { name: "Won", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lost", exact: true })).toBeVisible();
+
+  // Reload to verify Lost settles immediately while running.
+  await seed(
+    page,
+    reveal(crawlAt("dungeon.tomb-of-silence", STEP.floor2 + 1)),
+  );
+  await startClock.click();
+  await page.getByRole("button", { name: "Lost", exact: true }).click();
+  await expect(meter(page)).toHaveAccessibleName(
+    new RegExp(`^Hearts: ${H - 2} of ${H}`),
+  );
+});
+
+test("a sprint trial fits 3 plaques cleanly at 320px and settles Won early", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.clock.install();
+  await seed(page, reveal(crawlAt("dungeon.sphinx", STEP.floor1 + 1)));
+  await page
+    .locator(".card-choice")
+    .getByRole("button", { name: /Start the clock/ })
+    .click();
+
+  const group = page.locator(".card-choice.verdict.timed-running.plaques-3");
+  await expect(group).toBeVisible();
+  const timerBox = await page.getByRole("timer").boundingBox();
+  const wonBox = await page
+    .getByRole("button", { name: "Won", exact: true })
+    .boundingBox();
+  const lostBox = await page
+    .getByRole("button", { name: "Lost", exact: true })
+    .boundingBox();
+  const cardBox = await page.locator(".game-card").boundingBox();
+  expect(timerBox && wonBox && lostBox && cardBox).toBeTruthy();
+  for (const box of [timerBox!, wonBox!, lostBox!]) {
+    expect(box.x).toBeGreaterThanOrEqual(cardBox!.x - 2);
+    expect(box.x + box.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 2);
+    expect(box.y + box.height).toBeLessThanOrEqual(cardBox!.y + cardBox!.height + 2);
+  }
+  await page.screenshot({ path: info.outputPath("sprint-trial-320.png") });
+
+  await page.getByRole("button", { name: "Won", exact: true }).click();
+  await expect.poll(async () => (await saved(page)).quest.step).toBe(
+    STEP.floor1 + 2,
+  );
+});
+
+test("winning a timed sprint boss beat early pauses the clock and hides Skip", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await seed(
+    page,
+    reveal(crawlAt("dungeon.robber-baron", STEP.boss1, { hits: 1 })),
+  );
+  await page
+    .locator(".card-choice")
+    .getByRole("button", { name: /Start the clock/ })
+    .click();
+  await expect(page.getByRole("timer")).toBeVisible();
+
+  await page.getByRole("button", { name: "Won", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Spoils" });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
+
+  // Advance well past 15s while SpoilsSheet is open: clock must stay paused.
+  await page.clock.runFor(20_000);
+  await expect(page.locator(".timer-blast.time")).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+  await sheet.locator(".spoils-row").first().click();
+  const s = await saved(page);
+  expect(s.quest.party.boons).toContain("dungeon.robber-baron#0");
+});
+

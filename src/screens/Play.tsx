@@ -56,6 +56,7 @@ import { cardPacks } from "../presentation/packs";
 import { CardFace } from "../components/Cards";
 import {
   CardActions,
+  CountdownLive,
   PointCountdown,
   TimerBlast,
   hasActions,
@@ -275,7 +276,8 @@ export function Play({
   const choice = !motion && awaitingChoice(session) ? card.dice!.choice! : null;
   // A battle without dice: the table says whether it won. The plaques
   // leave while a felling Won's stamp lands.
-  const verdict = !motion && awaitingVerdict(session) && !stampingNow;
+  const inVerdict = awaitingVerdict(session);
+  const verdict = !motion && inVerdict && !stampingNow;
   // A crawl's merchant or fork: one of its offers puts it aside.
   const offers = !motion && awaitingOffer(session) ? card.offers! : null;
   // A crawl's items that work on this card: a smoke bomb before a room fight,
@@ -654,10 +656,20 @@ export function Play({
     card,
     // One state per dealt card, like the rotator below.
     `${session.discarded}-${card.id}`,
+    stampingNow || ask,
   );
   const acting =
-    !motion && session.phase === "revealed" && hasActions(card, actions);
+    !motion &&
+    session.phase === "revealed" &&
+    !inVerdict &&
+    !rivalHold &&
+    hasActions(card, actions);
   const blocked = acting && actions.blocking;
+  const timedVerdict = verdict && card.timer?.kind === "countdown";
+  const timedIdle = timedVerdict && actions.timer.phase === "idle";
+  const timedRunning = timedVerdict && actions.timer.phase === "running";
+  const timedHold =
+    timedRunning && card.timer?.kind === "countdown" && !!card.timer.hold;
   // A lit fuse crawls round the card's edge; a blown one scorches it.
   const fuseCard = card.timer?.kind === "fuse" && session.phase === "revealed";
   const fuseLit = fuseCard && actions.timer.phase === "running";
@@ -1381,7 +1393,11 @@ export function Play({
                 : choice
                   ? `${card.title}. ${card.rules} Choose ${choice.skip} or ${choice.roll}.`
                   : verdict
-                    ? `${card.title}. ${card.rules} Choose Won or Lost.`
+                    ? timedIdle
+                      ? `${card.title}. ${card.rules} Start the clock.`
+                      : timedHold
+                        ? `${card.title}. ${card.rules} Hold until time is up, or choose Lost.`
+                        : `${card.title}. ${actions.shown === "end" && card.timer ? card.timer.end : card.rules} Choose Won or Lost.`
                     : offers
                       ? `${card.title}. ${card.rules} Choose ${offers.map((o) => o.label).join(", or ")}.`
                       : spoils
@@ -1517,28 +1533,71 @@ export function Play({
               }}
             />
           )}
-          {verdict && (
-            <div
-              ref={choiceRef}
-              className={`card-choice verdict plaques-${2 + (layout === "none" ? 0 : layout === "sheet" ? 1 : extraList.length)}`}
-              role="group"
-              aria-label="Did you win?"
-            >
-              <button className="card-choice-option won" onClick={won}>
-                Won
-              </button>
-              <button
-                className="card-choice-option lost"
-                onClick={() => {
-                  haptic("error");
-                  onSettle(false);
-                }}
+          {verdict && (() => {
+            const extrasCount =
+              layout === "none" ? 0 : layout === "sheet" ? 1 : extraList.length;
+            const lost = () => {
+              haptic("error");
+              onSettle(false);
+            };
+            if (timedIdle)
+              return (
+                <div
+                  ref={choiceRef}
+                  className={`card-choice verdict timed-idle plaques-${1 + extrasCount}`}
+                  role="group"
+                  aria-label="Start the clock"
+                >
+                  <button
+                    className="card-choice-option roll"
+                    onClick={actions.start}
+                  >
+                    Start the clock
+                    <small>
+                      {(card.timer as { seconds: number }).seconds} seconds
+                    </small>
+                  </button>
+                  {extraPlaques}
+                </div>
+              );
+            if (timedRunning)
+              return (
+                <div
+                  ref={choiceRef}
+                  className={`card-choice verdict timed-running plaques-${timedHold ? 2 : 3}`}
+                  role="group"
+                  aria-label={
+                    timedHold ? "Hold until time is up" : "Did you win?"
+                  }
+                >
+                  <CountdownLive remaining={actions.remaining} />
+                  {!timedHold && (
+                    <button className="card-choice-option won" onClick={won}>
+                      Won
+                    </button>
+                  )}
+                  <button className="card-choice-option lost" onClick={lost}>
+                    Lost
+                  </button>
+                </div>
+              );
+            return (
+              <div
+                ref={choiceRef}
+                className={`card-choice verdict plaques-${2 + (timedVerdict ? 0 : extrasCount)}`}
+                role="group"
+                aria-label="Did you win?"
               >
-                Lost
-              </button>
-              {extraPlaques}
-            </div>
-          )}
+                <button className="card-choice-option won" onClick={won}>
+                  Won
+                </button>
+                <button className="card-choice-option lost" onClick={lost}>
+                  Lost
+                </button>
+                {!timedVerdict && extraPlaques}
+              </div>
+            );
+          })()}
           {catching && (
             <div
               ref={choiceRef}
@@ -1739,7 +1798,7 @@ export function Play({
               />
             </div>
           )}
-          {!verdict &&
+          {!inVerdict &&
             !choice &&
             !acting &&
             !spoils &&
@@ -1788,7 +1847,7 @@ export function Play({
             ? `${card.timer!.kind === "fuse" ? "Boom" : "Time"}. ${card.timer!.end}`
             : ""}
       </span>
-      {session.phase === "revealed" && (
+      {session.phase === "revealed" && !stampingNow && !ask && (
         <TimerBlast card={card} actions={actions} />
       )}
       {overlay &&
