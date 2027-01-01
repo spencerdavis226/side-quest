@@ -207,23 +207,30 @@ function stageHarder(session: SessionState, card: CardDefinition): number {
   const stage = q.stages[finaleStage(q).stage];
   return (stage?.harder ?? 0) + (q.heroic && stage?.pick === 8 ? 1 : 0);
 }
-/** The face a crawl battle's dice must show to win (2026-10-31, owner: a
- * gem on the card): the lowest winning total, less the d20's bonus, held to
- * 2..20 on a d20 (a natural 20 always reads 20, a natural 1 always 1).
- * `null` for a card with no winning roll. */
+/** What a crawl battle's roll has to beat: `base` is the card's gross winning
+ * total (what the modified roll must reach), `bonus` is the active single-d20
+ * modifier (`rollBonus`, 0 for other dice), and `target` is the net raw die
+ * face needed (`base - bonus`, held to 2..20 on a d20 since a natural 20 always
+ * reads 20 and a natural 1 always reads 1). `null` for a card with no winning
+ * roll. */
 export function rollTarget(
   session: SessionState,
   card: CardDefinition,
-): { target: number; count: number; sides: number } | null {
+): {
+  target: number;
+  base: number;
+  bonus: number;
+  count: number;
+  sides: number;
+} | null {
   const dice = card.dice;
   const wins = dice?.outcomes?.filter((o) => o.win) ?? [];
   if (!dice || !card.battle || !wins.length) return null;
-  const lowest = Math.min(...wins.map((o) => o.min));
+  const base = Math.min(...wins.map((o) => o.min));
   const single = dice.count === 1 && dice.sides === 20;
-  const target = single
-    ? Math.min(20, Math.max(2, lowest - rollBonus(session, card)))
-    : lowest;
-  return { target, count: dice.count, sides: dice.sides };
+  const bonus = single ? rollBonus(session, card) : 0;
+  const target = single ? Math.min(20, Math.max(2, base - bonus)) : base;
+  return { target, base, bonus, count: dice.count, sides: dice.sides };
 }
 /** Only the engine samples randomness. Renderers receive these committed values. */
 export function rollDice(

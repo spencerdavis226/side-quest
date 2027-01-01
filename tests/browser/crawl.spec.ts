@@ -645,8 +645,8 @@ test("the party dialog lays out the run: adventurer, boons and jinx", async ({
   // Quest 2.0), lore and allies (its Phase 4), ranks (Realms), inns and side
   // quests, the satchel and gear, curses.
   await expect(guide.locator(".guide-rows li")).toHaveCount(10);
-  // The seals, the naturals, and the roll-to-beat gem (2026-10-31).
-  await expect(guide.locator(".crawl-legend dd")).toHaveCount(8);
+  // The seals, the naturals, the roll-to-beat gem, and the roll modifier seal.
+  await expect(guide.locator(".crawl-legend dd")).toHaveCount(9);
   await expect(guide.locator(".crawl-legend")).toContainText(
     "A natural 1 doubles a loss",
   );

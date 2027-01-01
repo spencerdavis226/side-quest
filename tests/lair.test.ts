@@ -132,19 +132,25 @@ describe("the dragon battle", () => {
   it("a harder move raises this swing's target; an easier one lowers it", () => {
     const s = atDragon();
     const calm = dragonOf(s).lairFight!.calm;
-    const base = rollTarget(
+    const neutral = rollTarget(
       { ...s, quest: { ...s.quest!, party: { ...party(s), duel: undefined } } },
       currentCard(s),
-    )!.target;
+    )!;
     s.quest!.party!.duel!.move = calm.findIndex((m) => m.harder === 2);
-    expect(rollTarget(s, currentCard(s))!.target).toBe(base + 2);
+    const harder = rollTarget(s, currentCard(s))!;
+    expect(harder.target).toBe(neutral.target + 2);
+    expect(harder.base).toBe(neutral.base);
+    expect(harder.bonus).toBe(neutral.bonus - 2);
     const enraged = dragonOf(s).lairFight!.enraged;
     s.quest!.party!.duel = {
       move: enraged.findIndex((m) => m.harder === -2),
       swings: 3,
       enraged: true,
     };
-    expect(rollTarget(s, currentCard(s))!.target).toBe(base - 2);
+    const easier = rollTarget(s, currentCard(s))!;
+    expect(easier.target).toBe(neutral.target - 2);
+    expect(easier.base).toBe(neutral.base);
+    expect(easier.bonus).toBe(neutral.bonus + 2);
   });
 
   it("at half health the table plays the enrage contest once, then the enraged moves", () => {

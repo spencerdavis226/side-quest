@@ -759,6 +759,18 @@
   .stake-target small {
     font-size: max(8px, 1.3cqw);
   }
+  .stake-bonus {
+    min-width: max(28px, 4.8cqw);
+    height: max(26px, 4.2cqw);
+    padding: 0 max(6px, 1cqw);
+    border-radius: max(13px, 2.1cqw);
+  }
+  .stake-bonus b {
+    font-size: max(11px, 1.9cqw);
+  }
+  .stake-bonus small {
+    font-size: max(7.5px, 1.2cqw);
+  }
   .stake-pips i {
     width: max(6px, 1cqw);
     height: max(6px, 1cqw);
