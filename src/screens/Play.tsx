@@ -9,7 +9,11 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { haptic, HAPTIC_SWITCH_ID, hasSwitchSupport } from "../app/haptics";
+import {
+  haptic,
+  HAPTIC_DIRECT_SWITCH_ID,
+  needsDirectTapOverlay,
+} from "../app/haptics";
 import type {
   SessionState,
   CardDefinition,
@@ -535,7 +539,10 @@ export function Play({
     ) : layout === "sheet" ? (
       <UsePlaque
         count={extraList.length}
-        onOpen={() => setUsing(session.discarded)}
+        onOpen={() => {
+          haptic("tap");
+          setUsing(session.discarded);
+        }}
         theme={crawl}
       />
     ) : null;
@@ -1285,10 +1292,10 @@ export function Play({
                 className={`card-surface card-back${finish && session.phase === "hidden" ? ` foil-teaser foil-${finish}` : ""}`}
                 aria-hidden="true"
               >
-                {hasSwitchSupport() && (
+                {needsDirectTapOverlay() && (
                   <label
-                    htmlFor={HAPTIC_SWITCH_ID}
-                    className="haptic-hit"
+                    htmlFor={HAPTIC_DIRECT_SWITCH_ID}
+                    className="haptic-hit haptic-card-back"
                     aria-hidden="true"
                   />
                 )}

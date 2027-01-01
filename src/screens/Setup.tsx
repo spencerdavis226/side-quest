@@ -523,6 +523,7 @@ export function Setup({
               <Button
                 variant="text-button"
                 onClick={() => {
+                  haptic("tap");
                   setPacksOpen(false);
                   setHouseOpen(true);
                 }}
@@ -530,7 +531,14 @@ export function Setup({
                 House Rules decks ›
               </Button>
             )}
-            <Button onClick={() => setPacksOpen(false)}>Done</Button>
+            <Button
+              onClick={() => {
+                haptic("tap");
+                setPacksOpen(false);
+              }}
+            >
+              Done
+            </Button>
           </div>
         </Modal>
       )}

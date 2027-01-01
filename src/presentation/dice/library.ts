@@ -89,7 +89,11 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         hit: impact.hit,
         pan,
       });
-      hapticBounce(impact.energy);
+      hapticBounce(
+        impact.hit === "die"
+          ? Math.min(1, impact.energy * 1.15)
+          : impact.energy,
+      );
       // Project impact point into screen space for tabletop dust/spark bursts & flash.
       if (impact.energy >= 0.32) {
         const pt = projectToScreen(impact.x, impact.y, Math.max(0, impact.z));
@@ -111,8 +115,8 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
               duration: 280,
             });
           }
-          if (impact.energy >= 0.68) {
-            tableShake(1.4 + impact.energy * 2.2);
+          if (impact.energy >= 0.42) {
+            tableShake(0.8 + impact.energy * 2.2);
           }
           if (impact.hit === "die" || impact.energy >= 0.72) {
             burst("sparks", {
@@ -365,7 +369,11 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       if (actual.join(",") !== values.join(","))
         throw new Error("Dice rendered face mismatch");
       container.dataset.faceValues = actual.join(",");
-      // Spotlight shockwave, flare & spark ring at the landed die on dramatic rolls.
+      // Spotlight shockwave, flare & spark ring at the landed die on dramatic rolls,
+      // and a crisp tactile settle click on every ordinary roll.
+      if (!drama) {
+        haptic("select");
+      }
       if (drama && box.diceList[0]) {
         haptic(
           drama === "crit"

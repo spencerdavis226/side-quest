@@ -327,12 +327,18 @@ export function mountBallStage(
     once: true,
   });
 
+  let landedBounce1 = false;
+  let landedBounce2 = false;
   const tick = (now: number) => {
     if (disposed) return;
     const elapsed = now - started;
     if (elapsed < BALL_THROW_MS) {
       // Arc drop & two bounces onto tabletop.
       const u = elapsed / BALL_THROW_MS;
+      if (!landedBounce1 && u >= 0.62) {
+        landedBounce1 = true;
+        hapticBounce(0.88);
+      }
       const bounce =
         u < 0.62
           ? Math.sin((u / 0.62) * Math.PI) * 1.45
@@ -347,6 +353,10 @@ export function mountBallStage(
       shadowMat.opacity = Math.max(0.18, 0.58 - bounce * 0.2);
       ledPoolMat.opacity = 0;
     } else if (elapsed < wobbleStartMs) {
+      if (!landedBounce2) {
+        landedBounce2 = true;
+        hapticBounce(0.48);
+      }
       // Still anticipation beat on the tabletop before the first shake.
       ball.scale.setScalar(1);
       ball.position.set(0, 0, 0);

@@ -21,7 +21,7 @@ import {
   cardFrontKind,
   ownAccent,
 } from "./cardAccent";
-import { HAPTIC_SWITCH_ID, hasSwitchSupport } from "../app/haptics";
+import { HAPTIC_DIRECT_SWITCH_ID, needsDirectTapOverlay } from "../app/haptics";
 /** Whether the rules fit or scroll. Measured on resize only: the fades at
  * the scroller's ends follow the scroll in CSS (a scroll-driven animation,
  * Safari 26), so scrolling re-renders nothing. */
@@ -250,11 +250,11 @@ export function CardFace({
     return () => observer.disconnect();
   }, [resolved, card.id, shown, thrown]);
   const frontKind = cardFrontKind(card);
-  const useHapticLabel = hapticTarget && hasSwitchSupport();
+  const useHapticLabel = hapticTarget && needsDirectTapOverlay();
   const FaceTag = useHapticLabel ? "label" : "div";
   return (
     <FaceTag
-      htmlFor={useHapticLabel ? HAPTIC_SWITCH_ID : undefined}
+      htmlFor={useHapticLabel ? HAPTIC_DIRECT_SWITCH_ID : undefined}
       className={`study-face${useHapticLabel ? " haptic-card-face" : ""}${card.ribbon ? ` has-ribbon tone-${card.ribbonTone ?? "gold"}` : ""}${lost ? " battle-lost" : ""}${finish ? ` foiled foil-${finish}` : ""}${accent ? " accented" : ""}`}
       style={accentStyle(accent)}
       data-accent={accent?.source}

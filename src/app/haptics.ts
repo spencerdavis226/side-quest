@@ -1,20 +1,22 @@
 // Tactile haptics engine (upgraded 2026-12-31).
 //
-// Delivers responsive, weight-calibrated physical feedback across platforms:
-// 1. Android / Chromium (`navigator.vibrate`): full rhythmic millisecond
-//    patterns for UI taps, card flips/swipes, physics-synced 3D dice/coin/ball
-//    impacts, fuse heartbeats & explosions, countdowns, and milestone fanfares.
+// Delivers prevalent, weight-calibrated physical feedback across platforms:
+// 1. Android / Chromium (`navigator.vibrate`): rich, punchy millisecond
+//    choreography for UI taps, 3-beat card flips (lift -> mid-flip snap ->
+//    tabletop land), 4-card deal riffles, physics-synced 3D dice/coin/ball
+//    bounces (12–38 ms), fuse heartbeats & explosions, and hero fanfares.
 // 2. iOS Safari 18–26.4 (`<input type="checkbox" switch>`): synchronous
-//    Taptic Engine ticks plus scheduled multi-pulse rhythms within the active
-//    gesture window.
+//    Taptic Engine ticks on every tap plus choreographed multi-pulse rhythms
+//    (3-beat card flips, 4-beat deal riffles, double/triple pulses) AND live
+//    physics-synced dice/coin/ball bounce ticks inside the gesture window.
 // 3. iOS Safari 26.5+ / iOS 27 (WebKit bug 309082): Apple restricted Taptic
-//    ticks to direct physical user taps on a switch or its `<label>`. When
-//    switch controls are supported, eligible leaf buttons receive an invisible
-//    `<label for="sq-haptic-switch" class="haptic-hit">` overlay and active
-//    card faces render as `<label for="sq-haptic-switch" class="haptic-card-face">`.
-//    Taps land on the label, run the app's click handler synchronously, and
-//    either ride the native trusted activation (when `haptic()` was requested)
-//    or call `event.preventDefault()` so conditional/disabled taps stay silent.
+//    ticks to direct physical user taps on a switch or its `<label>`. On
+//    Safari 26.5+, eligible leaf buttons and `.card-back` receive a transparent
+//    `<label for="sq-haptic-direct" class="haptic-hit">` overlay whose click
+//    listener runs on the `<label>` itself (never blocked in `window` capture)
+//    so WebKit's native switch activation fires on every real tap, while active
+//    `CardFace` renders as `<label for="sq-haptic-direct" class="haptic-card-face">`
+//    preserving native scrolling on long rules.
 //
 // Import from `main.tsx` before any component registers a `window` click
 // listener so our capture guard intercepts synthetic switch clicks first.
@@ -34,38 +36,48 @@ export type HapticPattern =
   | "fanfare"
   | "boom";
 
-/** Shared ID linking direct-tap `<label>` overlays to the hidden Safari switch. */
+/** Shared ID for the hidden programmatic switch (`.haptic input[switch]`). */
 export const HAPTIC_SWITCH_ID = "sq-haptic-switch";
 
+/** Separate ID for the iOS 26.5+ direct-tap `<label>` switch so direct taps
+ * and programmatic multi-pulse ticks never fight or double-cancel each other. */
+export const HAPTIC_DIRECT_SWITCH_ID = "sq-haptic-direct";
+
 const VIBRATE_PATTERNS: Readonly<Record<HapticPattern, number | number[]>> = {
-  tick: 8,
-  tap: 10,
-  select: 14,
-  flip: [14, 28, 10],
-  discard: [12, 24, 9],
-  deal: [9, 34, 9, 34, 14],
-  roll: [16, 26, 12],
-  success: [14, 42, 26],
-  heavy: [30, 32, 16],
-  warning: [16, 46, 16],
-  error: [24, 44, 24, 44, 38],
-  fanfare: [14, 36, 14, 36, 20, 44, 42],
-  boom: [60, 34, 42, 28, 26],
+  tick: 12,
+  tap: 18,
+  select: [16, 20, 12],
+  // 3-beat choreography synced to the 560ms card flip: lift -> 50% snap -> land.
+  flip: [20, 210, 26, 200, 14],
+  discard: [18, 48, 12],
+  // 4-card riffle matching the procedural deal foley.
+  deal: [12, 34, 12, 34, 14, 34, 20],
+  roll: [22, 24, 18],
+  success: [18, 38, 32],
+  heavy: [38, 30, 22],
+  warning: [22, 42, 22],
+  error: [30, 40, 30, 40, 46],
+  fanfare: [18, 34, 22, 34, 28, 42, 54],
+  boom: [75, 32, 55, 28, 38],
 };
 
 /** Additional follow-up tick delays (ms) on iOS 18–26.4 after the initial tick. */
 const IOS_FOLLOWUPS: Readonly<Partial<Record<HapticPattern, readonly number[]>>> = {
-  roll: [58],
-  success: [60],
-  heavy: [54],
-  warning: [64],
-  error: [56, 114],
-  fanfare: [56, 116],
-  boom: [54, 112],
+  flip: [220, 450],
+  discard: [56],
+  deal: [55, 110, 170],
+  roll: [52],
+  success: [58],
+  heavy: [50],
+  warning: [62],
+  error: [54, 110],
+  fanfare: [54, 112],
+  boom: [50, 106],
 };
 
 /** Minimum spacing (ms) between consecutive physics bounce vibrations. */
-const MIN_BOUNCE_GAP_MS = 32;
+const MIN_BOUNCE_GAP_VIBRATE_MS = 26;
+const MIN_BOUNCE_GAP_SWITCH_MS = 42;
 
 /** Safari 18+ exposes the `switch` property on `HTMLInputElement`. */
 export function hasSwitchSupport(): boolean {
@@ -73,6 +85,19 @@ export function hasSwitchSupport(): boolean {
     typeof HTMLInputElement !== "undefined" &&
     "switch" in HTMLInputElement.prototype
   );
+}
+
+/** True on Safari/iOS 26.5+ (including iOS 27+), where Apple requires a real
+ * direct tap on a switch or its `<label>` to fire the Taptic Engine. */
+export function needsDirectTapOverlay(): boolean {
+  if (!hasSwitchSupport() || typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const ver =
+    /Version\/(\d+)\.(\d+)/.exec(ua) ?? /OS (\d+)_(\d+)/.exec(ua);
+  if (!ver) return false;
+  const major = Number(ver[1]);
+  const minor = Number(ver[2]);
+  return major > 26 || (major === 26 && minor >= 5);
 }
 
 /** Android Chrome / Edge / Samsung Internet expose `navigator.vibrate`. */
@@ -90,13 +115,9 @@ export function supportsHaptics(): boolean {
 
 let enabled = true;
 let hiddenLabel: HTMLLabelElement | null = null;
+let directLabel: HTMLLabelElement | null = null;
 let pendingTimers: number[] = [];
 let lastBounceAt = -Infinity;
-
-// Direct-tap state: set synchronously while a trusted click on a `.haptic-hit`
-// overlay or `.haptic-card-face` label runs the app's click handler.
-let ridingDirectTap = false;
-let directTapRequested = false;
 
 let guardsInstalled = false;
 let observer: MutationObserver | null = null;
@@ -107,22 +128,33 @@ function clearScheduled(): void {
   pendingTimers = [];
 }
 
-function hiddenSwitchHost(): HTMLLabelElement {
-  if (hiddenLabel && hiddenLabel.isConnected) return hiddenLabel;
-  hiddenLabel = document.createElement("label");
-  hiddenLabel.className = "haptic";
-  hiddenLabel.setAttribute("aria-hidden", "true");
+function createHiddenSwitch(className: string, id: string): HTMLLabelElement {
+  const lbl = document.createElement("label");
+  lbl.className = className;
+  lbl.setAttribute("aria-hidden", "true");
   const input = document.createElement("input");
-  input.id = HAPTIC_SWITCH_ID;
+  input.id = id;
   input.type = "checkbox";
   input.setAttribute("switch", "");
   input.tabIndex = -1;
-  hiddenLabel.append(input);
-  document.body.append(hiddenLabel);
+  lbl.append(input);
+  document.body.append(lbl);
+  return lbl;
+}
+
+function hiddenSwitchHost(): HTMLLabelElement {
+  if (hiddenLabel && hiddenLabel.isConnected) return hiddenLabel;
+  hiddenLabel = createHiddenSwitch("haptic", HAPTIC_SWITCH_ID);
   return hiddenLabel;
 }
 
-/** Whether a button should receive an invisible iOS direct-tap `<label>` overlay. */
+function directSwitchHost(): HTMLLabelElement {
+  if (directLabel && directLabel.isConnected) return directLabel;
+  directLabel = createHiddenSwitch("haptic haptic-direct", HAPTIC_DIRECT_SWITCH_ID);
+  return directLabel;
+}
+
+/** Whether a button should receive an invisible iOS 26.5+ direct-tap overlay. */
 function isOverlayEligible(el: Element): el is HTMLButtonElement {
   if (!(el instanceof HTMLButtonElement)) return false;
   if (
@@ -132,20 +164,48 @@ function isOverlayEligible(el: Element): el is HTMLButtonElement {
   )
     return false;
   if (el.querySelector(":scope > .haptic-hit")) return false;
-  // Never overlay a container that already wraps another interactive control.
   if (el.querySelector("button, a, input, select, textarea, label"))
     return false;
   return true;
 }
 
+/** Attach a direct-tap `<label>` listener directly on the overlay element so
+ * the trusted tap reaches `<label>` cleanly (firing iOS 26.5+'s Taptic Engine
+ * on default activation) before forwarding the click to the host `<button>`. */
+function bindOverlayClick(overlay: HTMLLabelElement): void {
+  overlay.addEventListener("click", (event) => {
+    const host = overlay.closest<HTMLElement>("button");
+    if (!enabled || !host) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    // Stop bubbling past the overlay so the host button doesn't fire twice,
+    // while leaving defaultPrevented=false so WebKit toggles `#sq-haptic-direct`.
+    event.stopPropagation();
+    host.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        detail: event.detail || 1,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        button: event.button,
+      }),
+    );
+  });
+}
+
 function attachButtonOverlay(btn: HTMLButtonElement): void {
   if (!isOverlayEligible(btn)) return;
-  hiddenSwitchHost();
+  directSwitchHost();
   btn.classList.add("haptic-host");
   const overlay = document.createElement("label");
-  overlay.htmlFor = HAPTIC_SWITCH_ID;
+  overlay.htmlFor = HAPTIC_DIRECT_SWITCH_ID;
   overlay.className = "haptic-hit";
   overlay.setAttribute("aria-hidden", "true");
+  bindOverlayClick(overlay);
   btn.append(overlay);
 }
 
@@ -163,89 +223,35 @@ function installGuards(): void {
   if (guardsInstalled || typeof window === "undefined") return;
   guardsInstalled = true;
 
-  // 1. Capture listener (registered at module load, BEFORE any component's
-  //    click-swallow or dice-overlay listener):
-  //    - Silences synthetic clicks inside `.haptic` (the hidden switch & its
-  //      label) so they never reach moment-swallow or dice-finish handlers.
-  //    - Bridges real user taps on `.haptic-hit` overlays onto their host
-  //      button synchronously, allowing the label's trusted default action
-  //      (iOS 26.5+ Taptic pulse) ONLY when the handler actually called
-  //      `haptic()`.
-  //    - Tracks trusted clicks inside `.haptic-card-face` labels so our bubble
-  //      listener can cancel the switch toggle if scrolling/suppression blocked
-  //      the tap.
+  // Capture listener registered at module load (before any moment-swallow or
+  // dice-overlay listener): silently absorbs synthetic clicks on the hidden
+  // switch hosts so they never leak to game handlers.
   window.addEventListener(
     "click",
     (event) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-
-      // Always absorb the hidden switch's own label/input clicks.
-      if (hiddenLabel && hiddenLabel.contains(target)) {
+      if (
+        (hiddenLabel && hiddenLabel.contains(target)) ||
+        (directLabel && directLabel.contains(target))
+      ) {
         event.stopImmediatePropagation();
-        return;
-      }
-
-      if (!(target instanceof Element)) return;
-
-      // Leaf button / card-back overlay: stop the `<label>` click from
-      // leaking as a `"LABEL"` target to any later capture listener (like
-      // moment swallows or `crawl.spec.ts`), forward a real click to the host
-      // button, and let the native `<label>` default action fire iff a haptic
-      // was requested.
-      if (target.classList.contains("haptic-hit")) {
-        event.stopImmediatePropagation();
-        const host = target.closest<HTMLElement>("button");
-        if (!host) {
-          event.preventDefault();
-          return;
-        }
-        ridingDirectTap = true;
-        directTapRequested = false;
-        try {
-          host.dispatchEvent(
-            new MouseEvent("click", {
-              bubbles: true,
-              cancelable: true,
-              view: window,
-              detail: event.detail || 1,
-              clientX: event.clientX,
-              clientY: event.clientY,
-              button: event.button,
-            }),
-          );
-        } finally {
-          ridingDirectTap = false;
-        }
-        if (!directTapRequested || !enabled) {
-          event.preventDefault();
-        }
-        directTapRequested = false;
-        return;
-      }
-
-      // Revealed card face (`<label class="study-face haptic-card-face">`):
-      // let the click flow through CardFace's scroll guard and Play's card
-      // handler; our bubble listener decides whether to permit the switch tick.
-      if (target.closest("label.haptic-card-face")) {
-        ridingDirectTap = true;
-        directTapRequested = false;
       }
     },
     true,
   );
 
-  // 2. Bubble listener for `.haptic-card-face`: runs after React's root
-  //    delegation. Cancels the `<label>` default action whenever the card tap
-  //    did not request a haptic (e.g. scrolled, suppressed, or haptics off).
+  // Bubble guard for `.haptic-card-face` & `.haptic-card-back`: prevents the
+  // direct-tap switch toggle whenever haptics are disabled.
   window.addEventListener(
     "click",
     (event) => {
-      if (!ridingDirectTap) return;
-      const shouldPulse = directTapRequested && enabled;
-      ridingDirectTap = false;
-      directTapRequested = false;
-      if (!shouldPulse) {
+      if (enabled) return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest("label.haptic-card-face, label.haptic-card-back")
+      ) {
         event.preventDefault();
       }
     },
@@ -259,7 +265,7 @@ function installGuards(): void {
   }
 }
 
-// Install capture/bubble guards immediately on module load (before any React
+// Install capture guard immediately on module load (before any React
 // component mounts or attaches window click listeners).
 installGuards();
 
@@ -278,13 +284,14 @@ export function setHapticsEnabled(next: boolean): void {
   }
 }
 
-/** Start watching the DOM for interactive buttons to equip with iOS 26.5+
- * direct-tap switch overlays. Safe no-op on non-switch browsers (Android,
- * desktop Chrome/Firefox). */
+/** Prepare switch hosts and (on Safari 26.5+) attach direct-tap switch
+ * overlays to interactive buttons. */
 export function initHaptics(): void {
   installGuards();
   if (typeof document === "undefined" || !hasSwitchSupport()) return;
   hiddenSwitchHost();
+  if (!needsDirectTapOverlay()) return;
+  directSwitchHost();
   scanSubtree(document.body);
   if (observer || typeof MutationObserver === "undefined") return;
   observer = new MutationObserver((records) => {
@@ -309,16 +316,11 @@ export function cancelHaptics(): void {
   }
 }
 
-function triggerSwitchPulses(
-  pattern: HapticPattern,
-  suppressFirstProgrammatic: boolean,
-): void {
+function triggerSwitchPulses(pattern: HapticPattern): void {
   if (typeof document === "undefined") return;
   const host = hiddenSwitchHost();
   clearScheduled();
-  if (!suppressFirstProgrammatic) {
-    host.click();
-  }
+  host.click();
   const followups = IOS_FOLLOWUPS[pattern];
   if (!followups) return;
   for (const delay of followups) {
@@ -331,28 +333,19 @@ function triggerSwitchPulses(
 }
 
 /** Play a semantic tactile haptic pattern.
- * - On Android/Chromium: fires the full calibrated vibration pattern.
- * - On iOS 26.5+: rides the active direct-tap `<label>` switch activation.
- * - On iOS 18–26.4: fires the initial switch tick plus any multi-pulse rhythm.
- * Defaults to `"tap"` so legacy `haptic()` calls stay crisp and compatible. */
+ * - On Android/Chromium: fires the full calibrated vibration choreography.
+ * - On iOS 18–26.4: fires the synchronous switch tick + multi-beat follow-ups.
+ * - On iOS 26.5+: direct-tap overlays fire the native Taptic tick while this
+ *   still fires cleanly for any gesture-permitted follow-ups. */
 export function haptic(pattern: HapticPattern = "tap"): void {
   if (!enabled) return;
   if (typeof document !== "undefined" && document.hidden) return;
 
-  // 1. iOS Safari switch backend (18–26.4 programmatic + 26.5+ direct tap).
   if (hasSwitchSupport()) {
-    if (ridingDirectTap) {
-      directTapRequested = true;
-      // First pulse rides the trusted `<label>` default action; schedule any
-      // multi-pulse follow-ups for iOS 18–26.4 (harmless no-op on 26.5+).
-      triggerSwitchPulses(pattern, true);
-    } else {
-      triggerSwitchPulses(pattern, false);
-    }
+    triggerSwitchPulses(pattern);
     return;
   }
 
-  // 2. Android / Web Vibration API backend.
   if (hasVibrationSupport()) {
     try {
       navigator.vibrate(VIBRATE_PATTERNS[pattern]);
@@ -362,25 +355,42 @@ export function haptic(pattern: HapticPattern = "tap"): void {
   }
 }
 
-/** Energy-scaled physics bounce micro-vibration for 3D dice impacts, coin
- * bounces/rim-spiral ticks, and Poké Ball capture wobbles. Rate-limited so
- * clustered physics contacts stay distinct and crisp. */
+/** Energy-scaled physics bounce vibration for every 3D dice bounce, wall
+ * rebound, die-to-die clack, coin bounce/spiral, and Poké Ball landing/wobble.
+ * Fires on BOTH Android (`navigator.vibrate`, 12–38 ms) and iOS Safari
+ * (switch tick + double-tick on heavy slams `energy >= 0.72`). */
 export function hapticBounce(energy: number): void {
   if (!enabled) return;
   if (typeof document !== "undefined" && document.hidden) return;
-  // Physics callbacks run on rAF outside a user tap, so only the Vibration API
-  // can deliver them; skip DOM switch work on iOS.
-  if (!hasVibrationSupport() || hasSwitchSupport()) return;
+  const clamped = Math.max(0, Math.min(1, energy));
   const now =
     typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (now - lastBounceAt < MIN_BOUNCE_GAP_MS) return;
-  lastBounceAt = now;
-  const clamped = Math.max(0, Math.min(1, energy));
-  const ms = Math.round(8 + clamped * 18);
-  try {
-    navigator.vibrate(ms);
-  } catch {
-    /* blocked or unsupported */
+
+  if (hasSwitchSupport()) {
+    if (now - lastBounceAt < MIN_BOUNCE_GAP_SWITCH_MS) return;
+    lastBounceAt = now;
+    if (typeof document === "undefined") return;
+    const host = hiddenSwitchHost();
+    host.click();
+    if (clamped >= 0.72) {
+      const id = window.setTimeout(() => {
+        if (!enabled || document.hidden) return;
+        host.click();
+      }, 38);
+      pendingTimers.push(id);
+    }
+    return;
+  }
+
+  if (hasVibrationSupport()) {
+    if (now - lastBounceAt < MIN_BOUNCE_GAP_VIBRATE_MS) return;
+    lastBounceAt = now;
+    const ms = Math.round(12 + clamped * 26);
+    try {
+      navigator.vibrate(ms);
+    } catch {
+      /* blocked or unsupported */
+    }
   }
 }
 
@@ -391,10 +401,10 @@ export function _resetHapticsForTests(): void {
   observer = null;
   hiddenLabel?.remove();
   hiddenLabel = null;
+  directLabel?.remove();
+  directLabel = null;
   enabled = true;
   lastBounceAt = -Infinity;
-  ridingDirectTap = false;
-  directTapRequested = false;
   if (typeof document !== "undefined") {
     document.documentElement.classList.remove("haptics-off");
     document.querySelectorAll(".haptic-hit").forEach((el) => el.remove());

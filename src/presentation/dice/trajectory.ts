@@ -36,9 +36,10 @@ export function detectDiceImpacts(
       const dvz = p2.z - p1.z - (p1.z - p0.z);
       const vz0 = p1.z - p0.z;
 
-      // Table bounce: falling and sharply kicked upward near the surface.
-      if (vz0 < -0.5 && dvz > 1.4 && p1.z < 140) {
-        const energy = Math.min(1, Math.max(0.15, dvz / 16));
+      // Table bounce: falling and kicked upward near the surface (catches
+      // heavy slams through crisp late-roll settle hops).
+      if (vz0 < -0.3 && dvz > 0.85 && p1.z < 140) {
+        const energy = Math.min(1, Math.max(0.14, dvz / 15));
         impacts.push({
           frame: f,
           die: i,
