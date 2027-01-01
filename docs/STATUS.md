@@ -2,6 +2,16 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: Batch 2 Painted Prop Light Anchors (All 9 Night & Seasonal Themes)
+
+- **Pixel-Measured Batch 2 Anchors (`src/presentation/lighting.ts`):**
+  - Replaced placeholder `cabin.landscape` coordinates with measured values from `public/art/landscape/table-cabin.webp` (brass hurricane lantern `ember`, steaming cocoa mug `steam`).
+  - Added measured portrait & landscape `PROP_LIGHT_ANCHORS` for `observatory` (wax candle `lamp`, moonstone crystal `sparkle`), `spring` (garden lantern `lamp`, porcelain teacup `steam`), `summer` (brass nautical lantern `lamp`, sunlit iced amber drink `sparkle`), `autumn` (copper lantern `ember`, pillar candle `ember`), and `winter` (storm lantern `lamp`, mulled-wine mug `steam`). All 9 `NIGHT_THEME_IDS` now have 2 exact painted prop anchors in both orientations, verified outside the central card well.
+- **Verified (`tests/particles-lighting.test.ts`):**
+  - Asserted every theme in `NIGHT_THEME_IDS` defines 2 portrait & 2 landscape anchors, checked `winter` landscape lookup and `autumn` `packPropLights`, and moved the corner-fallback check to `"unmapped-theme"`.
+  - `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 903/903 tests**), `BASE_PATH=/side-quest/ npm run build` (**11,820 KiB runtime**, **199.9 KiB gzip initial**, **600.7 KiB gzip lazy**, largest chunk `library-C8_EPuXC.js` **149.0 KiB**; 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; display-only coordinates, no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+
 ## Done 2027-01-01: Next-Gen Cross-Layer Lighting, Prop Anchors, Under-Card Auras & Particle Polish
 
 - **Live Tabletop Pin Projection & Unified Light Bus (`src/presentation/table-pin.ts`, `src/presentation/lighting.ts`):**
