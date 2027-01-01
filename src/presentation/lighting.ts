@@ -6,6 +6,7 @@
 import type { SessionState } from "../game/types";
 import { currentCard } from "../game/engine";
 import { stillMotion } from "./motion";
+import { getLiveTableGeometry, projectTableUvToScreen } from "./table-pin";
 
 export interface ThemeLightRig {
   /** Key overhead/angled light tint. */
@@ -212,6 +213,310 @@ export function themeLightFor(
   return DEFAULT_RIG;
 }
 
+export type PropEmitterKind = "none" | "ember" | "lamp" | "steam" | "sparkle";
+
+export interface PropLightAnchor {
+  /** Normalized horizontal position in the painted tabletop image (0..1, left to right). */
+  u: number;
+  /** Normalized vertical position in the painted tabletop image (0..1, top to bottom). */
+  yTop: number;
+  /** Hex light tint. */
+  color: string;
+  /** Normalized UV halo radius (height-relative). */
+  radius: number;
+  /** Peak resting intensity before organic flicker. */
+  intensity: number;
+  /** Ambient particle emitter tied to this painted prop. */
+  emitter: PropEmitterKind;
+}
+
+export const MAX_PROP_LIGHTS = 2;
+
+export const PROP_LIGHT_ANCHORS: Readonly<
+  Record<
+    string,
+    {
+      portrait: readonly PropLightAnchor[];
+      landscape: readonly PropLightAnchor[];
+    }
+  >
+> = {
+  tavern: {
+    portrait: [
+      {
+        u: 0.19,
+        yTop: 0.89,
+        color: "#ffb44c",
+        radius: 0.24,
+        intensity: 0.56,
+        emitter: "ember",
+      },
+      {
+        u: 0.96,
+        yTop: 0.82,
+        color: "#ffd67a",
+        radius: 0.2,
+        intensity: 0.48,
+        emitter: "ember",
+      },
+    ],
+    landscape: [
+      {
+        u: 0.1,
+        yTop: 0.23,
+        color: "#ffb44c",
+        radius: 0.26,
+        intensity: 0.58,
+        emitter: "ember",
+      },
+      {
+        u: 0.89,
+        yTop: 0.78,
+        color: "#ffd67a",
+        radius: 0.22,
+        intensity: 0.5,
+        emitter: "ember",
+      },
+    ],
+  },
+  speakeasy: {
+    portrait: [
+      {
+        u: 0.11,
+        yTop: 0.89,
+        color: "#ffd878",
+        radius: 0.28,
+        intensity: 0.54,
+        emitter: "lamp",
+      },
+      {
+        u: 0.83,
+        yTop: 0.85,
+        color: "#e8a258",
+        radius: 0.16,
+        intensity: 0.22,
+        emitter: "none",
+      },
+    ],
+    landscape: [
+      {
+        u: 0.1,
+        yTop: 0.21,
+        color: "#ffd878",
+        radius: 0.3,
+        intensity: 0.56,
+        emitter: "lamp",
+      },
+      {
+        u: 0.91,
+        yTop: 0.27,
+        color: "#e8a258",
+        radius: 0.16,
+        intensity: 0.22,
+        emitter: "none",
+      },
+    ],
+  },
+  vip: {
+    portrait: [
+      {
+        u: 0.17,
+        yTop: 0.86,
+        color: "#ffe098",
+        radius: 0.24,
+        intensity: 0.54,
+        emitter: "ember",
+      },
+      {
+        u: 0.78,
+        yTop: 0.86,
+        color: "#d89cf8",
+        radius: 0.16,
+        intensity: 0.24,
+        emitter: "sparkle",
+      },
+    ],
+    landscape: [
+      {
+        u: 0.095,
+        yTop: 0.2,
+        color: "#ffe098",
+        radius: 0.24,
+        intensity: 0.54,
+        emitter: "ember",
+      },
+      {
+        u: 0.94,
+        yTop: 0.35,
+        color: "#ffe6a8",
+        radius: 0.18,
+        intensity: 0.28,
+        emitter: "sparkle",
+      },
+    ],
+  },
+  cabin: {
+    portrait: [
+      {
+        u: 0.21,
+        yTop: 0.86,
+        color: "#ffae4a",
+        radius: 0.26,
+        intensity: 0.58,
+        emitter: "ember",
+      },
+      {
+        u: 0.83,
+        yTop: 0.86,
+        color: "#f4dec2",
+        radius: 0.15,
+        intensity: 0.18,
+        emitter: "steam",
+      },
+    ],
+    landscape: [
+      {
+        u: 0.12,
+        yTop: 0.24,
+        color: "#ffae4a",
+        radius: 0.26,
+        intensity: 0.44,
+        emitter: "ember",
+      },
+      {
+        u: 0.88,
+        yTop: 0.8,
+        color: "#f4dec2",
+        radius: 0.16,
+        intensity: 0.16,
+        emitter: "steam",
+      },
+    ],
+  },
+};
+
+/** Resolve real painted prop light anchors (or a soft corner key-lamp fallback). */
+export function propLightsFor(
+  scene?: string | null,
+  tableTheme?: string | null,
+  landscape = false,
+): readonly PropLightAnchor[] {
+  const entry =
+    (scene && PROP_LIGHT_ANCHORS[scene]) ||
+    (tableTheme && PROP_LIGHT_ANCHORS[tableTheme]) ||
+    null;
+  if (entry) return landscape ? entry.landscape : entry.portrait;
+  const rig = themeLightFor(scene, tableTheme);
+  return [
+    {
+      u: landscape ? 0.12 : 0.16,
+      yTop: landscape ? 0.24 : 0.88,
+      color: rig.key,
+      radius: 0.26,
+      intensity: 0.28,
+      emitter: "none",
+    },
+  ];
+}
+
+/** Multi-harmonic organic flame / neon flicker multiplier bounded in [0.7, 1.3]. */
+export function flickerFactor(
+  tSec: number,
+  amplitude: number,
+  seed = 0,
+): number {
+  const amp = Math.max(
+    0,
+    Math.min(0.3, Number.isFinite(amplitude) ? amplitude : 0),
+  );
+  const wave =
+    0.52 * Math.sin(3.7 * tSec + seed) +
+    0.31 * Math.sin(8.3 * tSec + 1.7 * seed + 1.2) +
+    0.17 * Math.sin(14.9 * tSec + 2.3 * seed + 2.6);
+  return Math.max(0.7, Math.min(1.3, 1 + wave * amp));
+}
+
+/** Pack up to 2 projected prop lamp anchors into WebGL2 uniform arrays. */
+export function packPropLights(
+  scene: string | null | undefined,
+  tableTheme: string | null | undefined,
+  nowSec: number,
+  vw: number,
+  vh: number,
+  landscape: boolean,
+  outPos: Float32Array,
+  outCol: Float32Array,
+): number {
+  const anchors = propLightsFor(scene, tableTheme, landscape);
+  const rig = themeLightFor(scene, tableTheme);
+  const geom = getLiveTableGeometry();
+  const safeW = Math.max(1, vw);
+  const safeH = Math.max(1, vh);
+  let count = 0;
+  for (let i = 0; i < anchors.length && count < MAX_PROP_LIGHTS; i++) {
+    const a = anchors[i];
+    const pt = projectTableUvToScreen(a.u, a.yTop, geom, safeW, safeH);
+    const [r, g, b] = parseHexRgb(a.color);
+    const base4 = count * 4;
+    const base3 = count * 3;
+    outPos[base4] = pt.x / safeW;
+    outPos[base4 + 1] = 1 - pt.y / safeH;
+    outPos[base4 + 2] = a.radius;
+    outPos[base4 + 3] = a.intensity * flickerFactor(nowSec, rig.flicker, i * 2.1);
+    outCol[base3] = r;
+    outCol[base3 + 1] = g;
+    outCol[base3 + 2] = b;
+    count++;
+  }
+  for (let i = count; i < MAX_PROP_LIGHTS; i++) {
+    outPos[i * 4 + 3] = 0;
+  }
+  return count;
+}
+
+/** Unit vector from the card/viewport center toward the primary prop lamp. */
+export function resolveLampRestDirection(
+  scene: string | null | undefined,
+  tableTheme: string | null | undefined,
+  vw: number,
+  vh: number,
+  landscape: boolean,
+): { dx: number; dy: number } {
+  const anchor = propLightsFor(scene, tableTheme, landscape)[0];
+  const geom = getLiveTableGeometry();
+  const pt = projectTableUvToScreen(
+    anchor.u,
+    anchor.yTop,
+    geom,
+    Math.max(1, vw),
+    Math.max(1, vh),
+  );
+  const cx = geom ? geom.card.left + geom.card.width / 2 : vw / 2;
+  const cy = geom ? geom.card.top + geom.card.height / 2 : vh / 2;
+  const dx = pt.x - cx;
+  const dy = pt.y - cy;
+  const len = Math.hypot(dx, dy);
+  if (len <= 1) return { dx: -0.6, dy: 0.8 };
+  return { dx: dx / len, dy: dy / len };
+}
+
+let activeSceneKey: string | null = null;
+let activeTableTheme: string | null = null;
+
+/** Track the currently displayed scene & tabletop theme for lazy 3D stages & foil. */
+export function setActiveLightScene(
+  scene?: string | null,
+  tableTheme?: string | null,
+): void {
+  activeSceneKey = scene ?? null;
+  activeTableTheme = tableTheme ?? null;
+}
+
+/** Return the active tabletop light rig without prop-drilling. */
+export function getActiveLightRig(): ThemeLightRig {
+  return themeLightFor(activeSceneKey, activeTableTheme);
+}
+
 export interface FlashLightOptions {
   /** Screen CSS pixels (default center) or normalized UV [0..1] when `normalized` is true. */
   x?: number;
@@ -227,11 +532,19 @@ export interface FlashLightOptions {
   duration?: number;
 }
 
+export interface FlashPulse {
+  x: number;
+  y: number;
+  color: string;
+  intensity: number;
+}
+
 interface ActiveLight {
   u: number;
   v: number;
   radius: number;
   intensity: number;
+  color: string;
   r: number;
   g: number;
   b: number;
@@ -241,6 +554,77 @@ interface ActiveLight {
 
 export const MAX_DYNAMIC_LIGHTS = 4;
 const activeLights: ActiveLight[] = [];
+const flashListeners = new Set<(pulse: FlashPulse | null) => void>();
+let flashRaf = 0;
+
+function lightEnvelope(age: number): number {
+  return age < 0.12
+    ? age / 0.12
+    : Math.pow(1 - (age - 0.12) / 0.88, 1.85);
+}
+
+function stopFlashLoop() {
+  if (flashRaf && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(flashRaf);
+  }
+  flashRaf = 0;
+}
+
+function stepFlashLoop(now: number) {
+  flashRaf = 0;
+  if (!flashListeners.size) return;
+  const vw = typeof window !== "undefined" ? Math.max(1, window.innerWidth) : 1;
+  const vh = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 1;
+  let best: FlashPulse | null = null;
+  let remaining = 0;
+  for (let i = activeLights.length - 1; i >= 0; i--) {
+    const l = activeLights[i];
+    const age = (now - l.start) / l.duration;
+    if (age >= 1) {
+      activeLights.splice(i, 1);
+      continue;
+    }
+    remaining++;
+    if (age < 0) continue;
+    const intensity = l.intensity * lightEnvelope(age);
+    if (!best || intensity > best.intensity) {
+      best = {
+        x: l.u * vw,
+        y: (1 - l.v) * vh,
+        color: l.color,
+        intensity,
+      };
+    }
+  }
+  for (const listener of flashListeners) listener(best);
+  if (remaining > 0 && typeof requestAnimationFrame === "function") {
+    flashRaf = requestAnimationFrame(stepFlashLoop);
+  }
+}
+
+function kickFlashLoop() {
+  if (
+    flashRaf ||
+    !flashListeners.size ||
+    !activeLights.length ||
+    typeof requestAnimationFrame !== "function"
+  ) {
+    return;
+  }
+  flashRaf = requestAnimationFrame(stepFlashLoop);
+}
+
+/** Subscribe to the strongest active tabletop flash (zero rAF work while idle). */
+export function subscribeFlashPulse(
+  listener: (pulse: FlashPulse | null) => void,
+): () => void {
+  flashListeners.add(listener);
+  if (activeLights.length > 0) kickFlashLoop();
+  return () => {
+    flashListeners.delete(listener);
+    if (!flashListeners.size) stopFlashLoop();
+  };
+}
 
 function parseHexRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "");
@@ -284,6 +668,7 @@ export function flashLight(options: FlashLightOptions, now?: number): void {
     v,
     radius: Math.max(0.06, Math.min(1.2, options.radius ?? 0.36)),
     intensity: Math.max(0.05, Math.min(1.8, options.intensity ?? 0.78)),
+    color: options.color,
     r,
     g,
     b,
@@ -306,11 +691,14 @@ export function flashLight(options: FlashLightOptions, now?: number): void {
     activeLights.splice(dropIdx, 1);
   }
   activeLights.push(entry);
+  kickFlashLoop();
 }
 
 /** Clear all transient dynamic lights (used on reset / tests). */
 export function clearLights(): void {
   activeLights.length = 0;
+  stopFlashLoop();
+  for (const listener of flashListeners) listener(null);
 }
 
 /** Pack up to 4 live point lights into flat Float32Arrays for WebGL2 uniforms
@@ -329,11 +717,7 @@ export function packActiveLights(
       continue;
     }
     if (age < 0 || count >= MAX_DYNAMIC_LIGHTS) continue;
-    // Fast attack over first 12% of life, smooth quadratic decay after.
-    const env =
-      age < 0.12
-        ? age / 0.12
-        : Math.pow(1 - (age - 0.12) / 0.88, 1.85);
+    const env = lightEnvelope(age);
     const base4 = count * 4;
     const base3 = count * 3;
     outPos[base4] = l.u;
@@ -347,6 +731,41 @@ export function packActiveLights(
   }
   for (let i = count; i < MAX_DYNAMIC_LIGHTS; i++) {
     outPos[i * 4 + 3] = 0;
+  }
+  return count;
+}
+
+/** Pack up to 4 live point lights in CSS pixel space with stride 7:
+ * `[px, py, radiusPx, intensity, r, g, b]` for Canvas2D volumetric scattering. */
+export function packActiveLightsScreen(
+  now: number,
+  vw: number,
+  vh: number,
+  out: Float32Array,
+): number {
+  const safeW = Math.max(1, vw);
+  const safeH = Math.max(1, vh);
+  let count = 0;
+  for (let i = activeLights.length - 1; i >= 0; i--) {
+    const l = activeLights[i];
+    const age = (now - l.start) / l.duration;
+    if (age >= 1) {
+      activeLights.splice(i, 1);
+      continue;
+    }
+    if (age < 0 || count >= MAX_DYNAMIC_LIGHTS) continue;
+    const base = count * 7;
+    out[base] = l.u * safeW;
+    out[base + 1] = (1 - l.v) * safeH;
+    out[base + 2] = l.radius * safeH;
+    out[base + 3] = l.intensity * lightEnvelope(age);
+    out[base + 4] = l.r;
+    out[base + 5] = l.g;
+    out[base + 6] = l.b;
+    count++;
+  }
+  for (let i = count; i < MAX_DYNAMIC_LIGHTS; i++) {
+    out[i * 7 + 3] = 0;
   }
   return count;
 }

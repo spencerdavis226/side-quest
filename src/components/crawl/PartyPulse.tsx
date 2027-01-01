@@ -76,6 +76,15 @@ export function PartyPulse({
             power: 0.28,
             colors: ["#ff6a52", "#ffaa78"],
           });
+          stream({
+            fromX: stud.x,
+            fromY: stud.y,
+            toX: stud.x + (Math.random() < 0.5 ? -56 : 56),
+            toY: stud.y + 84 + Math.min(48, lost * 16),
+            count: Math.min(12, 5 + lost * 2),
+            colors: ["#ff5a42", "#d7382d", "#ffaa78"],
+            duration: 0.58,
+          });
         }
       }, 70);
       return () => clearTimeout(id);

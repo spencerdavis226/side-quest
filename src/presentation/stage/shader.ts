@@ -7,10 +7,15 @@
 import {
   getTableTension,
   MAX_DYNAMIC_LIGHTS,
+  MAX_PROP_LIGHTS,
   packActiveLights,
+  packPropLights,
+  themeLightFor,
 } from "../lighting";
 export type { TableShaderSpec } from "./scenes";
 export { tableShaderFor } from "./scenes";
+
+const MIN_FRAME_MS = 1000 / 60 - 0.5;
 
 const VERTEX = `#version 300 es
 in vec2 p;
@@ -20,7 +25,7 @@ void main() {
   gl_Position = vec4(p, 0.0, 1.0);
 }`;
 
-/** Shared noise, vignette, and 4-slot dynamic point-light accumulator. */
+/** Shared noise, vignette, prop lamp halos, and 4-slot dynamic point lights. */
 const COMMON = `#version 300 es
 precision highp float;
 in vec2 uv;
@@ -33,8 +38,11 @@ uniform float rage;
 uniform vec2 tilt;
 uniform float kind;
 uniform float tension;
+uniform float flickerAmp;
 uniform vec4 lights[4];
 uniform vec3 lightColors[4];
+uniform vec4 propLights[2];
+uniform vec3 propColors[2];
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -45,6 +53,11 @@ float noise(vec2 p) {
   vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x),
              mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm3(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= 0.5; }
+  return v;
 }
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
@@ -68,6 +81,21 @@ vec3 dynamicLights(vec2 q, float aspect) {
     float halo = exp(-dist2 / (r * r));
     float core = exp(-dist2 / (r * r * 0.14)) * 0.45;
     acc += lightColors[i] * (halo + core) * inten;
+  }
+  return acc;
+}
+// Soft flickering glow anchored to painted tabletop lamps & candles.
+vec3 propGlow(vec2 q, float aspect) {
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < 2; i++) {
+    float inten = propLights[i].w;
+    if (inten <= 0.001) continue;
+    vec2 d = (q - propLights[i].xy) * vec2(aspect, 1.0);
+    float r = max(0.05, propLights[i].z);
+    float dist2 = dot(d, d);
+    float halo = exp(-dist2 / (r * r));
+    float core = exp(-dist2 / (r * r * 0.12)) * 0.35;
+    acc += propColors[i] * (halo + core) * inten;
   }
   return acc;
 }
@@ -184,7 +212,10 @@ void main() {
     c = film(bands);
     a = 0.22 + 0.26 * sweep + 0.16 * spec + star * 0.92;
   }
-  vec3 rgb = mix(c, vec3(1.0), sweep * 0.45 + star);
+  vec3 rgb = mix(c, mix(vec3(1.0), bright, 0.35), sweep * 0.45 + star);
+  vec3 dyn = dynamicLights(q, aspect);
+  rgb += dyn * 0.52;
+  a = clamp(a + max(dyn.r, max(dyn.g, dyn.b)) * 0.32, 0.0, 0.98);
   color = vec4(rgb * a, a);
 }`,
   // Sunlit water caustics (Summer / Sunken Coast), reactive to tilt & dynamic flashes.
@@ -194,11 +225,11 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = (vec2(q.x * aspect, q.y) + tilt * 0.045) * 2.8;
   float t = time * (0.24 + tension * 0.12);
-  vec2 w = p + vec2(fbm(p + t), fbm(p - t + 2.7)) * 1.15;
+  vec2 w = p + vec2(fbm3(p + t), fbm3(p - t + 2.7)) * 1.15;
   float c = pow(1.0 - abs(sin(w.x * 2.0) * sin(w.y * 2.0)), 6.0);
   float rim = smoothstep(0.2, 0.56, length((q - 0.5) * vec2(1.0, 0.85)));
   vec3 base = mix(deep, bright, 0.72) * c * rim * (0.25 + tension * 0.08);
-  vec3 dyn = dynamicLights(q, aspect) * 0.75;
+  vec3 dyn = dynamicLights(q, aspect) * 0.75 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -211,11 +242,11 @@ void main() {
   vec2 p = vec2(q.x * aspect, q.y) + tilt * 0.05;
   float t = time * (0.14 + tension * 0.08);
   float rays = 0.5 + 0.5 * sin(p.x * 5.2 + q.y * 2.4 + sin(t + p.x * 1.4) * 1.2);
-  float leaf = fbm(p * 3.6 + vec2(t * 0.6, -t * 0.3));
+  float leaf = fbm3(p * 3.6 + vec2(t * 0.6, -t * 0.3));
   float rim = smoothstep(0.22, 0.58, length((q - 0.5) * vec2(1.0, 0.85)));
   float a0 = pow(rays, 2.8) * smoothstep(0.3, 0.78, leaf) * rim * (0.26 + tension * 0.08);
   vec3 base = mix(deep, bright, 0.72) * a0;
-  vec3 dyn = dynamicLights(q, aspect) * 0.75;
+  vec3 dyn = dynamicLights(q, aspect) * 0.75 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -234,7 +265,7 @@ void main() {
   float halo = smoothstep(0.56, 0.3, r) * smoothstep(0.2, 0.4, r) * (0.5 + 0.5 * sin(time * 0.9 * spd));
   float a0 = (ring1 * 0.28 + ring2 * 0.22 + halo * (0.07 + tension * 0.06));
   vec3 base = mix(deep, bright, 0.76) * a0;
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -246,12 +277,13 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(q.x * aspect, q.y) + tilt * 0.04;
   float t = time * (0.24 + tension * 0.16);
-  float wave = fbm(vec2(p.x * 1.8 + sin(t) * 0.3, p.y * 1.5 - t * 0.9));
+  float wave = fbm3(vec2(p.x * 1.8 + sin(t) * 0.3, p.y * 1.5 - t * 0.9));
   float rim = smoothstep(0.22, 0.58, length((q - 0.5) * vec2(1.0, 0.88)));
-  float flicker = 0.82 + 0.18 * sin(time * (3.2 + tension * 2.0) + wave * 4.2);
+  float fAmp = clamp(max(0.08, flickerAmp) * 1.15, 0.08, 0.24);
+  float flicker = mix(1.0 - fAmp, 1.0, 0.5 + 0.5 * sin(time * (3.2 + tension * 2.0) + wave * 4.2));
   float a0 = smoothstep(0.32, 0.86, wave) * rim * flicker * (0.24 + tension * 0.12);
   vec3 base = mix(deep, bright, wave) * a0;
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -263,13 +295,13 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(q.x * aspect, q.y) + tilt * 0.035;
   float t = time * (0.14 + tension * 0.08);
-  float n = fbm(vec2(p.x * 1.5 + t, p.y * 2.4 - t * 0.4));
+  float n = fbm3(vec2(p.x * 1.5 + t, p.y * 2.4 - t * 0.4));
   float band = smoothstep(0.26, 0.0, abs(q.y - 0.78 - 0.07 * sin(p.x * 2.4 + t * 2.0)));
   float band2 = smoothstep(0.22, 0.0, abs(q.y - 0.22 + 0.06 * cos(p.x * 2.1 - t * 1.6))) * 0.55;
   float rim = smoothstep(0.18, 0.54, length((q - 0.5) * vec2(1.0, 0.85)));
   float a0 = (band + band2) * n * rim * (0.3 + tension * 0.09);
   vec3 base = mix(deep, bright, n) * a0;
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -289,10 +321,10 @@ void main() {
   vec2 dir2 = normalize(vec2(-0.28 + 0.24 * cos(t * 0.83), -1.0));
   float beam1 = pow(max(0.0, dot(d1, dir1)), 14.0);
   float beam2 = pow(max(0.0, dot(d2, dir2)), 14.0);
-  float haze = fbm(p * 2.2 + vec2(t * 0.35, -t * 0.18));
+  float haze = fbm3(p * 2.2 + vec2(t * 0.35, -t * 0.18));
   float rim = smoothstep(0.18, 0.54, length((q - 0.5) * vec2(1.0, 0.88)));
   vec3 base = (bright * (beam1 + beam2) * (0.55 + 0.45 * haze) * 0.26 + deep * haze * rim * 0.12) * (1.0 + tension * 0.3);
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -304,11 +336,11 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(q.x * aspect, q.y) + tilt * 0.05;
   float t = time * 0.18;
-  float silk = fbm(p * 2.4 + vec2(t * 0.4, -t * 0.25));
+  float silk = fbm3(p * 2.4 + vec2(t * 0.4, -t * 0.25));
   float prism = pow(0.5 + 0.5 * sin(p.x * 6.5 - p.y * 4.5 + silk * 3.0 + t * 1.4), 5.0);
   float rim = smoothstep(0.2, 0.56, length((q - 0.5) * vec2(1.0, 0.86)));
   vec3 base = mix(deep, bright, prism) * (prism * 0.2 + silk * 0.12) * rim * (1.0 + tension * 0.28);
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -322,10 +354,10 @@ void main() {
   float t = time * 0.12;
   float diag = p.x * 0.78 + q.y * 0.62;
   float shafts = pow(0.5 + 0.5 * sin(diag * 11.0 + sin(t + p.x * 1.5) * 0.5), 4.0);
-  float dust = fbm(p * 3.0 - vec2(0.0, t * 0.45));
+  float dust = fbm3(p * 3.0 - vec2(0.0, t * 0.45));
   float rim = smoothstep(0.18, 0.56, length((q - 0.5) * vec2(1.0, 0.85)));
   vec3 base = mix(deep, bright, 0.78) * shafts * (0.55 + 0.45 * dust) * rim * (0.28 + tension * 0.1);
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -341,7 +373,7 @@ void main() {
   float sweep2 = pow(max(0.0, 1.0 - abs((q.x - 0.5) * 1.35 - (q.y - 1.0) * 0.45 + 0.35 * cos(t * 0.82))), 5.0);
   float rim = smoothstep(0.18, 0.54, length((q - 0.5) * vec2(1.0, 0.88)));
   vec3 base = (bright * sweep1 * 0.22 + mix(deep, bright, 0.55) * sweep2 * 0.2) * rim * (1.0 + tension * 0.3);
-  vec3 dyn = dynamicLights(q, aspect) * 0.8;
+  vec3 dyn = dynamicLights(q, aspect) * 0.8 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -355,10 +387,10 @@ void main() {
   float t = time * (0.32 + tension * 0.25);
   float scan = pow(0.5 + 0.5 * sin(p.x * 4.5 + p.y * 2.5 - t * 2.4), 6.0);
   float pulse = 0.72 + 0.28 * sin(time * 2.4 + p.y * 3.0);
-  float haze = fbm(p * 2.6 + vec2(t * 0.3, -t * 0.4));
+  float haze = fbm3(p * 2.6 + vec2(t * 0.3, -t * 0.4));
   float rim = smoothstep(0.2, 0.56, length((q - 0.5) * vec2(1.0, 0.86)));
   vec3 base = (bright * scan * 0.22 + deep * haze * pulse * 0.24) * rim * (1.0 + tension * 0.35);
-  vec3 dyn = dynamicLights(q, aspect) * 0.82;
+  vec3 dyn = dynamicLights(q, aspect) * 0.82 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -370,12 +402,12 @@ void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(q.x * aspect, q.y) + tilt * 0.03;
   float t = time * 0.14;
-  float fog1 = fbm(p * 2.0 + vec2(t * 0.45, -t * 0.2));
-  float fog2 = fbm(p * 3.4 - vec2(t * 0.3, t * 0.25));
+  float fog1 = fbm3(p * 2.0 + vec2(t * 0.45, -t * 0.2));
+  float fog2 = fbm3(p * 3.4 - vec2(t * 0.3, t * 0.25));
   float swell = smoothstep(0.32, 0.82, fog1 * 0.65 + fog2 * 0.35);
   float rim = smoothstep(0.2, 0.58, length((q - 0.5) * vec2(1.0, 0.86)));
   vec3 base = mix(deep, bright, fog2) * swell * rim * (0.26 + tension * 0.1);
-  vec3 dyn = dynamicLights(q, aspect) * 0.78;
+  vec3 dyn = dynamicLights(q, aspect) * 0.78 + propGlow(q, aspect) * 0.56;
   vec3 rgb = base + dyn;
   float a = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 0.92);
   color = vec4(rgb, a);
@@ -399,6 +431,8 @@ export function runShader(
     kind?: number;
     /** When true, sample the unified lighting bus (point lights + tension). */
     sceneLights?: boolean;
+    /** Optional active tabletop scene/theme for prop-anchored flickering lamps. */
+    propContext?: { scene?: string; tableTheme?: string };
   },
 ) {
   const gl = canvas.getContext("webgl2", {
@@ -441,14 +475,28 @@ export function runShader(
     uTilt = u("tilt"),
     uKind = u("kind"),
     uTension = u("tension"),
+    uFlickerAmp = u("flickerAmp"),
     uLights = u("lights[0]"),
-    uLightColors = u("lightColors[0]");
+    uLightColors = u("lightColors[0]"),
+    uPropLights = u("propLights[0]"),
+    uPropColors = u("propColors[0]");
   gl.uniform3fv(u("bright"), rgb(colors.bright));
   gl.uniform3fv(u("deep"), rgb(colors.deep));
   if (uKind) gl.uniform1f(uKind, options.kind ?? 0);
+  if (uFlickerAmp) {
+    gl.uniform1f(
+      uFlickerAmp,
+      options.propContext
+        ? themeLightFor(options.propContext.scene, options.propContext.tableTheme)
+            .flicker
+        : 0.1,
+    );
+  }
 
   const lightPosBuf = new Float32Array(MAX_DYNAMIC_LIGHTS * 4);
   const lightColBuf = new Float32Array(MAX_DYNAMIC_LIGHTS * 3);
+  const propPosBuf = new Float32Array(MAX_PROP_LIGHTS * 4);
+  const propColBuf = new Float32Array(MAX_PROP_LIGHTS * 3);
 
   // Drawn small and stretched: a soft backdrop needs few pixels.
   let resolution = 0.5;
@@ -475,7 +523,8 @@ export function runShader(
   const draw = (now: number) => {
     resize();
     rage += (target - rage) * 0.05;
-    gl.uniform1f(uTime, (now - start) / 1000);
+    const elapsedSec = (now - start) / 1000;
+    gl.uniform1f(uTime, elapsedSec);
     gl.uniform1f(uRage, rage);
     if (uTilt) gl.uniform2f(uTilt, tiltX, tiltY);
     if (options.sceneLights) {
@@ -485,6 +534,22 @@ export function runShader(
       packActiveLights(now, lightPosBuf, lightColBuf);
       if (uLights) gl.uniform4fv(uLights, lightPosBuf);
       if (uLightColors) gl.uniform3fv(uLightColors, lightColBuf);
+      if (options.propContext && typeof window !== "undefined") {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        packPropLights(
+          options.propContext.scene,
+          options.propContext.tableTheme,
+          elapsedSec,
+          vw,
+          vh,
+          vw > vh * 1.2,
+          propPosBuf,
+          propColBuf,
+        );
+        if (uPropLights) gl.uniform4fv(uPropLights, propPosBuf);
+        if (uPropColors) gl.uniform3fv(uPropColors, propColBuf);
+      }
     } else if (uTension) {
       gl.uniform1f(uTension, 0);
     }
@@ -492,7 +557,12 @@ export function runShader(
   };
   const loop = (now: number) => {
     if (!running) return;
-    if (last && now - last > 40) slow++;
+    if (last && now - last < MIN_FRAME_MS) {
+      frame = requestAnimationFrame(loop);
+      return;
+    }
+    const frameDelta = last ? now - last : 0;
+    if (frameDelta > 40) slow++;
     else slow = Math.max(0, slow - 1);
     if (slow > 20 && resolution > 0.25) {
       resolution /= 2;

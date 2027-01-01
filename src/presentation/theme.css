@@ -478,8 +478,8 @@ dialog.closing {
   background: linear-gradient(
     115deg,
     transparent 24%,
-    rgb(255 248 232 / 0.22) 48%,
-    rgb(255 255 255 / 0.08) 54%,
+    color-mix(in srgb, var(--light-key, #ffdfb0) 24%, transparent) 48%,
+    color-mix(in srgb, var(--light-key, #ffdfb0) 10%, transparent) 54%,
     transparent 74%
   );
   background-size: 240% 100%;
@@ -597,14 +597,14 @@ dialog.closing {
   inset: 0;
   background:
     radial-gradient(
-      ellipse at 0 90%,
+      ellipse at var(--lamp-x, 14%) var(--lamp-y, 88%),
       var(--glow-a, #d98b241c),
-      transparent 45%
+      transparent 48%
     ),
     radial-gradient(
-      ellipse at 100% 70%,
+      ellipse at calc(100% - var(--lamp-x, 14%)) calc(var(--lamp-y, 88%) * 0.85),
       var(--glow-b, #e8a44914),
-      transparent 35%
+      transparent 38%
     );
   animation: fire-breathe 7s ease-in-out infinite alternate;
 }
@@ -612,12 +612,72 @@ dialog.closing {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse at 50% 100%,
+    ellipse at var(--lamp-x, 50%) var(--lamp-y, 96%),
     var(--candle, #e8a44924),
-    transparent 55%
+    transparent 52%
   );
   animation: candle-flicker 2.6s ease-in-out infinite;
   will-change: opacity;
+}
+/* Subtle outer-rim shadow contrast (multiply) so dappled canopy shadows,
+   hearth breathing depth, and spotlight chiaroscuro stay rich without
+   dimming the central card-reading zone. */
+.table-shadow {
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.72;
+}
+.table-shadow.shadow-canopy {
+  background:
+    radial-gradient(ellipse 36% 24% at 10% 18%, rgb(4 12 6 / 0.34), transparent 72%),
+    radial-gradient(ellipse 40% 28% at 92% 24%, rgb(4 12 6 / 0.32), transparent 74%),
+    radial-gradient(ellipse 44% 26% at 16% 90%, rgb(4 12 6 / 0.28), transparent 70%),
+    radial-gradient(ellipse 38% 24% at 86% 88%, rgb(4 12 6 / 0.3), transparent 72%);
+  animation: canopy-shadow-sway 14s ease-in-out infinite alternate;
+}
+.table-shadow.shadow-hearth {
+  background: radial-gradient(
+    ellipse 62% 58% at var(--lamp-x, 18%) var(--lamp-y, 86%),
+    transparent 24%,
+    rgb(10 4 2 / 0.28) 68%,
+    rgb(6 2 1 / 0.5) 100%
+  );
+  animation: hearth-shadow-breathe 4.2s ease-in-out infinite alternate;
+}
+.table-shadow.shadow-spotlight {
+  background: radial-gradient(
+    ellipse 56% 58% at 50% 48%,
+    transparent 34%,
+    rgb(6 3 6 / 0.34) 74%,
+    rgb(3 1 4 / 0.56) 100%
+  );
+}
+.table-shadow.shadow-calm {
+  background: radial-gradient(
+    ellipse 66% 64% at 50% 50%,
+    transparent 40%,
+    rgb(4 6 12 / 0.28) 100%
+  );
+}
+@keyframes canopy-shadow-sway {
+  from {
+    transform: translate3d(-1.5%, -0.8%, 0) rotate(-0.6deg);
+    opacity: 0.62;
+  }
+  to {
+    transform: translate3d(1.5%, 1.1%, 0) rotate(0.6deg);
+    opacity: 0.82;
+  }
+}
+@keyframes hearth-shadow-breathe {
+  from {
+    opacity: calc(0.58 + var(--light-flicker, 0.14) * 0.45);
+  }
+  to {
+    opacity: calc(0.76 + var(--light-flicker, 0.14) * 0.65);
+  }
 }
 /* Dramatic chiaroscuro spotlight tightening when HP is critical, Dragon rages,
    a Pot climbs, or Last Call arrives (driven by --table-tension 0..1). */
@@ -861,6 +921,7 @@ html.secret-candlelight .tension-spotlight {
 @media (prefers-reduced-motion: reduce) {
   .ambient-canvas,
   .table-shader,
+  .table-shadow,
   .foreground-bokeh {
     display: none;
   }

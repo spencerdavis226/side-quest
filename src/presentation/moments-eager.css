@@ -10,6 +10,14 @@
   z-index: var(--z-particles);
   pointer-events: none;
 }
+.moment-particles-under {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-particles-under, -1);
+  pointer-events: none;
+}
 .moment-flier {
   will-change: transform, opacity;
 }

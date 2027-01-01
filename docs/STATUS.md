@@ -1,6 +1,28 @@
 # Current state and implementation plan
 
-Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2027-01-01: Next-Gen Cross-Layer Lighting, Prop Anchors, Under-Card Auras & Particle Polish
+
+- **Live Tabletop Pin Projection & Unified Light Bus (`src/presentation/table-pin.ts`, `src/presentation/lighting.ts`):**
+  - Exported `CardRect`, `LiveTableGeometry`, `getLiveTableGeometry`, `projectTableUvToScreen`, and optional `meta` on `applyTablePin` so shaders, CSS halos, and particle emitters follow the exact rendered tabletop image and measured card rect.
+  - Added `PROP_LIGHT_ANCHORS` for painted Batch 1 portrait & landscape tabletops (`tavern`, `speakeasy`, `vip`, `cabin`) with fallback corner key-lamps (`propLightsFor`), bounded multi-harmonic `flickerFactor`, `packPropLights`, `resolveLampRestDirection`, active scene rig tracking (`setActiveLightScene` / `getActiveLightRig`), stride-7 `packActiveLightsScreen`, and zero-idle `subscribeFlashPulse`.
+- **60 fps Shaders, Prop Halos, Foil Coupling & Shadow Contrast (`src/presentation/stage/shader.ts`, `src/components/TableShader.tsx`, `src/components/RareFoil.tsx`, `src/components/Atmosphere.tsx`, `src/presentation/theme.css`):**
+  - Capped `runShader` to ~60 fps (`MIN_FRAME_MS`), switched soft half-res tabletop shaders to 3-octave `fbm3`, added `propGlow` / `flickerAmp` across all 11 tabletop backdrops, and coupled `RareFoil` to the active theme key light + dynamic tabletop flashes.
+  - Exposed `--light-flicker`, `--lamp-x`, and `--lamp-y` on `:root` to anchor `.firelight` and `.candle`, and added a GPU-composited `.table-shadow` (`canopy`, `hearth`, `spotlight`, `calm`; hidden under Reduced Motion).
+- **Card Speculars, Resting Lamp Shadows & Flash Rim Bounce (`src/style.css`, `src/presentation/theme.css`, `src/screens/Play.tsx`):**
+  - Replaced hardcoded warm cream speculars in `.card-front::before`, `.card-back::before`, and `.card-stage.flip .card-front::after` with `var(--light-key)`.
+  - Added `.card-flash-rim` inside both card faces, flash-reactive `.card-edge`, resting lamp shadow/rim direction vars (`--rest-shadow-*`, `--rest-rim-*`, `--rest-rim-alpha` gated behind `!reducedMotion()`), and `subscribeFlashPulse` on `stageRef`.
+- **Shared-Clock Ambient Engine, Tension Weather, Prop Emitters & Scattering (`src/components/AmbientCanvas.tsx`):**
+  - Unified `AmbientCanvas` and `ForegroundBokeh` onto one shared rAF/tilt clock, made `edgeWeight`/`rimBokehWeight` card-rect-aware (preserving 4-arg compatibility), added tension-coupled wind/speed/turbulence, prop-originated emitters (`ember`, `steam`, `lamp`, `sparkle`), dynamic light + analytic beam volumetric scattering (with zero-initialized RGB tint accumulation), Speakeasy mist wisps, backlit petals/leaves, and outer-rim constellation hairlines.
+- **Under-Card Shockwaves, Spline Trails, Persistent Auras & Homing Streams (`src/style.css`, `src/presentation/moments-eager.css`, `src/components/moments/particles.ts`, `src/presentation/card-aura-fx.ts`, `src/screens/Play.tsx`, `src/components/crawl/PartyPulse.tsx`, `src/components/moments/views.tsx`):**
+  - Added `--z-particles-under: -1` and lazy `.moment-particles-under` stepped with the over canvas in one loop, quadratic-midpoint spline trails with hot white cores, and contact shadows under bouncing coins and shards.
+  - Added `card-aura-fx.ts` (`resolveCardAura` + low-rate under-card `startCardAuraEmitter`) for boss/dragon, climbing pot, Last Call, and active jinx cards; added under-card reveal shockwaves (no center flip dust puff), HP loss bleed `stream()`, pot escalation `stream()`, and `streamToChip` / `convergeStreams` across `Badge`, `LootFound`, `Join`, `JinxLaid`, `Evolution`, and `LevelUp`.
+- **3D Stage Flicker & Bounce Pools (`src/presentation/dice/library.ts`, `src/presentation/coin/stage.ts`):**
+  - Wired live `keyLight` flicker during toss and ~24 fps settled gleam on dice, heavy-bounce under-card shockwaves (`energy >= 0.78`), additive dramatic settle glow pools beneath Nat 20/doubles/fumble dice, and coin key-light flicker + metallic tabletop bounce glow disc.
+- **Verified (`tests/table-pin.test.ts`, `tests/particles-lighting.test.ts`):**
+  - `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 903/903 tests**), `BASE_PATH=/side-quest/ npm run build` (**11,350 KiB runtime**, **199.7 KiB gzip initial**, **600.7 KiB gzip lazy**, largest chunk `library-CSXfh2bP.js` **149.0 KiB**; all budgets passed; 0 warnings), and Playwright `@release` Chromium (**14/14 passed** in 1.1 m).
+- **Risks:** None; display-only changes, all continuous effects respect Reduced Motion and pause on hidden/idle/modal, no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
 
 ## Done 2026-12-31: Remove Center Particle Burst on Card Flip
 

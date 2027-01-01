@@ -92,7 +92,11 @@ import { useMoments } from "../components/moments/Director";
 import { cardFinish } from "../components/moments/detect";
 import { cardAccent } from "../components/cardAccent";
 import { useAnnounce } from "../components/Announcer";
-import { burst } from "../components/moments/particles";
+import { burst, stream } from "../components/moments/particles";
+import {
+  resolveCardAura,
+  startCardAuraEmitter,
+} from "../presentation/card-aura-fx";
 import { reducedMotion } from "../presentation/motion";
 import {
   dragToFlipAngle,
@@ -107,13 +111,23 @@ import {
   type TiltSource,
 } from "../presentation/gyro";
 import { playSfx } from "../presentation/audio";
-import { flashLight } from "../presentation/lighting";
+import {
+  flashLight,
+  propLightsFor,
+  resolveLampRestDirection,
+  subscribeFlashPulse,
+} from "../presentation/lighting";
 import { impulseAmbient } from "../components/AmbientCanvas";
 import {
   isLandscapeViewport,
   LANDSCAPE_QUERY,
 } from "../presentation/frame-surfaces";
-import { applyTablePin, computeTablePin } from "../presentation/table-pin";
+import {
+  applyTablePin,
+  computeTablePin,
+  getLiveTableGeometry,
+  projectTableUvToScreen,
+} from "../presentation/table-pin";
 /** Dev-only: `?flip=native` turns the face culling below off (a device
  * experiment). Always false in a production build. */
 const NATIVE_FLIP =
@@ -149,7 +163,7 @@ const STAMP_MS = 1100;
 /** Tactile particle micro-burst (Phase 10); automatically quiet under Reduced
  * Motion or in hidden tabs. */
 function emitBurst(
-  preset: "sparks" | "coins" | "confetti" | "motes" | "flare",
+  preset: "sparks" | "coins" | "confetti" | "motes" | "flare" | "shockwave",
   options?: {
     x?: number;
     y?: number;
@@ -159,6 +173,7 @@ function emitBurst(
     angle?: number;
     spread?: number;
     radius?: number;
+    layer?: "over" | "under";
   },
 ) {
   if (reducedMotion()) return;
@@ -314,6 +329,15 @@ export function Play({
       });
     }
     if (card.lastCall) {
+      if (cx !== undefined && midY !== undefined) {
+        emitBurst("shockwave", {
+          x: cx,
+          y: midY,
+          radius: (rect?.width ?? 260) * 0.92,
+          colors: ["#fff4c4", "#f5c84c"],
+          layer: "under",
+        });
+      }
       emitBurst("flare", { x: cx, y: cy, colors: ["#fff4c4", "#f5c84c"] });
       emitBurst("confetti", {
         x: cx,
@@ -330,6 +354,15 @@ export function Play({
         power: 0.7,
       });
     } else if (card.pot) {
+      if (cx !== undefined && midY !== undefined) {
+        emitBurst("shockwave", {
+          x: cx,
+          y: midY,
+          radius: (rect?.width ?? 260) * 0.85,
+          colors: ["#ffe090", "#ff6878"],
+          layer: "under",
+        });
+      }
       emitBurst("flare", { x: cx, y: cy, colors: ["#ffe090", "#ff6878"] });
       emitBurst("sparks", {
         x: cx,
@@ -339,6 +372,15 @@ export function Play({
         power: 0.62,
       });
     } else if (card.planted) {
+      if (cx !== undefined && midY !== undefined) {
+        emitBurst("shockwave", {
+          x: cx,
+          y: midY,
+          radius: (rect?.width ?? 260) * 0.82,
+          colors: ["#d8b4ff", "#98c8ff"],
+          layer: "under",
+        });
+      }
       emitBurst("flare", { x: cx, y: cy, colors: ["#d8b4ff", "#98c8ff"] });
       emitBurst("sparks", {
         x: cx,
@@ -355,21 +397,32 @@ export function Play({
         colors: ["#a8c8ff", "#d4e4ff", "#8aa4e8"],
         power: 0.55,
       });
-    } else if (finish) {
+    } else if (finish || card.encounter === "boss" || card.lairFight) {
       const foilColors =
         finish === "prism"
           ? ["#e2b8ff", "#8ee0ff", "#fff6d8"]
           : finish === "silver"
             ? ["#d6ecff", "#9ac4f8", "#ffffff"]
             : ["#fff2b8", "#f5c84c", "#e09a28"];
-      emitBurst("flare", { x: cx, y: cy, colors: foilColors });
-      emitBurst("sparks", {
-        x: cx,
-        y: cy,
-        count: 18,
-        colors: foilColors,
-        power: 0.52,
-      });
+      if (cx !== undefined && midY !== undefined) {
+        emitBurst("shockwave", {
+          x: cx,
+          y: midY,
+          radius: (rect?.width ?? 260) * 0.94,
+          colors: foilColors,
+          layer: "under",
+        });
+      }
+      if (finish) {
+        emitBurst("flare", { x: cx, y: cy, colors: foilColors });
+        emitBurst("sparks", {
+          x: cx,
+          y: cy,
+          count: 18,
+          colors: foilColors,
+          power: 0.52,
+        });
+      }
     }
   }, [
     session.phase,
@@ -378,6 +431,8 @@ export function Play({
     card.pot,
     card.planted,
     card.secret,
+    card.encounter,
+    card.lairFight,
     finish,
   ]);
   useEffect(() => {
@@ -813,14 +868,48 @@ export function Play({
         window.innerHeight,
         document.documentElement.clientHeight,
       );
+      const landscape = isLandscapeViewport();
+      const cardRect = { left, top, width: w, height: h };
       applyTablePin(
         computeTablePin({
           vw,
           vh,
-          card: { left, top, width: w, height: h },
-          landscape: isLandscapeViewport(),
+          card: cardRect,
+          landscape,
         }),
+        { card: cardRect, vw, vh, landscape },
       );
+      const sceneKey =
+        document.querySelector<HTMLElement>(".atmosphere")?.dataset.scene ??
+        null;
+      const tableTheme = document.documentElement.dataset.table ?? null;
+      const dir = resolveLampRestDirection(
+        sceneKey,
+        tableTheme,
+        vw,
+        vh,
+        landscape,
+      );
+      const primaryAnchor = propLightsFor(sceneKey, tableTheme, landscape)[0];
+      const lampPt = projectTableUvToScreen(
+        primaryAnchor.u,
+        primaryAnchor.yTop,
+        getLiveTableGeometry(),
+        vw,
+        vh,
+      );
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--lamp-x", `${((lampPt.x / vw) * 100).toFixed(1)}%`);
+      rootStyle.setProperty("--lamp-y", `${((lampPt.y / vh) * 100).toFixed(1)}%`);
+      stage.style.setProperty("--rest-shadow-x", `${(-dir.dx * 7).toFixed(1)}px`);
+      stage.style.setProperty("--rest-shadow-y", `${(18 - dir.dy * 4).toFixed(1)}px`);
+      stage.style.setProperty("--rest-rim-x", `${(dir.dx * 3).toFixed(2)}px`);
+      stage.style.setProperty("--rest-rim-y", `${(dir.dy * 3).toFixed(2)}px`);
+      if (reducedMotion()) {
+        stage.style.removeProperty("--rest-rim-alpha");
+      } else {
+        stage.style.setProperty("--rest-rim-alpha", "0.14");
+      }
     };
     syncPin();
     const raf = requestAnimationFrame(syncPin);
@@ -882,6 +971,60 @@ export function Play({
       stopFloat();
     };
   }, [session.phase, motion]);
+
+  // Reflect live tabletop point-light flashes (Nat 20, fuse sparks, dice slam,
+  // Poké Ball LED) across the card bezel and gilded edges even when lying flat.
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const clear = (stage: HTMLDivElement | null) => {
+      if (!stage) return;
+      stage.style.removeProperty("--flash-color");
+      stage.style.removeProperty("--flash-alpha");
+      stage.style.removeProperty("--flash-rim-x");
+      stage.style.removeProperty("--flash-rim-y");
+    };
+    const stageEl = stageRef.current;
+    const unsub = subscribeFlashPulse((pulse) => {
+      const stage = stageRef.current;
+      if (!stage || !pulse || pulse.intensity <= 0.02) {
+        clear(stage);
+        return;
+      }
+      const r = stage.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = pulse.x - cx;
+      const dy = pulse.y - cy;
+      const len = Math.hypot(dx, dy);
+      const nx = len > 4 ? dx / len : 0;
+      const ny = len > 4 ? dy / len : 0;
+      stage.style.setProperty("--flash-color", pulse.color);
+      stage.style.setProperty(
+        "--flash-alpha",
+        Math.min(0.85, pulse.intensity * 0.62).toFixed(3),
+      );
+      stage.style.setProperty("--flash-rim-x", `${(nx * 6).toFixed(2)}px`);
+      stage.style.setProperty("--flash-rim-y", `${(ny * 6).toFixed(2)}px`);
+    });
+    return () => {
+      unsub();
+      clear(stageEl);
+    };
+  }, []);
+
+  // Persistent low-rate under-card aura along outer rails for high-stakes cards.
+  const cardAura = resolveCardAura(session, card);
+  const auraKey = cardAura
+    ? `${cardAura.kind}:${cardAura.level}:${cardAura.enraged ? 1 : 0}:${cardAura.colors.join(",")}`
+    : "";
+  useEffect(() => {
+    if (session.phase !== "revealed" || motion || !cardAura) return;
+    return startCardAuraEmitter(
+      () => stageRef.current?.getBoundingClientRect() ?? null,
+      cardAura,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.phase, motion, card.id, auraKey]);
 
   const auraTone =
     finish === "prism"
@@ -1292,6 +1435,7 @@ export function Play({
                     aria-hidden="true"
                   />
                 )}
+                <span className="card-flash-rim" aria-hidden="true" />
               </span>
               <span
                 className="card-surface card-front"
@@ -1335,6 +1479,7 @@ export function Play({
                 )}
                 {felled && <FelledStamp word={felledWord!} />}
                 {returning && <BossTally {...returning} />}
+                <span className="card-flash-rim" aria-hidden="true" />
               </span>
             </span>
           </button>
@@ -1524,13 +1669,52 @@ export function Play({
                 }}
                 onPress={() => {
                   const rect = stageRef.current?.getBoundingClientRect();
+                  const fromX = rect
+                    ? rect.left + rect.width / 2
+                    : window.innerWidth / 2;
+                  const fromY = rect
+                    ? rect.top + rect.height * 0.5
+                    : window.innerHeight * 0.5;
                   emitBurst("sparks", {
-                    x: rect ? rect.left + rect.width / 2 : undefined,
-                    y: rect ? rect.top + rect.height * 0.5 : undefined,
+                    x: fromX,
+                    y: fromY,
                     count: 18,
                     colors: ["#ffe498", "#ff7078", "#f2b84b"],
                     power: 0.62,
                   });
+                  const ribbon = document
+                    .querySelector<HTMLElement>(".card-ribbon")
+                    ?.getBoundingClientRect();
+                  if (ribbon && ribbon.width > 0 && !reducedMotion()) {
+                    const toX = ribbon.left + ribbon.width / 2;
+                    const toY = ribbon.top + ribbon.height / 2;
+                    stream({
+                      fromX,
+                      fromY,
+                      toX,
+                      toY,
+                      count: 12,
+                      colors: ["#ffe498", "#f5c84c", "#ff7078", "#ffffff"],
+                      duration: 0.48,
+                      onArrive: () => {
+                        flashLight({
+                          x: toX,
+                          y: toY,
+                          color: "#ffe498",
+                          intensity: 0.72,
+                          radius: 0.3,
+                          duration: 320,
+                        });
+                        emitBurst("sparks", {
+                          x: toX,
+                          y: toY,
+                          count: 10,
+                          colors: ["#ffe498", "#ffffff"],
+                          power: 0.28,
+                        });
+                      },
+                    });
+                  }
                   onPress();
                 }}
                 theme={crawl}

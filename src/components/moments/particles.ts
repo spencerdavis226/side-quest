@@ -88,6 +88,8 @@ export interface BurstOptions {
   /** Spread in radians around `angle`; a full circle by default. */
   spread?: number;
   angle?: number;
+  /** Target plane: "over" (above cards/HUD, default) or "under" (beneath cards). */
+  layer?: "over" | "under";
 }
 
 export interface StreamOptions {
@@ -107,7 +109,10 @@ const GOLD = ["#ffe9a8", "#f2c94c", "#d9a336", "#fff6d6"];
 
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
+let underCanvas: HTMLCanvasElement | null = null;
+let underCtx: CanvasRenderingContext2D | null = null;
 let particles: Particle[] = [];
+let underParticles: Particle[] = [];
 let frame = 0;
 let last = 0;
 let dpr = 1;
@@ -241,6 +246,14 @@ function onVisibilityChange() {
   if (document.hidden) clearParticles();
 }
 
+function bindGlobalListeners() {
+  if (!listenersBound) {
+    listenersBound = true;
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+  }
+}
+
 function ensure() {
   if (canvas && canvas.isConnected) return true;
   if (typeof document === "undefined") return false;
@@ -250,19 +263,35 @@ function ensure() {
   document.body.append(canvas);
   ctx = canvas.getContext("2d");
   resize();
-  if (!listenersBound) {
-    listenersBound = true;
-    window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-  }
+  bindGlobalListeners();
   return !!ctx;
 }
 
+function ensureUnder() {
+  if (underCanvas && underCanvas.isConnected) return true;
+  if (typeof document === "undefined") return false;
+  underCanvas = document.createElement("canvas");
+  underCanvas.className = "moment-particles-under";
+  underCanvas.setAttribute("aria-hidden", "true");
+  document.body.append(underCanvas);
+  underCtx = underCanvas.getContext("2d");
+  resize();
+  bindGlobalListeners();
+  return !!underCtx;
+}
+
 function resize() {
-  if (!canvas) return;
   dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(window.innerWidth * dpr);
-  canvas.height = Math.round(window.innerHeight * dpr);
+  const w = Math.round(window.innerWidth * dpr);
+  const h = Math.round(window.innerHeight * dpr);
+  if (canvas) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  if (underCanvas) {
+    underCanvas.width = w;
+    underCanvas.height = h;
+  }
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -278,7 +307,15 @@ function kickLoop() {
 /** Scatter a preset's particles. Nothing under Reduced Motion or in a
  * hidden tab (2026-11-02: checked here, since callers did not all ask). */
 export function burst(preset: Preset, options: BurstOptions = {}) {
-  if (typeof document === "undefined" || stillMotion() || !ensure()) return;
+  const isUnder = options.layer === "under";
+  if (
+    typeof document === "undefined" ||
+    stillMotion() ||
+    !(isUnder ? ensureUnder() : ensure())
+  ) {
+    return;
+  }
+  const list = isUnder ? underParticles : particles;
   const w = window.innerWidth;
   const h = window.innerHeight;
   const x = options.x ?? w / 2;
@@ -290,9 +327,9 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
   const colors = options.colors?.length ? options.colors : GOLD;
 
   if (preset === "shockwave") {
-    const count = Math.min(options.count ?? 1, CAP - particles.length);
+    const count = Math.min(options.count ?? 1, CAP - list.length);
     for (let i = 0; i < count; i++) {
-      particles.push({
+      list.push({
         x,
         y,
         vx: 0,
@@ -314,9 +351,9 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
   }
 
   if (preset === "flare") {
-    const count = Math.min(options.count ?? 1, CAP - particles.length);
+    const count = Math.min(options.count ?? 1, CAP - list.length);
     for (let i = 0; i < count; i++) {
-      particles.push({
+      list.push({
         x,
         y,
         vx: 0,
@@ -348,8 +385,8 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
       duration: 540,
     });
   }
-  if (preset === "firework" && particles.length + 2 < CAP) {
-    particles.push(
+  if (preset === "firework" && list.length + 2 < CAP) {
+    list.push(
       {
         x,
         y,
@@ -386,7 +423,7 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
   } else if (
     preset === "sparks" &&
     (options.count ?? 40) >= 24 &&
-    particles.length + 1 < CAP
+    list.length + 1 < CAP
   ) {
     flashLight({
       x,
@@ -396,7 +433,7 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
       radius: 0.36,
       duration: 380,
     });
-    particles.push({
+    list.push({
       x,
       y,
       vx: 0,
@@ -414,7 +451,7 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
     });
   }
 
-  const count = Math.min(options.count ?? 40, CAP - particles.length);
+  const count = Math.min(options.count ?? 40, CAP - list.length);
   for (let i = 0; i < count; i++) {
     const a =
       angle +
@@ -613,7 +650,7 @@ export function burst(preset: Preset, options: BurstOptions = {}) {
         };
       }
     }
-    particles.push(p);
+    list.push(p);
   }
   kickLoop();
 }
@@ -726,22 +763,28 @@ export function fireworks(
 
 export function clearParticles() {
   particles = [];
+  underParticles = [];
   if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (underCtx && underCanvas)
+    underCtx.clearRect(0, 0, underCanvas.width, underCanvas.height);
   if (frame && typeof cancelAnimationFrame === "function")
     cancelAnimationFrame(frame);
   frame = 0;
 }
 
-function step(now: number) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (!ctx || !canvas) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function stepLayer(
+  list: Particle[],
+  targetCtx: CanvasRenderingContext2D | null,
+  targetCanvas: HTMLCanvasElement | null,
+  dt: number,
+): Particle[] {
+  if (!list.length || !targetCtx || !targetCanvas) return list;
+  targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
   const alive: Particle[] = [];
   const spawned: Particle[] = [];
 
-  for (const p of particles) {
+  for (const p of list) {
     p.t += dt;
     if (p.t < 0) {
       // Staggered homing wisp waiting to launch.
@@ -853,16 +896,26 @@ function step(now: number) {
     const alpha =
       (p.fadeIn && age < p.fadeIn ? age / p.fadeIn : 1) *
       (age > 0.72 ? (1 - age) / 0.28 : 1);
-    draw(ctx, p, alpha, age);
+    draw(targetCtx, p, alpha, age);
     alive.push(p);
   }
 
   for (const s of spawned) alive.push(s);
-  particles = alive;
-  if (particles.length) frame = requestAnimationFrame(step);
-  else {
+  if (!alive.length) {
+    targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+  }
+  return alive;
+}
+
+function step(now: number) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  particles = stepLayer(particles, ctx, canvas, dt);
+  underParticles = stepLayer(underParticles, underCtx, underCanvas, dt);
+  if (particles.length || underParticles.length) {
+    frame = requestAnimationFrame(step);
+  } else {
     frame = 0;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 }
 
@@ -874,19 +927,40 @@ function drawTrail(
   alpha: number,
 ) {
   if (trail.length < 2) return;
+  c.save();
   c.globalCompositeOperation = "lighter";
-  c.strokeStyle = color;
   c.lineCap = "round";
-  for (let i = 1; i < trail.length; i++) {
-    const frac = i / trail.length;
-    c.globalAlpha = alpha * frac * 0.52;
-    c.lineWidth = Math.max(0.8, size * frac * 1.15);
-    c.beginPath();
-    c.moveTo(trail[i - 1].x, trail[i - 1].y);
-    c.lineTo(trail[i].x, trail[i].y);
-    c.stroke();
-  }
-  c.globalCompositeOperation = "source-over";
+  c.lineJoin = "round";
+  const drawPath = (widthScale: number, alphaScale: number, stroke: string) => {
+    c.strokeStyle = stroke;
+    for (let i = 1; i < trail.length; i++) {
+      const frac = i / trail.length;
+      c.globalAlpha = alpha * frac * alphaScale;
+      c.lineWidth = Math.max(0.7, size * frac * widthScale);
+      c.beginPath();
+      if (trail.length === 2 || i === 1) {
+        const endX =
+          i === trail.length - 1 ? trail[i].x : (trail[i - 1].x + trail[i].x) * 0.5;
+        const endY =
+          i === trail.length - 1 ? trail[i].y : (trail[i - 1].y + trail[i].y) * 0.5;
+        c.moveTo(trail[i - 1].x, trail[i - 1].y);
+        c.lineTo(endX, endY);
+      } else {
+        const prevMidX = (trail[i - 2].x + trail[i - 1].x) * 0.5;
+        const prevMidY = (trail[i - 2].y + trail[i - 1].y) * 0.5;
+        const endX =
+          i === trail.length - 1 ? trail[i].x : (trail[i - 1].x + trail[i].x) * 0.5;
+        const endY =
+          i === trail.length - 1 ? trail[i].y : (trail[i - 1].y + trail[i].y) * 0.5;
+        c.moveTo(prevMidX, prevMidY);
+        c.quadraticCurveTo(trail[i - 1].x, trail[i - 1].y, endX, endY);
+      }
+      c.stroke();
+    }
+  };
+  drawPath(1.18, 0.52, color);
+  drawPath(0.38, 0.42, "#ffffff");
+  c.restore();
 }
 
 function draw(
@@ -897,6 +971,28 @@ function draw(
 ) {
   if (p.trail && p.trail.length > 1) {
     drawTrail(c, p.trail, p.color, p.size, alpha);
+  }
+  if (p.bounceY !== undefined && (p.shape === "coin" || p.shape === "shard")) {
+    const height = Math.max(0, p.bounceY - p.y);
+    const k = Math.max(0, 1 - height / 280);
+    if (k > 0.04) {
+      c.save();
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = alpha * k * 0.34;
+      c.fillStyle = "#080402";
+      c.beginPath();
+      c.ellipse(
+        p.x,
+        p.bounceY + 3,
+        p.size * (0.48 + (1 - k) * 0.36),
+        p.size * (0.18 + (1 - k) * 0.12),
+        0,
+        0,
+        Math.PI * 2,
+      );
+      c.fill();
+      c.restore();
+    }
   }
   c.globalAlpha = alpha;
   c.fillStyle = p.color;

@@ -17,7 +17,8 @@ import { diceColors } from "./palette";
 import { createThemeEnvironment } from "../stage/env3d";
 import { playSfx } from "../audio";
 import { tableShake } from "../juice";
-import { flashLight } from "../lighting";
+import { flickerFactor, flashLight, getActiveLightRig } from "../lighting";
+import { stillMotion } from "../motion";
 import { subscribeTilt } from "../gyro";
 import { haptic, hapticBounce } from "../../app/haptics";
 import { impulseAmbient } from "../../components/AmbientCanvas";
@@ -61,6 +62,16 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
   let shadowCanvas: HTMLCanvasElement | null = null;
   let repaintShadows = () => {};
   let env3d: ReturnType<typeof createThemeEnvironment> | null = null;
+  let keyLightRef: DirectionalLight | null = null;
+  let settleGlow: { dieIndex: number; color: string } | null = null;
+  let flickerRaf = 0;
+  let lastFlickerPaint = 0;
+  const stopFlicker = () => {
+    if (flickerRaf) {
+      cancelAnimationFrame(flickerRaf);
+      flickerRaf = 0;
+    }
+  };
   let unsubTilt: (() => void) | null = null;
   let release: () => void = () => {};
   const released = new Promise<void>((resolve) => {
@@ -113,6 +124,16 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
               intensity: 0.32 + impact.energy * 0.34,
               radius: 0.28,
               duration: 280,
+            });
+          }
+          if (impact.energy >= 0.78) {
+            burst("shockwave", {
+              x: pt.x,
+              y: pt.y,
+              count: 1,
+              radius: 95,
+              colors: [colors.metal[0]],
+              layer: "under",
             });
           }
           if (impact.energy >= 0.42) {
@@ -215,6 +236,9 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         if (texture?.pbrMetal?.dispose) resources.add(texture.pbrMetal);
       }
     for (const resource of resources) resource.dispose();
+    stopFlicker();
+    keyLightRef = null;
+    settleGlow = null;
     unsubTilt?.();
     unsubTilt = null;
     env3d?.dispose();
@@ -227,6 +251,26 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       box.renderer.domElement.remove();
     }
   };
+  const startSettledFlicker = () => {
+    stopFlicker();
+    if (disposed || stillMotion()) return;
+    const amp = getActiveLightRig().flicker;
+    if (amp <= 0.04) return;
+    lastFlickerPaint = 0;
+    const step = (now: number) => {
+      if (disposed || box.rolling || !box.diceList.length) {
+        flickerRaf = 0;
+        return;
+      }
+      if (!document.hidden && keyLightRef && now - lastFlickerPaint >= 42) {
+        lastFlickerPaint = now;
+        keyLightRef.intensity = 1.38 * flickerFactor(now / 1000, amp);
+        box.renderer.render(box.scene, box.camera);
+      }
+      flickerRaf = requestAnimationFrame(step);
+    };
+    flickerRaf = requestAnimationFrame(step);
+  };
   try {
     await document.fonts.load('700 32px "Source Serif 4 Title"');
     await box.initialize();
@@ -237,6 +281,7 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     env3d = createThemeEnvironment(box.renderer);
     box.scene.environment = env3d.texture;
     const keyLight = new DirectionalLight(env3d.palette.key, 1.38);
+    keyLightRef = keyLight;
     keyLight.position.set(-220, 260, 420);
     box.scene.add(keyLight);
     const rimLight = new DirectionalLight(env3d.palette.rim, 0.58);
@@ -310,9 +355,16 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
     container.insertBefore(shadowCanvas, container.firstChild);
     repaintShadows = () => {
       if (disposed || !context || !shadowCanvas) return;
+      if (keyLightRef && !stillMotion()) {
+        keyLightRef.intensity =
+          1.38 *
+          flickerFactor(performance.now() / 1000, getActiveLightRig().flicker);
+      }
       const { width, height } = shadowCanvas;
       context.clearRect(0, 0, width, height);
-      for (const die of box.diceList) {
+      let glowCenter: { cx: number; cy: number; spread: number } | null = null;
+      for (let i = 0; i < box.diceList.length; i++) {
+        const die = box.diceList[i];
         if (!die.geometry.boundingSphere) die.geometry.computeBoundingSphere();
         const radius = die.geometry.boundingSphere.radius;
         const ground = die.position.clone();
@@ -326,6 +378,9 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         const spread =
           Math.abs(edge.x - center.x) * width * 0.54 * (1 + lift / 600);
         if (!(spread > 0)) continue;
+        if (settleGlow && i === settleGlow.dieIndex) {
+          glowCenter = { cx, cy, spread };
+        }
         const opacity = Math.max(0.08, 0.46 - lift / 650);
         const gradient = context.createRadialGradient(
           cx,
@@ -341,6 +396,23 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         context.fillStyle = gradient;
         context.fillRect(cx - spread, cy - spread, spread * 2, spread * 2);
       }
+      if (settleGlow && glowCenter) {
+        const r = glowCenter.spread * 1.85;
+        context.globalCompositeOperation = "lighter";
+        const g = context.createRadialGradient(
+          glowCenter.cx,
+          glowCenter.cy,
+          0,
+          glowCenter.cx,
+          glowCenter.cy,
+          r,
+        );
+        g.addColorStop(0, settleGlow.color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        context.fillStyle = g;
+        context.fillRect(glowCenter.cx - r, glowCenter.cy - r, r * 2, r * 2);
+        context.globalCompositeOperation = "source-over";
+      }
     };
     box.renderer.domElement.addEventListener("webglcontextlost", dispose, {
       once: true,
@@ -355,6 +427,8 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       values: readonly number[],
       drama: RollDrama | null = dramaForRoll(sides, values),
     ) {
+      stopFlicker();
+      settleGlow = null;
       // Upstream fixes the face before recorded playback begins. Finishing the
       // throw changes only its clock, never its trajectory or saved outcome.
       playback.setDrama(drama);
@@ -392,6 +466,13 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
           const burstColors = isFumble
             ? ["#ff6a52", "#d7382d", "#ffae92"]
             : ["#fff6d4", "#f5c84c", "#e6a832"];
+          settleGlow = {
+            dieIndex: 0,
+            color: isFumble
+              ? "rgba(255,66,52,0.42)"
+              : "rgba(255,224,112,0.42)",
+          };
+          repaintShadows();
           flashLight({
             x: pt.x,
             y: pt.y,
@@ -399,6 +480,14 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
             intensity: drama === "crit" ? 1.25 : 0.9,
             radius: 0.54,
             duration: 620,
+          });
+          burst("shockwave", {
+            x: pt.x,
+            y: pt.y,
+            count: 1,
+            radius: drama === "crit" ? 190 : 140,
+            colors: burstColors,
+            layer: "under",
           });
           burst("shockwave", {
             x: pt.x,
@@ -422,6 +511,7 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
           });
         }
       }
+      startSettledFlicker();
       // Project actual mesh vertices for cross-viewport visibility verification.
       container.dataset.landedBounds = JSON.stringify(
         box.diceList.map((die: any) => {

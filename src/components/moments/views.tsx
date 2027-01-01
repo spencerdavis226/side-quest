@@ -14,6 +14,7 @@ import type { Moment } from "./detect";
 import {
   burst,
   clearParticles,
+  stream,
   type Preset,
   type BurstOptions,
 } from "./particles";
@@ -32,6 +33,61 @@ import { QuestMap } from "../QuestMap";
 import RivalMedal, { RIVAL_COLOURS, rivalVars } from "../RivalMedal";
 import { classMark } from "../classMark";
 import { allyMark } from "../allyMark";
+
+function streamToChip(
+  source: Element | null,
+  target: string,
+  colors: string[],
+  duration: number,
+) {
+  const dest = flyTarget(target);
+  if (!source || !dest) return;
+  const r = source.getBoundingClientRect();
+  if (!r.width) return;
+  stream({
+    fromX: r.left + r.width / 2,
+    fromY: r.top + r.height / 2,
+    toX: dest.x,
+    toY: dest.y,
+    count: 10,
+    colors,
+    duration,
+    onArrive: () => {
+      flashLight({
+        x: dest.x,
+        y: dest.y,
+        color: colors[0],
+        intensity: 0.72,
+        radius: 0.28,
+        duration: 320,
+      });
+      burst("sparks", {
+        x: dest.x,
+        y: dest.y,
+        count: 10,
+        colors,
+        power: 0.24,
+      });
+    },
+  });
+}
+
+function convergeStreams(targetEl: Element | null, colors: string[]) {
+  const r = targetEl?.getBoundingClientRect();
+  const toX = r && r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+  const toY = r && r.height ? r.top + r.height / 2 : window.innerHeight / 2;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const corners = [
+    [w * 0.08, h * 0.14],
+    [w * 0.92, h * 0.14],
+    [w * 0.08, h * 0.86],
+    [w * 0.92, h * 0.86],
+  ];
+  for (const [fromX, fromY] of corners) {
+    stream({ fromX, fromY, toX, toY, count: 5, colors, duration: 0.56 });
+  }
+}
 
 // The moments themselves (2026-11-01; styles in `presentation/moments.css`).
 // A lazy chunk: the director (`Director.tsx`) loads it when a game starts.
@@ -584,8 +640,23 @@ function Evolution({ m, scale, onDone }: ViewProps<"evolution">) {
       [1900, pull],
       [2500, pull],
       [
+        2950,
+        () =>
+          convergeStreams(orb.current, [
+            pokemonTypes[from].light,
+            pokemonTypes[to].light,
+            "#ffffff",
+          ]),
+      ],
+      [
         3550,
         () => {
+          flashLight({
+            color: pokemonTypes[to].light,
+            intensity: 1.25,
+            radius: 0.65,
+            duration: 680,
+          });
           at(orb.current, "sparks", {
             count: 90,
             power: 1.3,
@@ -645,14 +716,26 @@ function LevelUp({ m, scale, onDone }: ViewProps<"evolution">) {
     [
       [900, strike(0)],
       [1400, strike(1)],
+      [
+        1650,
+        () =>
+          convergeStreams(plate.current, ["#ffd27a", "#ff8a2a", "#fff1c2"]),
+      ],
       [1900, strike(2)],
       [
         2350,
-        () =>
+        () => {
+          flashLight({
+            color: "#ffaa44",
+            intensity: 1.15,
+            radius: 0.58,
+            duration: 600,
+          });
           at(plate.current, "embers", {
             count: 40,
             colors: ["#ffb347", "#ff7a1a"],
-          }),
+          });
+        },
       ],
     ],
     scale,
@@ -1311,6 +1394,12 @@ function Badge({ m, scale, onDone }: ViewProps<"badge">) {
       [
         1350,
         () => {
+          streamToChip(
+            coin.current,
+            "badges",
+            [pokemonTypes[m.type ?? "normal"].light, "#ffe89e", "#ffffff"],
+            0.54 * scale,
+          );
           void flyTo(coin.current, "badges", { duration: 560 * scale });
           setGone(true);
         },
@@ -1366,6 +1455,7 @@ function LootFound({ m, scale, onDone }: ViewProps<"loot">) {
       [
         900,
         () => {
+          streamToChip(item.current, "satchel", colors, 0.5 * scale);
           void flyTo(item.current, "satchel", { duration: 520 * scale });
           setGone(true);
         },
@@ -1953,6 +2043,12 @@ function Join({ m, scale, onDone }: ViewProps<"join">) {
       [
         2300,
         () => {
+          streamToChip(
+            mark.current,
+            "satchel",
+            [color, "#ffe9a8", "#ffffff"],
+            0.5 * scale,
+          );
           void flyTo(mark.current, "satchel", { duration: 520 * scale });
           setGone(true);
         },
@@ -2027,6 +2123,12 @@ function JinxLaid({ m, scale, onDone }: ViewProps<"jinx">) {
       [
         3020,
         () => {
+          streamToChip(
+            seal.current,
+            "jinx",
+            ["#c878ff", "#ff4a68", "#8a42d8"],
+            0.46 * scale,
+          );
           void flyTo(seal.current, "jinx", { duration: 460 * scale });
           setGone(true);
         },

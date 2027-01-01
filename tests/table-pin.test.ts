@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyTablePin,
   computeTablePin,
+  getLiveTableGeometry,
   LANDSCAPE_WELL,
   PORTRAIT_WELL,
+  projectTableUvToScreen,
 } from "../src/presentation/table-pin";
 
 describe("computeTablePin", () => {
@@ -90,5 +93,47 @@ describe("computeTablePin", () => {
         landscape: false,
       }),
     ).toBeNull();
+  });
+
+  it("projects tabletop UV coordinates using live geometry or cover fallback and clears cleanly", () => {
+    const fallbackPortrait = projectTableUvToScreen(0.5, 0.5, null, 390, 844);
+    expect(fallbackPortrait.x).toBeCloseTo(195, 1);
+    expect(fallbackPortrait.y).toBeCloseTo(422, 1);
+
+    const fallbackLandscape = projectTableUvToScreen(0.1, 0.25, null, 1280, 720);
+    expect(fallbackLandscape.x).toBeCloseTo(128, 1);
+    expect(fallbackLandscape.y).toBeCloseTo(180, 1);
+
+    const pin = { bgW: 500, bgH: 888, bgX: -50, bgY: -20 };
+    const card = { left: 25, top: 180, width: 350, height: 525 };
+    const geom = { pin, card, vw: 400, vh: 844, landscape: false };
+    const pinnedPt = projectTableUvToScreen(0.2, 0.5, geom, 400, 844);
+    expect(pinnedPt.x).toBeCloseTo(50, 1);
+    expect(pinnedPt.y).toBeCloseTo(424, 1);
+
+    const prevDoc = Object.getOwnPropertyDescriptor(globalThis, "document");
+    const vars = new Map<string, string>();
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        documentElement: {
+          style: {
+            setProperty: (k: string, v: string) => vars.set(k, v),
+            removeProperty: (k: string) => vars.delete(k),
+          },
+        },
+      },
+    });
+    try {
+      applyTablePin(pin, { card, vw: 400, vh: 844, landscape: false });
+      expect(getLiveTableGeometry()).toEqual(geom);
+      expect(vars.get("--table-bg-pos")).toBe("-50.0px -20.0px");
+      applyTablePin(null);
+      expect(getLiveTableGeometry()).toBeNull();
+      expect(vars.has("--table-bg-pos")).toBe(false);
+    } finally {
+      if (prevDoc) Object.defineProperty(globalThis, "document", prevDoc);
+      else delete (globalThis as Record<string, unknown>).document;
+    }
   });
 });

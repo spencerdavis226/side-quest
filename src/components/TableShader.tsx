@@ -10,9 +10,13 @@ import type { TableShaderSpec } from "../presentation/stage/scenes";
 export default function TableShader({
   spec,
   paused,
+  sceneKey,
+  tableTheme,
 }: {
   spec: TableShaderSpec;
   paused: boolean;
+  sceneKey?: string;
+  tableTheme?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<ReturnType<
@@ -32,7 +36,12 @@ export default function TableShader({
           ref.current,
           spec.scene,
           { bright: spec.bright, deep: spec.deep },
-          { still: false, alpha: true, sceneLights: true },
+          {
+            still: false,
+            alpha: true,
+            sceneLights: true,
+            propContext: { scene: sceneKey, tableTheme },
+          },
         );
         stageRef.current = s;
         if (paused) s?.pause();
@@ -47,7 +56,7 @@ export default function TableShader({
       stageRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spec.scene, spec.bright, spec.deep]);
+  }, [spec.scene, spec.bright, spec.deep, sceneKey, tableTheme]);
 
   useEffect(() => {
     if (paused) stageRef.current?.pause();
