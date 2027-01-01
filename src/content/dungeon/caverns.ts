@@ -37,9 +37,9 @@ export const caverns: FloorCards = {
         "Monster",
         "lava-spout",
         "The Lava Spout",
-        "Light the fuse. Pass a cup clockwise, naming something hot. The lava spits on whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, naming something hot. The lava spits on whoever holds it.",
       ),
-      timer: fuse("The lava spits. Whoever is holding the cup drinks 3."),
+      timer: fuse("The lava spits. Whoever is holding the phone drinks 3."),
     },
     // A table duel.
     trial(
@@ -269,9 +269,9 @@ export const caverns: FloorCards = {
         "Trap",
         "hot-rock",
         "The Hot Rock",
-        "Light the fuse. Pass a cup clockwise, saying 'hot, hot, hot'. It burns whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, saying 'hot, hot, hot'. It burns whoever holds it.",
       ),
-      timer: fuse("Too hot. Whoever is holding the cup drinks 3."),
+      timer: fuse("Too hot. Whoever is holding the phone drinks 3."),
     },
     ambush(
       5,

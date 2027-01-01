@@ -234,9 +234,9 @@ export const frozenPass: FloorCards = {
         "Monster",
         "avalanche",
         "The Avalanche",
-        "Light the fuse. Pass a cup clockwise, each 'shh' quieter. The avalanche hits whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, each 'shh' quieter. The avalanche hits whoever holds it.",
       ),
-      timer: fuse("RUMBLE. Whoever is holding the cup drinks 3."),
+      timer: fuse("RUMBLE. Whoever is holding the phone drinks 3."),
     },
     trial(
       8,

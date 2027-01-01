@@ -219,9 +219,9 @@ export const crypt: FloorCards = {
         "Monster",
         "zombie-lodger",
         "The Zombie Lodger",
-        "Light the fuse. Pass a cup clockwise, naming a chore you skipped. The zombie bites whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, naming a skipped chore. The zombie bites whoever holds it.",
       ),
-      timer: fuse("It bites. Whoever is holding the cup drinks 3."),
+      timer: fuse("It bites. Whoever is holding the phone drinks 3."),
     },
     // 2d6, and doubles are a better win.
     monster(
