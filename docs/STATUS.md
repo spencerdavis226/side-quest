@@ -21,8 +21,20 @@ Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Ol
 - **3D Stage Flicker & Bounce Pools (`src/presentation/dice/library.ts`, `src/presentation/coin/stage.ts`):**
   - Wired live `keyLight` flicker during toss and ~24 fps settled gleam on dice, heavy-bounce under-card shockwaves (`energy >= 0.78`), additive dramatic settle glow pools beneath Nat 20/doubles/fumble dice, and coin key-light flicker + metallic tabletop bounce glow disc.
 - **Verified (`tests/table-pin.test.ts`, `tests/particles-lighting.test.ts`):**
-  - `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 903/903 tests**), `BASE_PATH=/side-quest/ npm run build` (**11,350 KiB runtime**, **199.7 KiB gzip initial**, **600.7 KiB gzip lazy**, largest chunk `library-CSXfh2bP.js` **149.0 KiB**; all budgets passed; 0 warnings), and Playwright `@release` Chromium (**14/14 passed** in 1.1 m).
+  - `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 903/903 tests**), `BASE_PATH=/side-quest/ npm run build` (**11,818 KiB runtime** post-merge with PR #148 Batch 2 tabletops, **199.7 KiB gzip initial**, **600.7 KiB gzip lazy**, largest chunk `library-CSXfh2bP.js` **149.0 KiB**; all budgets passed; 0 warnings), and Playwright `@release` Chromium (**14/14 passed** in 1.1 m pre-merge; CI runs Chromium + WebKit shards on the merge commit).
 - **Risks:** None; display-only changes, all continuous effects respect Reduced Motion and pause on hidden/idle/modal, no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+
+## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 2 (18 of 78; All 9 Night & Seasonal Complete)
+
+- **Cross-VM Tabletop Pipeline Tracking (`scripts/tabletop-art.ts`):**
+  - Added `isUpgradedOutput` checking committed WebP dimensions (`720×1280` portrait, `1280×720` landscape) so progress stays accurate across VMs/conversations without raw artifacts on disk, and skipped re-encoding unchanged raw files unless `--force` is passed.
+- **Batch 2 Tabletops Shipped (11 new → 18 / 78 ready, `1,231 KiB` total across upgraded assets; all at `q=82`):**
+  - **Night completed:** `cabin:l` (`59.9 KiB`), `observatory:p` (`65.8 KiB`), `observatory:l` (`80.5 KiB`) — **Cabin**, **Starlight**, **Tavern**, **Speakeasy**, and **VIP** are now 100% upgraded in both portrait and landscape.
+  - **Seasonal completed:** `spring:p` (`61.8 KiB`), `spring:l` (`57.7 KiB`), `summer:p` (`62.6 KiB`), `summer:l` (`60.2 KiB`), `autumn:p` (`76.1 KiB`), `autumn:l` (`64.9 KiB`), `winter:p` (`97.8 KiB`), `winter:l` (`84.7 KiB`) — **all 4 Seasonal themes** are now 100% upgraded in both portrait and landscape.
+  - All 11 images preserve clean, flat, uncluttered central card wells matched to `zone_guide_portrait.png` / `zone_guide_landscape.png` with rich theme-matched overhead props strictly in the outer margins and zero text/cards inside the wells. No Home Screen WebPs generated yet, so `--home-art` CSS stays untouched until Group 6 begins.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 899/899 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,795 KiB runtime**, **194.6 KiB gzip initial**, **599.3 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-01T20:20:00Z` / `12:20 PT`) for the remaining **60 / 78** backgrounds (3 Quest themes × 2, 3 League themes × 2, 9 crawl biomes × 2, and 15 custom Home Screen backgrounds × 2).
 
 ## Done 2026-12-31: Remove Center Particle Burst on Card Flip
 

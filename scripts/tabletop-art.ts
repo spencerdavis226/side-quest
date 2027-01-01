@@ -622,6 +622,20 @@ function saveManifest(m: ManifestRecord) {
   writeFileSync(MANIFEST_PATH, JSON.stringify(m, null, 2));
 }
 
+async function isUpgradedOutput(
+  outPath: string,
+  w: number,
+  h: number,
+): Promise<boolean> {
+  if (!existsSync(outPath)) return false;
+  try {
+    const meta = await sharp(outPath).metadata();
+    return meta.width === w && meta.height === h;
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
   const args = new Set(process.argv.slice(2));
   const guides = await generateZoneGuides();
@@ -644,21 +658,36 @@ async function main() {
       const w = orient === "p" ? PORTRAIT_W : LANDSCAPE_W;
       const h = orient === "p" ? PORTRAIT_H : LANDSCAPE_H;
 
-      if (!raw) {
-        missing.push(key);
-        continue;
-      }
-      if (!args.has("--status")) {
-        const res = await processTabletop(raw, out, w, h, t.group, orient);
-        manifest.done[key] = { raw, out: res.outPath, bytes: res.bytes, quality: res.quality };
-        processed++;
-        totalBytes += res.bytes;
-        console.log(
-          `[OK] ${key.padEnd(26)} -> ${out.padEnd(46)} ${(res.bytes / 1024).toFixed(1)} KiB (q=${res.quality})`,
-        );
+      if (raw) {
+        if (args.has("--status")) {
+          const st = existsSync(out) ? await stat(out) : null;
+          totalBytes += st?.size ?? 0;
+        } else if (
+          !args.has("--force") &&
+          manifest.done[key]?.raw === raw &&
+          (await isUpgradedOutput(out, w, h))
+        ) {
+          const st = await stat(out);
+          totalBytes += st.size;
+        } else {
+          const res = await processTabletop(raw, out, w, h, t.group, orient);
+          manifest.done[key] = {
+            raw,
+            out: res.outPath,
+            bytes: res.bytes,
+            quality: res.quality,
+          };
+          processed++;
+          totalBytes += res.bytes;
+          console.log(
+            `[OK] ${key.padEnd(26)} -> ${out.padEnd(46)} ${(res.bytes / 1024).toFixed(1)} KiB (q=${res.quality})`,
+          );
+        }
+      } else if (await isUpgradedOutput(out, w, h)) {
+        const st = await stat(out);
+        totalBytes += st.size;
       } else {
-        const st = existsSync(out) ? await stat(out) : null;
-        totalBytes += st?.size ?? 0;
+        missing.push(key);
       }
     }
   }
