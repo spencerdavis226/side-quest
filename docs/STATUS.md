@@ -2,6 +2,18 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 3 (32 of 78; All 15 Primary Themes Complete)
+
+- **Batch 3 Tabletops Shipped (14 new → 32 / 78 ready, `2,194 KiB` total across upgraded assets; all at `q=82`):**
+  - **The Quest completed (3/3):** `quest:p` (`70.6 KiB`), `quest:l` (`71.2 KiB`), `arcane-sanctum:p` (`69.9 KiB`), `arcane-sanctum:l` (`65.2 KiB`), `gilded-crusade:p` (`72.3 KiB`), `gilded-crusade:l` (`70.8 KiB`).
+  - **Pokémon League completed (3/3):** `league:p` (`78.3 KiB`), `league:l` (`82.5 KiB`), `championship-gold:p` (`63.1 KiB`), `championship-gold:l` (`64.8 KiB`), `shadow-syndicate:p` (`62.7 KiB`), `shadow-syndicate:l` (`50.0 KiB`).
+  - **Crawl Biomes started (2/18):** `biome-forest:p` (`75.9 KiB`), `biome-mines:p` (`65.7 KiB`).
+  - **All 15 primary themes** (Night, Seasonal, The Quest, Pokémon League) are now 100% upgraded in both portrait (`720×1280`) and landscape (`1280×720`) with 1:1 twin material unity, clean flat empty card wells, zero corner cutout rings, and zero text/cards inside the wells. No Home Screen WebPs exist yet, so `--home-art` CSS stays untouched until Group 6 begins.
+  - Follow-up opportunity: measure painted prop light anchors in `src/presentation/lighting.ts` for the 6 newly upgraded Quest & League themes (matching PR #150 for Night & Seasonal).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 904/904 tests**), and `BASE_PATH=/side-quest/ npm run build` (**12,435 KiB runtime**, **200.3 KiB gzip initial**, **600.9 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-02T01:19:00Z` / `5:19 PM PT`) for the remaining **46 / 78** backgrounds (`biome-forest:l`, `biome-mines:l`, remaining 7 crawl biomes × 2, and all 15 custom Home Screen backgrounds × 2).
+
 ## Done 2027-01-01: League harder, send-in strategy, rarer evolutions
 
 - **Why it felt easy:** the balance bot assumed 55% on Won/Lost challenges; real tables win ~75%+. `tests/league.balance.test.ts` now uses 0.75, and late bosses (Legendary/Elite 6, Champion 7) were easier than mid-game.
