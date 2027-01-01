@@ -1,6 +1,18 @@
 # Current state and implementation plan
 
-Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 2 (18 of 78; All 9 Night & Seasonal Complete)
+
+- **Cross-VM Tabletop Pipeline Tracking (`scripts/tabletop-art.ts`):**
+  - Added `isUpgradedOutput` checking committed WebP dimensions (`720×1280` portrait, `1280×720` landscape) so progress stays accurate across VMs/conversations without raw artifacts on disk, and skipped re-encoding unchanged raw files unless `--force` is passed.
+- **Batch 2 Tabletops Shipped (11 new → 18 / 78 ready, `1,231 KiB` total across upgraded assets; all at `q=82`):**
+  - **Night completed:** `cabin:l` (`59.9 KiB`), `observatory:p` (`65.8 KiB`), `observatory:l` (`80.5 KiB`) — **Cabin**, **Starlight**, **Tavern**, **Speakeasy**, and **VIP** are now 100% upgraded in both portrait and landscape.
+  - **Seasonal completed:** `spring:p` (`61.8 KiB`), `spring:l` (`57.7 KiB`), `summer:p` (`62.6 KiB`), `summer:l` (`60.2 KiB`), `autumn:p` (`76.1 KiB`), `autumn:l` (`64.9 KiB`), `winter:p` (`97.8 KiB`), `winter:l` (`84.7 KiB`) — **all 4 Seasonal themes** are now 100% upgraded in both portrait and landscape.
+  - All 11 images preserve clean, flat, uncluttered central card wells matched to `zone_guide_portrait.png` / `zone_guide_landscape.png` with rich theme-matched overhead props strictly in the outer margins and zero text/cards inside the wells. No Home Screen WebPs generated yet, so `--home-art` CSS stays untouched until Group 6 begins.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**72/72 files, 899/899 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,795 KiB runtime**, **194.6 KiB gzip initial**, **599.3 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-01T20:20:00Z` / `12:20 PT`) for the remaining **60 / 78** backgrounds (3 Quest themes × 2, 3 League themes × 2, 9 crawl biomes × 2, and 15 custom Home Screen backgrounds × 2).
 
 ## Done 2026-12-31: Remove Center Particle Burst on Card Flip
 
