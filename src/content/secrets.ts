@@ -11,9 +11,8 @@ import { outbreakDeck, outbreakPlanted } from "./outbreak";
 // The mechanics are borrowed from party games (Paranoia, Killer, Heads Up,
 // Taboo, charades, 5 Second Rule, hot potato); every prompt is written for
 // this table. A secret shows only while a player holds the card's plaque; a
-// timed card can't be put aside until its time is up. A fuse never asks
-// anyone to pass the phone: it stays on the table while a beer goes round.
-// Nothing is saved between cards.
+// timed card can't be put aside until its time is up. A fuse passes the phone
+// round the table until it blows. Nothing is saved between cards.
 //
 // IDs are `secrets.<kind>-NN` by position in each list; append new entries
 // at the end of a list and never reuse a number.
@@ -758,23 +757,26 @@ const clockCards: CardDefinition[] = [
 ];
 
 // --- Fuses -----------------------------------------------------------------
-// The phone stays on the table; a beer goes round. Nobody throws the phone.
+// The phone goes round the table until the fuse blows.
 
-const BEER_3 = "Boom. Whoever's holding the beer drinks 3.";
+const PHONE_3 = "Boom. Whoever's holding the phone drinks 3.";
 const potato: [topic: string, end: string][] = [
-  ["beer brand", BEER_3],
-  ["fast-food chain", BEER_3],
-  ["Pokémon", "Boom. Whoever's holding the beer drinks 4."],
-  ["cocktail", "Boom. Whoever's holding the beer takes a shot."],
-  ["Taylor Swift song", "Boom. Whoever's holding the beer drinks 4."],
-  ['word for "drunk"', "Boom. Whoever's holding the beer finishes it."],
+  ["beer brand", PHONE_3],
+  ["fast-food chain", PHONE_3],
+  ["Pokémon", "Boom. Whoever's holding the phone drinks 4."],
+  ["cocktail", "Boom. Whoever's holding the phone takes a shot."],
+  ["Taylor Swift song", "Boom. Whoever's holding the phone drinks 4."],
+  [
+    'word for "drunk"',
+    "Boom. Whoever's holding the phone finishes their drink.",
+  ],
   // 2026-12-05: variety for the sub-decks.
-  ["country", BEER_3],
-  ["Disney movie", BEER_3],
-  ["car brand", BEER_3],
-  ["pizza topping", "Boom. Whoever's holding the beer drinks 4."],
-  ["Marvel hero", BEER_3],
-  ["breakfast cereal", BEER_3],
+  ["country", PHONE_3],
+  ["Disney movie", PHONE_3],
+  ["car brand", PHONE_3],
+  ["pizza topping", "Boom. Whoever's holding the phone drinks 4."],
+  ["Marvel hero", PHONE_3],
+  ["breakfast cereal", PHONE_3],
 ];
 
 const fuseCards: CardDefinition[] = [
@@ -784,7 +786,7 @@ const fuseCards: CardDefinition[] = [
         id("potato", i),
         POTATO_TITLES[i]!,
         "category",
-        `Light the fuse. Name a ${topic}, then pass a beer left. No repeats.`,
+        `Light the fuse. Name a ${topic}, then pass the phone left. No repeats.`,
       ),
       fuse(end),
     ),
@@ -794,54 +796,54 @@ const fuseCards: CardDefinition[] = [
       "fuse-compliment",
       "Compliment Bomb",
       "group",
-      "Light the fuse. Compliment your left neighbor and pass them a beer; they do the same.",
+      "Light the fuse. Compliment your left neighbor and pass them the phone; they do the same.",
     ),
-    fuse(BEER_3),
+    fuse(PHONE_3),
   ),
   withTimer(
     card(
       "fuse-rhyme",
       "Rhyme Bomb",
       "category",
-      "Light the fuse. Rhyme with beer, then pass a beer left. No repeats.",
+      "Light the fuse. Rhyme with beer, then pass the phone left. No repeats.",
     ),
-    fuse(BEER_3),
+    fuse(PHONE_3),
   ),
   withTimer(
     card(
       "fuse-buzz",
       "Buzz Bomb",
       "group",
-      "Light the fuse. Pass a beer left counting up; say buzz on 7s and multiples of 7.",
+      "Light the fuse. Pass the phone left counting up; say buzz on 7s and multiples of 7.",
     ),
-    fuse(BEER_3),
+    fuse(PHONE_3),
   ),
   withTimer(
     card(
       "fuse-last-letter",
       "Last Letter",
       "category",
-      "Light the fuse. Say any word, pass a beer left; the next starts on its last letter.",
+      "Light the fuse. Say any word, pass the phone left; the next starts on its last letter.",
     ),
-    fuse(BEER_3),
+    fuse(PHONE_3),
   ),
   withTimer(
     card(
       "fuse-toll",
       "Toll Bomb",
       "sip",
-      "Light the fuse and pass a beer left. Each holder sips before passing it on.",
+      "Light the fuse and pass the phone left. Each holder sips before passing it on.",
     ),
-    fuse("Boom. Whoever's holding the beer drinks 3 more."),
+    fuse("Boom. Whoever's holding the phone drinks 3 more."),
   ),
   withTimer(
     card(
       "fuse-short",
       "Short Fuse",
       "group",
-      "Light the fuse. Say a swear word, pass a beer left fast. No repeats.",
+      "Light the fuse. Say a swear word, pass the phone left fast. No repeats.",
     ),
-    fuse("Boom. Whoever's holding the beer takes a shot.", 5, 15),
+    fuse("Boom. Whoever's holding the phone takes a shot.", 5, 15),
   ),
 ];
 

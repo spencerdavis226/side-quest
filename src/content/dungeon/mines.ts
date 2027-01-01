@@ -179,9 +179,9 @@ export const mines: FloorCards = {
         "Trap",
         "powder-keg",
         "The Powder Keg",
-        "Light the fuse. Pass a cup clockwise, naming a gemstone. The keg blows on whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, naming a gemstone. The keg blows on whoever holds it.",
       ),
-      timer: fuse("Boom. Whoever is holding the cup drinks 3."),
+      timer: fuse("Boom. Whoever is holding the phone drinks 3."),
     },
     trap(
       4,

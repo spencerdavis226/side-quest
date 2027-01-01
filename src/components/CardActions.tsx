@@ -276,7 +276,7 @@ export function CardActions({
             {fuse ? "Light the fuse" : "Start the clock"}
             <small>
               {fuse
-                ? "phone stays put"
+                ? "pass the phone"
                 : `${(card.timer as { seconds: number }).seconds} seconds`}
             </small>
           </button>

@@ -2,6 +2,18 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Switch Pass-Object Cards to Pass the Phone
+
+- **Fuse Cards & Dragon Move (`src/content/secrets.ts`, `src/content/dungeon/{kings-road,crypt,mines,caverns,frozen-pass,dragons}.ts`):**
+  - Updated all 18 Secrets & surprises fuse cards (`secrets.potato-01`..`12` and `secrets.fuse-*`) from passing/holding a beer to passing/holding the phone (updating `secrets.potato-06` end text to `"Boom. Whoever's holding the phone finishes their drink."`).
+  - Updated all 6 Quest fuse cards (`dungeon.bats-under-the-bridge`, `dungeon.zombie-lodger`, `dungeon.powder-keg`, `dungeon.lava-spout`, `dungeon.hot-rock`, `dungeon.avalanche`) and Stormcrown's enraged move (`Ball Lightning`) from passing/holding a cup to passing/holding the phone, tightening two Quest rules to stay within the 100-character content limit.
+- **UI Plaque, Docs & Tests (`src/components/CardActions.tsx`, `docs/AUTHORING.md`, `tests/secrets.test.ts`, `tests/browser/secrets.spec.ts`):**
+  - Changed the unlit fuse button hint from `"phone stays put"` to `"pass the phone"` (matching `"keep it moving"` once lit).
+  - Updated `docs/AUTHORING.md`, unit tests (asserting every fuse card across the catalog passes and holds the phone), and `tests/browser/secrets.spec.ts`.
+  - Verified: `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**70/70 files, 888/888 tests**), and `BASE_PATH=/side-quest/ npm run build` (**11,033 KiB runtime**, **191.9 KiB gzip initial JS**, **599.0 KiB gzip lazy JS**; all 2,562 cards validated; all budgets passed; 0 warnings).
+- **Risks:** None; save snapshots and existing fixtures are untouched (older saves with frozen card text still load and play cleanly).
+- **Next task:** Finish **Milestone 10.3** (regenerate the remaining 6 back-referenced card fronts once Nano Banana quota resets; see below).
+
 ## Done 2026-12-31: Decrease Motion Tilt Amount
 
 - **Gentler Gyro Sensitivity & Smoother Filtering (`src/presentation/gyro.ts`):**

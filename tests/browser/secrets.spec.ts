@@ -73,10 +73,11 @@ test("a fuse holds the card until the boom", async ({ page }, info) => {
   // A tap on a waiting timed card never puts it aside.
   await card.click({ force: true });
   expect(await discarded(page)).toBe(0);
-  await page
+  const fuseBtn = page
     .locator(".card-actions")
-    .getByRole("button", { name: /Light the fuse/ })
-    .click();
+    .getByRole("button", { name: /Light the fuse/ });
+  await expect(fuseBtn).toContainText("pass the phone");
+  await fuseBtn.click();
   await expect(page.getByRole("timer")).toHaveAccessibleName("The fuse is lit");
   await page.clock.runFor(14_000);
   // A tap on a waiting timed card never puts it aside.
@@ -88,7 +89,7 @@ test("a fuse holds the card until the boom", async ({ page }, info) => {
     if ((await rules.textContent())?.startsWith("Boom")) break;
     await page.clock.runFor(1_000);
   }
-  await expect(rules).toHaveText("Boom. Whoever's holding the beer drinks 3.");
+  await expect(rules).toHaveText("Boom. Whoever's holding the phone drinks 3.");
   await expect(page.locator(".timer-blast.boom")).toBeVisible();
   await page.screenshot({ path: info.outputPath("boom.png") });
   // The blast clears itself and never blocks the card.

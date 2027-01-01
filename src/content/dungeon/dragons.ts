@@ -358,7 +358,7 @@ export const dragons: CardDefinition[] = [
         ),
         move(
           "Ball Lightning",
-          "Pass a cup clockwise until the drawer says stop. Whoever holds it drinks 3.",
+          "Pass the phone clockwise until the drawer says stop. Whoever holds it drinks 3.",
           ONE,
         ),
         move(

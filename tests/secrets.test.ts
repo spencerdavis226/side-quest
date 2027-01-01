@@ -9,7 +9,7 @@ import type { CardDefinition } from "../src/game/types";
 const pack = packs.find((p) => p.id === "secrets")!;
 
 describe("Secrets & surprises pack", () => {
-  it("ships 240 cards: 149 secrets, 73 on the clock, 18 beer fuses", () => {
+  it("ships 240 cards: 149 secrets, 73 on the clock, 18 fuses", () => {
     // Plus Outbreak's 26 deck cards and 20 callbacks since 2026-11-24.
     expect(pack.title).toBe("Secrets & surprises");
     expect(pack.cardIds).toHaveLength(266);
@@ -31,17 +31,21 @@ describe("Secrets & surprises pack", () => {
 
   it("names the plaque each card's rules point at", () => {
     for (const c of secretsCards) {
-      // A fuse never sends the phone round: a beer goes instead.
+      // Every fuse card passes the phone round the table until it blows.
       if (c.timer?.kind === "fuse") {
         expect(c.rules, c.id).toMatch(/^Light the fuse/);
-        expect(c.rules, c.id).toMatch(/beer/);
-        expect(c.timer.end, c.id).toMatch(/holding the beer/);
+        expect(c.rules, c.id).toMatch(/pass (them )?the phone/i);
+        expect(c.timer.end, c.id).toMatch(/holding the phone/);
       }
-      expect(c.rules, c.id).not.toMatch(/pass(es)? (the|this) phone/i);
       if (c.timer?.kind === "countdown")
         expect(c.rules, c.id).toMatch(/Start the clock/);
       if (c.secret && !/Hold to read/.test(c.rules))
         expect(c.rules, c.id).toMatch(/\bread(s)?\b.*\balone\b/i);
+    }
+    for (const c of cards.filter((x) => x.timer?.kind === "fuse")) {
+      expect(c.rules, c.id).toMatch(/^Light the fuse/);
+      expect(c.rules, c.id).toMatch(/pass (them )?the phone/i);
+      expect(c.timer!.end, c.id).toMatch(/holding the phone/);
     }
   });
 

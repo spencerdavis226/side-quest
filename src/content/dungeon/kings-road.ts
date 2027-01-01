@@ -125,14 +125,14 @@ export const kingsRoad: FloorCards = {
         "Monster",
         "bats-under-the-bridge",
         "Bats Under the Bridge",
-        "Light the fuse. Pass a cup clockwise, naming a weapon as you pass. The bats hit whoever holds it.",
+        "Light the fuse. Pass the phone clockwise, naming a weapon. The bats hit whoever holds it.",
       ),
       timer: {
         version: 1,
         kind: "fuse",
         min: 12,
         max: 40,
-        end: "The bats swoop. Whoever is holding the cup drinks 3.",
+        end: "The bats swoop. Whoever is holding the phone drinks 3.",
       },
     },
     trial(
