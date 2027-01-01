@@ -24,6 +24,11 @@ import {
   setGyroEnabled,
   supportsGyro,
 } from "../presentation/gyro";
+import {
+  haptic,
+  setHapticsEnabled,
+  supportsHaptics,
+} from "../app/haptics";
 // The tray is its own lazy chunk, warmed as a crawl starts (`warmTray`).
 const Tray = lazy(() => import("../components/tray/Tray"));
 const CrawlMenu = lazy(() => import("../components/tray/Menu"));
@@ -139,12 +144,22 @@ export function GameDialogs({
       </Modal>
     );
   const toggleSound = () => {
+    haptic("select");
     const nextMuted = !prefs.muted;
     const { muted: _was, ...rest } = prefs;
     onChangePrefs(nextMuted ? { ...rest, muted: true } : rest);
   };
+  const canHaptics = supportsHaptics();
+  const toggleHaptics = () => {
+    const nextOff = !prefs.hapticsOff;
+    const { hapticsOff: _was, ...rest } = prefs;
+    setHapticsEnabled(!nextOff);
+    if (!nextOff) haptic("select");
+    onChangePrefs(nextOff ? { ...rest, hapticsOff: true } : rest);
+  };
   const canGyro = supportsGyro();
   const toggleGyro = () => {
+    haptic("select");
     if (prefs.gyro) {
       const { gyro: _was, ...rest } = prefs;
       onChangePrefs(rest);
@@ -168,6 +183,8 @@ export function GameDialogs({
           exiting={exiting}
           muted={!!prefs.muted}
           onToggleSound={toggleSound}
+          haptics={!prefs.hapticsOff}
+          onToggleHaptics={canHaptics ? toggleHaptics : undefined}
           gyro={!!prefs.gyro}
           onToggleGyro={canGyro ? toggleGyro : undefined}
           onClose={() => setModal(null)}
@@ -210,10 +227,22 @@ export function GameDialogs({
           <div className="plain-menu-ask">
             <p>End this game and return to setup? Your progress will be cleared.</p>
             <div className="plain-menu-ask-actions">
-              <Button className="danger-primary" onClick={onEnd}>
+              <Button
+                className="danger-primary"
+                onClick={() => {
+                  haptic("heavy");
+                  onEnd();
+                }}
+              >
                 End game
               </Button>
-              <Button variant="text-button" onClick={() => setModal(null)}>
+              <Button
+                variant="text-button"
+                onClick={() => {
+                  haptic("tap");
+                  setModal(null);
+                }}
+              >
                 Keep playing
               </Button>
             </div>
@@ -242,6 +271,7 @@ export function GameDialogs({
                   variant="menu-row"
                   className="plain-menu-row"
                   onClick={() => {
+                    haptic("select");
                     onUndo();
                     setModal(null);
                   }}
@@ -270,6 +300,23 @@ export function GameDialogs({
                 <span>{prefs.muted ? "Sound: Off" : "Sound: On"}</span>
                 <span className="chev" aria-hidden="true">›</span>
               </Button>
+              {canHaptics && (
+                <Button
+                  variant="menu-row"
+                  className="plain-menu-row"
+                  aria-pressed={!prefs.hapticsOff}
+                  onClick={toggleHaptics}
+                >
+                  <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="7" y="4" width="10" height="16" rx="2" />
+                    {!prefs.hapticsOff && (
+                      <path d="M3.5 8.5v7M20.5 8.5v7" />
+                    )}
+                  </svg>
+                  <span>{prefs.hapticsOff ? "Haptics: Off" : "Haptics: On"}</span>
+                  <span className="chev" aria-hidden="true">›</span>
+                </Button>
+              )}
               {canGyro && (
                 <Button
                   variant="menu-row"
@@ -288,7 +335,10 @@ export function GameDialogs({
               <Button
                 variant="menu-row"
                 className="plain-menu-row"
-                onClick={() => setModal("theme")}
+                onClick={() => {
+                  haptic("tap");
+                  setModal("theme");
+                }}
               >
                 <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <rect x="4" y="4" width="16" height="16" rx="3" />
@@ -300,7 +350,10 @@ export function GameDialogs({
               <Button
                 variant="menu-row"
                 className="plain-menu-row"
-                onClick={() => setModal("guide")}
+                onClick={() => {
+                  haptic("tap");
+                  setModal("guide");
+                }}
               >
                 <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
@@ -311,7 +364,10 @@ export function GameDialogs({
               <Button
                 variant="menu-row"
                 className="plain-menu-row danger"
-                onClick={() => setModal("end")}
+                onClick={() => {
+                  haptic("warning");
+                  setModal("end");
+                }}
               >
                 <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M10 3H5v18h5M15 8l4 4-4 4M19 12H9" />

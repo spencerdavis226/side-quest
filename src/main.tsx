@@ -41,7 +41,7 @@ import { usePresentation } from "./presentation/usePresentation";
 import { screenChange } from "./presentation/screenChange";
 import { playSfx, setMuted, unlockAudio, warmAudio } from "./presentation/audio";
 import { setGyroEnabled } from "./presentation/gyro";
-import { haptic } from "./app/haptics";
+import { haptic, initHaptics, setHapticsEnabled } from "./app/haptics";
 import { theme } from "./presentation/theme";
 import { preloadUrl } from "./presentation/artwork";
 import { resolveNightTheme } from "./presentation/night-themes";
@@ -203,14 +203,18 @@ function App() {
         onEffect,
       ),
   );
-  // Sync mute state, gyroscope tilt, and unlock procedural audio on first gesture.
+  // Sync mute state, tactile haptics, gyroscope tilt, and unlock procedural audio.
   useEffect(() => {
     setMuted(!!prefs.muted);
   }, [prefs.muted]);
   useEffect(() => {
+    setHapticsEnabled(!prefs.hapticsOff);
+  }, [prefs.hapticsOff]);
+  useEffect(() => {
     setGyroEnabled(!!prefs.gyro);
   }, [prefs.gyro]);
   useEffect(() => {
+    initHaptics();
     warmAudio();
     const unlock = () => unlockAudio();
     window.addEventListener("pointerdown", unlock, {
@@ -382,12 +386,16 @@ function App() {
   // A game opens through a View Transition, and so does the way back.
   const begin = (next: SessionState) =>
     screenChange(() => controller.start(next));
-  const toSetup = () => screenChange(() => controller.clear());
+  const toSetup = () => {
+    haptic("tap");
+    screenChange(() => controller.clear());
+  };
   const start = () => {
     const packIds = prefs.config.packIds.filter((id) =>
       allPacks.some((pack) => pack.id === id),
     );
     if (!packIds.length || starting) return;
+    haptic("deal");
     const { quest, heroic, ...rest } = prefs.config;
     const open = unlocks(chronicleRef.current);
     const config = {
@@ -443,6 +451,7 @@ function App() {
   // snapshot (and so does a crawl whose cards can't load).
   const replay = (s: SessionState) => {
     if (starting) return;
+    haptic("deal");
     setNews(null);
     if (!s.quest?.party) return begin(replaySession(s));
     const ready = loadedPackBundle(s.config.packIds);
@@ -532,12 +541,22 @@ function App() {
           <TopBar
             session={display}
             disabled={!!motion}
-            onOpenMeter={() =>
-              setModal(display.quest?.party ? "party" : "badges")
-            }
-            onOpenMenu={() => setModal("menu")}
-            onOpenPrevious={() => setModal("recap")}
-            onOpenStrip={setModal}
+            onOpenMeter={() => {
+              haptic("tap");
+              setModal(display.quest?.party ? "party" : "badges");
+            }}
+            onOpenMenu={() => {
+              haptic("tap");
+              setModal("menu");
+            }}
+            onOpenPrevious={() => {
+              haptic("tap");
+              setModal("recap");
+            }}
+            onOpenStrip={(next) => {
+              haptic("tap");
+              setModal(next);
+            }}
           />
         )}
         {notice && (
@@ -560,6 +579,7 @@ function App() {
             <p>We couldn’t restore the previous game.</p>
             <Button
               onClick={() => {
+                haptic("tap");
                 controller.clear();
                 setCorrupt(false);
               }}
@@ -575,9 +595,10 @@ function App() {
             onChange={setPrefs}
             onStart={start}
             chronicle={chronicle}
-            onUnlockAll={() =>
-              keepChronicle({ ...chronicleRef.current, unlockedAll: true })
-            }
+            onUnlockAll={() => {
+              haptic("fanfare");
+              keepChronicle({ ...chronicleRef.current, unlockedAll: true });
+            }}
             customPacks={customPacks}
             onSaveCustomPacks={updateCustomPacks}
           />
@@ -614,7 +635,14 @@ function App() {
             onReplay={() => replay(display)}
             onSetup={toSetup}
             onFinish={() => finish(transition)}
-            onUndo={undoable ? () => controller.undo() : undefined}
+            onUndo={
+              undoable
+                ? () => {
+                    haptic("select");
+                    controller.undo();
+                  }
+                : undefined
+            }
           />
         ) : inPrologue || rivalScene ? (
           <Suspense fallback={null}>
@@ -623,16 +651,23 @@ function App() {
               at={inPrologue ? opening! : null}
               busy={!!motion}
               onContinue={() => {
+                haptic("select");
                 controller.tap();
                 controller.settleAll();
               }}
               onOffer={(index) => {
-                haptic();
+                haptic("select");
                 controller.offer(index);
                 controller.settleAll();
               }}
-              onDeal={() => screenChange(() => setDealt(runKey(display)))}
-              onMenu={() => setModal("menu")}
+              onDeal={() => {
+                haptic("deal");
+                screenChange(() => setDealt(runKey(display)));
+              }}
+              onMenu={() => {
+                haptic("tap");
+                setModal("menu");
+              }}
             />
           </Suspense>
         ) : (
@@ -643,29 +678,59 @@ function App() {
               transition={transition}
               finishingRoll={finishingRoll}
               onTap={() => controller.tap()}
-              onChoose={(option) => controller.choose(option)}
+              onChoose={(option) => {
+                haptic(option === "roll" ? "roll" : "discard");
+                controller.choose(option);
+              }}
               onSettle={(won, spoil) => controller.settle(won, spoil)}
               onSpend={(item) => {
-                haptic();
+                haptic("select");
                 controller.spend(item);
               }}
               onOffer={(index, branch) => {
-                haptic();
+                haptic("select");
                 controller.offer(index, branch);
               }}
-              onCatch={() => controller.catch(true)}
+              onCatch={() => {
+                haptic("roll");
+                controller.catch(true);
+              }}
               onBall={(ball) => {
-                haptic();
+                haptic("roll");
                 controller.ball(ball);
               }}
-              onRelease={() => controller.catch(false)}
-              onSend={(id) => controller.send(id)}
-              onSpoils={(index) => controller.spoils(index)}
-              onKeepGear={() => controller.keepGear()}
-              onCashOut={() => controller.cashOut()}
-              onPress={() => controller.press()}
-              onRedo={() => controller.redo()}
-              onRival={(answer) => controller.rival(answer)}
+              onRelease={() => {
+                haptic("discard");
+                controller.catch(false);
+              }}
+              onSend={(id) => {
+                haptic("select");
+                controller.send(id);
+              }}
+              onSpoils={(index) => {
+                haptic("success");
+                controller.spoils(index);
+              }}
+              onKeepGear={() => {
+                haptic("tap");
+                controller.keepGear();
+              }}
+              onCashOut={() => {
+                haptic("success");
+                controller.cashOut();
+              }}
+              onPress={() => {
+                haptic("roll");
+                controller.press();
+              }}
+              onRedo={() => {
+                haptic("roll");
+                controller.redo();
+              }}
+              onRival={(answer) => {
+                haptic("warning");
+                controller.rival(answer);
+              }}
               onRevealRoll={() => controller.revealRoll()}
               onFinish={finish}
               nightDice={

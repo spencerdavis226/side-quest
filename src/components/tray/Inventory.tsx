@@ -39,6 +39,7 @@ export function ConfirmDrop({
         className={`tray-btn tray-btn-quiet drop-ask ${className}`}
         aria-label={`${verb} ${name}`}
         onClick={(event) => {
+          haptic("warning");
           event.currentTarget.focus();
           setSure(true);
         }}
@@ -54,7 +55,10 @@ export function ConfirmDrop({
       <button
         type="button"
         className="tray-btn tray-btn-quiet"
-        onClick={() => setSure(false)}
+        onClick={() => {
+          haptic("tap");
+          setSure(false);
+        }}
       >
         Keep
       </button>
@@ -63,7 +67,7 @@ export function ConfirmDrop({
         className="tray-btn tray-btn-danger"
         aria-label={`Yes, ${lower} ${name}`}
         onClick={() => {
-          haptic();
+          haptic("heavy");
           onConfirm();
         }}
       >
@@ -131,7 +135,10 @@ export function ItemGrid({
                 className={`inv-slot item-${here}${i === at ? " picked" : ""}${usable ? " ready" : ""}`}
                 aria-pressed={i === at}
                 aria-label={`${name}${usable ? ", ready" : ""}`}
-                onClick={() => setPicked(i)}
+                onClick={() => {
+                  haptic("select");
+                  setPicked(i);
+                }}
               >
                 <span className="inv-socket" aria-hidden="true">
                   <CrawlIcon name={here} theme={theme} />
@@ -172,7 +179,7 @@ export function ItemGrid({
                   type="button"
                   className="tray-btn tray-btn-primary satchel-use"
                   onClick={() => {
-                    haptic();
+                    haptic("success");
                     onSpend(item);
                   }}
                 >

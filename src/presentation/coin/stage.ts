@@ -26,6 +26,7 @@ import {
 import { createThemeEnvironment } from "../stage/env3d";
 import { questArt, type QuestArt } from "../quest-art.generated";
 import { playSfx } from "../audio";
+import { haptic, hapticBounce } from "../../app/haptics";
 import { flashLight } from "../lighting";
 import { subscribeTilt } from "../gyro";
 import { impulseAmbient } from "../../components/AmbientCanvas";
@@ -491,6 +492,7 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
           if (!bounce1 && t >= 0.5) {
             bounce1 = true;
             playSfx({ kind: "coin-bounce", energy: 0.95, pan: coinPan });
+            hapticBounce(0.95);
             const pt = projectPoint(land);
             impulseAmbient(pt.x, pt.y, coinPan * 110, -75, 200);
             flashLight({
@@ -511,17 +513,20 @@ export async function createCoinStage(selector: string, faces: CoinFaces) {
           } else if (!bounce2 && t >= 0.64) {
             bounce2 = true;
             playSfx({ kind: "coin-bounce", energy: 0.52, pan: coinPan });
+            hapticBounce(0.52);
           } else if (t > 0.66 && t < 0.93 && speed === 1) {
             const u = (t - 0.64) / 0.36;
             const gap = Math.max(0.028, 0.082 * (1 - u * 0.68));
             if (t - lastSpiralAt >= gap) {
               lastSpiralAt = t;
               playSfx({ kind: "coin-spiral", rate: u, pan: coinPan });
+              hapticBounce(0.18);
             }
           } else if (!settledSfx && t >= 0.95) {
             settledSfx = true;
             resting = true;
             playSfx({ kind: "coin-settle", pan: coinPan });
+            haptic("select");
             const pt = projectPoint(land);
             flashLight({
               x: pt.x,

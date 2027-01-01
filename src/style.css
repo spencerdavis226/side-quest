@@ -993,6 +993,26 @@ dialog p {
   opacity: 0;
   pointer-events: none;
 }
+/* Zero-specificity anchor for buttons equipped with an iOS 26.5+ direct-tap
+   haptic label overlay (never overrides explicit absolute/fixed positioning). */
+:where(.haptic-host) {
+  position: relative;
+}
+.haptic-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.haptics-off .haptic-hit,
+button:disabled > .haptic-hit {
+  pointer-events: none;
+}
 /* Screen changes (presentation/screenChange.ts): the old screen and the
    new crossfade over the table, while the active deck preview morphs into
    the center card stage (`hero-deck`). Never started under Reduced Motion. */

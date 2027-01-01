@@ -9,7 +9,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { haptic } from "../app/haptics";
+import { haptic, HAPTIC_SWITCH_ID, hasSwitchSupport } from "../app/haptics";
 import type {
   SessionState,
   CardDefinition,
@@ -240,6 +240,7 @@ export function Play({
       moved: boolean;
       swiping: boolean;
       flipping: boolean;
+      detent: boolean;
       samples: DragSample[];
     } | null>(null),
     suppressClickUntil = useRef(0);
@@ -458,10 +459,10 @@ export function Play({
   // The tick goes with the tap itself: iOS ignores one from the stamp's
   // timer (app/haptics.ts).
   const won = () => {
-    haptic();
     const ask = spoilsOnWin(session);
-    if (felledWord && fellingVerdict(session))
-      setStamping({ at: session.discarded, ask });
+    const felling = !!(felledWord && fellingVerdict(session));
+    haptic(felling ? "heavy" : "success");
+    if (felling) setStamping({ at: session.discarded, ask });
     else if (ask) setAsking(session.discarded);
     else onSettle(true);
   };
@@ -502,7 +503,10 @@ export function Play({
       under="pick a ball"
       icon="heart"
       count={ballRows.length}
-      onOpen={() => setPicking(session.discarded)}
+      onOpen={() => {
+        haptic("tap");
+        setPicking(session.discarded);
+      }}
       theme={crawl}
     />
   );
@@ -935,6 +939,7 @@ export function Play({
                 moved: false,
                 swiping: false,
                 flipping: false,
+                detent: false,
                 samples: [{ x: event.clientX, y: event.clientY, t: now }],
               };
             }}
@@ -1009,11 +1014,18 @@ export function Play({
                   const angle = dragToFlipAngle(dx, r.width);
                   const signed = dx < 0 ? -angle : angle;
                   stage.style.setProperty("--flip-drag", `${signed.toFixed(1)}deg`);
+                  // Tactile midpoint detent as the card tips past 90deg.
+                  const pastHalf = angle > 90;
+                  if (pastHalf && !active.detent) {
+                    active.detent = true;
+                    haptic("tick");
+                  } else if (!pastHalf && active.detent) {
+                    active.detent = false;
+                  }
                   // Keep WebKit backface culling accurate at 90deg during drag.
                   const front = el.querySelector<HTMLElement>(".card-front");
                   const back = el.querySelector<HTMLElement>(".card-back");
                   if (front && back) {
-                    const pastHalf = angle > 90;
                     front.style.visibility = pastHalf ? "visible" : "hidden";
                     back.style.visibility = pastHalf ? "hidden" : "visible";
                   }
@@ -1045,6 +1057,14 @@ export function Play({
                   "--drag-rot",
                   `${Math.max(-14, Math.min(14, dx * 0.058)).toFixed(2)}deg`,
                 );
+                // Tactile threshold detent when pulled past the discard line.
+                const pastSwipe = Math.abs(dx) >= 84;
+                if (pastSwipe && !active.detent) {
+                  active.detent = true;
+                  haptic("tick");
+                } else if (!pastSwipe && active.detent) {
+                  active.detent = false;
+                }
               }
             }}
             onPointerUp={(event) => {
@@ -1075,7 +1095,7 @@ export function Play({
                 suppressClickUntil.current = now + 250;
                 resetTilt();
                 if (evaluateDragFlip(angle, vx)) {
-                  haptic();
+                  haptic("flip");
                   onTap();
                 }
                 return;
@@ -1139,7 +1159,7 @@ export function Play({
                   velocity: Math.min(1.8, Math.max(0.6, Math.abs(verdict.vx) * 1.4)),
                   pan: verdict.dir * 0.45,
                 });
-                haptic();
+                haptic("discard");
                 onTap();
               } else {
                 if (active.swiping || active.moved)
@@ -1173,6 +1193,7 @@ export function Play({
               stageRef.current?.style.removeProperty("--discard-start-y");
               stageRef.current?.style.removeProperty("--discard-start-rot");
               if (plaqueBlocked) {
+                haptic("warning");
                 // Point at the plaques instead of acting on a stray tap.
                 if (!reducedMotion())
                   choiceRef.current?.animate(
@@ -1185,6 +1206,13 @@ export function Play({
                   );
               } else if (!awaitingReveal) {
                 if (stageRef.current) clearTiltVars(stageRef.current);
+                if (!motion) {
+                  if (session.phase === "hidden") haptic("flip");
+                  else if (card.dice && !session.roll) haptic("roll");
+                  else haptic("discard");
+                } else if (motion === "roll") {
+                  haptic("tap");
+                }
                 onTap();
               }
             }}
@@ -1256,7 +1284,15 @@ export function Play({
               <span
                 className={`card-surface card-back${finish && session.phase === "hidden" ? ` foil-teaser foil-${finish}` : ""}`}
                 aria-hidden="true"
-              />
+              >
+                {hasSwitchSupport() && (
+                  <label
+                    htmlFor={HAPTIC_SWITCH_ID}
+                    className="haptic-hit"
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
               <span
                 className="card-surface card-front"
                 aria-hidden={session.phase !== "revealed"}
@@ -1281,6 +1317,7 @@ export function Play({
                     ball={ball}
                     finish={finish}
                     accent={accent}
+                    hapticTarget
                   />
                 )}
                 {finish && session.phase === "revealed" && (
@@ -1310,7 +1347,10 @@ export function Play({
               <button
                 type="button"
                 className="card-choice-option roll"
-                onClick={() => setCounting(session.discarded)}
+                onClick={() => {
+                  haptic("roll");
+                  setCounting(session.discarded);
+                }}
               >
                 Count it down
                 <small>3, 2, 1, point</small>
@@ -1325,7 +1365,10 @@ export function Play({
               card={card}
               actions={actions}
               groupRef={choiceRef}
-              onSkip={onTap}
+              onSkip={() => {
+                haptic("discard");
+                onTap();
+              }}
             />
           )}
           {verdict && (
@@ -1341,7 +1384,7 @@ export function Play({
               <button
                 className="card-choice-option lost"
                 onClick={() => {
-                  haptic();
+                  haptic("error");
                   onSettle(false);
                 }}
               >
@@ -1375,7 +1418,10 @@ export function Play({
             >
               <ChoicePlaque
                 rows={choices}
-                onOpen={() => setChoosingAt(session.discarded)}
+                onOpen={() => {
+                  haptic("tap");
+                  setChoosingAt(session.discarded);
+                }}
               />
             </div>
           )}
@@ -1394,7 +1440,10 @@ export function Play({
                     under={offer.label.split(" · ")[1] ?? offer.label}
                     icon="adventurer"
                     count={branchRows.length}
-                    onOpen={() => setFanning(session.discarded)}
+                    onOpen={() => {
+                      haptic("tap");
+                      setFanning(session.discarded);
+                    }}
                     theme={crawl}
                   />
                 ) : (
@@ -1445,7 +1494,13 @@ export function Play({
               role="group"
               aria-label="Take a trinket"
             >
-              <SpoilsButton onOpen={() => setSheetClosed(null)} theme={crawl} />
+              <SpoilsButton
+                onOpen={() => {
+                  haptic("tap");
+                  setSheetClosed(null);
+                }}
+                theme={crawl}
+              />
             </div>
           )}
           {press && (
@@ -1625,11 +1680,12 @@ export function Play({
           spoils={card.spoils}
           theme={crawl}
           onTake={(i) => {
-            haptic();
+            haptic("success");
             setAsking(null);
             onSettle(true, i);
           }}
           onKeep={() => {
+            haptic("tap");
             setAsking(null);
             onSettle(true);
           }}

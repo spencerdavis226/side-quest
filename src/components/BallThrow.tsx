@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { stillMotion } from "../presentation/motion";
 import { playSfx } from "../presentation/audio";
+import { haptic } from "../app/haptics";
 import { useMomentLock } from "./moments/Director";
 import { flyTo } from "./moments/fly";
 
@@ -277,6 +278,7 @@ export function BallThrowStage({
   useEffect(() => {
     if (!landed) return;
     playSfx({ kind: "ball", step: caught ? "catch" : "break" });
+    haptic(caught ? "fanfare" : "error");
     // A catch: the ball flies into the bag as the table comes back
     // (2026-11-01).
     const fly = caught
@@ -313,6 +315,7 @@ export function BallThrowStage({
       aria-hidden="true"
       onPointerDown={(event) => {
         event.stopPropagation();
+        haptic("tap");
         setLive(null);
       }}
     >

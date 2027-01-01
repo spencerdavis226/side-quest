@@ -7,6 +7,7 @@ import {
   type QuestThemeChoice,
 } from "../presentation/mode-themes";
 import { asset } from "../presentation/theme";
+import { haptic } from "../app/haptics";
 import { Button, Modal } from "./UI";
 
 export type ThemeStudioMode = "standard" | "quest" | "league";
@@ -24,6 +25,14 @@ export function ThemeStudioModal({
   onChange: (prefs: Preferences) => void;
   onClose: () => void;
 }) {
+  const pick = (next: Preferences) => {
+    haptic("select");
+    onChange(next);
+  };
+  const close = () => {
+    haptic("tap");
+    onClose();
+  };
   if (mode === "quest") {
     const choice: QuestThemeChoice = prefs.questTheme ?? "auto";
     return (
@@ -38,7 +47,7 @@ export function ThemeStudioModal({
               type="button"
               className="theme-card"
               aria-pressed={choice === "auto"}
-              onClick={() => onChange({ ...prefs, questTheme: "auto" })}
+              onClick={() => pick({ ...prefs, questTheme: "auto" })}
             >
               <span className="theme-thumb-auto" aria-hidden="true">
                 <span style={{ background: "#4a2c16" }} />
@@ -55,7 +64,7 @@ export function ThemeStudioModal({
                 type="button"
                 className="theme-card"
                 aria-pressed={choice === t.id}
-                onClick={() => onChange({ ...prefs, questTheme: t.id })}
+                onClick={() => pick({ ...prefs, questTheme: t.id })}
               >
                 <img
                   className="theme-thumb"
@@ -70,7 +79,7 @@ export function ThemeStudioModal({
           </div>
         </div>
         <div className="modal-foot">
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={close}>Done</Button>
         </div>
       </Modal>
     );
@@ -90,7 +99,7 @@ export function ThemeStudioModal({
               type="button"
               className="theme-card"
               aria-pressed={choice === "auto"}
-              onClick={() => onChange({ ...prefs, leagueTheme: "auto" })}
+              onClick={() => pick({ ...prefs, leagueTheme: "auto" })}
             >
               <span className="theme-thumb-auto" aria-hidden="true">
                 <span style={{ background: "#18383c" }} />
@@ -107,7 +116,7 @@ export function ThemeStudioModal({
                 type="button"
                 className="theme-card"
                 aria-pressed={choice === t.id}
-                onClick={() => onChange({ ...prefs, leagueTheme: t.id })}
+                onClick={() => pick({ ...prefs, leagueTheme: t.id })}
               >
                 <img
                   className="theme-thumb"
@@ -122,7 +131,7 @@ export function ThemeStudioModal({
           </div>
         </div>
         <div className="modal-foot">
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={close}>Done</Button>
         </div>
       </Modal>
     );
@@ -141,7 +150,7 @@ export function ThemeStudioModal({
             type="button"
             className="theme-card"
             aria-pressed={choice === "auto"}
-            onClick={() => onChange({ ...prefs, theme: "auto" })}
+            onClick={() => pick({ ...prefs, theme: "auto" })}
           >
             <span className="theme-thumb-auto" aria-hidden="true">
               <span style={{ background: "#1b4744" }} />
@@ -158,7 +167,7 @@ export function ThemeStudioModal({
               type="button"
               className="theme-card"
               aria-pressed={choice === t.id}
-              onClick={() => onChange({ ...prefs, theme: t.id })}
+              onClick={() => pick({ ...prefs, theme: t.id })}
             >
               <img
                 className="theme-thumb"
@@ -173,7 +182,7 @@ export function ThemeStudioModal({
         </div>
       </div>
       <div className="modal-foot">
-        <Button onClick={onClose}>Done</Button>
+        <Button onClick={close}>Done</Button>
       </div>
     </Modal>
   );

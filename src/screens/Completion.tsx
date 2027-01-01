@@ -8,6 +8,7 @@ import { crawlTheme } from "../components/crawlTheme";
 import type { ChronicleNews, questRecord } from "../game/engine";
 import { reducedMotion } from "../presentation/motion";
 import { buildRunPoster } from "../presentation/run-poster-data";
+import { haptic } from "../app/haptics";
 import {
   lazy,
   Suspense,
@@ -97,6 +98,10 @@ export function Completion({
   // Seen once: `celebrate` is the table arriving here, never a reload.
   const [show, setShow] = useState(celebrate);
   if (celebrate && !show) setShow(true);
+  useEffect(() => {
+    if (!celebrate) return;
+    haptic(wiped ? "error" : "fanfare");
+  }, [celebrate, wiped]);
   const [shown, setShown] = useState(false);
   // The unlock moment (M24): after the ending's show, a wax seal stamps in
   // with each new unlock, 2.5 s each; a tap skips. Reduced Motion and a
@@ -106,6 +111,7 @@ export function Completion({
   const sealing = show && shown && sealAt < unlocked.length && !reducedMotion();
   useEffect(() => {
     if (!sealing) return;
+    haptic("success");
     const t = window.setTimeout(() => setSealAt((n) => n + 1), 2500);
     return () => window.clearTimeout(t);
   }, [sealing, sealAt]);
@@ -119,6 +125,7 @@ export function Completion({
   const [sharing, setSharing] = useState(false);
   const sharePoster = async () => {
     if (sharing) return;
+    haptic("tap");
     setSharing(true);
     try {
       const posterTitle: [string, string] = crawl

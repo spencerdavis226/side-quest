@@ -19,6 +19,7 @@ import { playSfx } from "../audio";
 import { tableShake } from "../juice";
 import { flashLight } from "../lighting";
 import { subscribeTilt } from "../gyro";
+import { haptic, hapticBounce } from "../../app/haptics";
 import { impulseAmbient } from "../../components/AmbientCanvas";
 import { burst } from "../../components/moments/particles";
 import type { DicePalette } from "../../game/types";
@@ -88,6 +89,7 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
         hit: impact.hit,
         pan,
       });
+      hapticBounce(impact.energy);
       // Project impact point into screen space for tabletop dust/spark bursts & flash.
       if (impact.energy >= 0.32) {
         const pt = projectToScreen(impact.x, impact.y, Math.max(0, impact.z));
@@ -365,6 +367,13 @@ export async function createDiceStage(selector: string, palette?: DicePalette) {
       container.dataset.faceValues = actual.join(",");
       // Spotlight shockwave, flare & spark ring at the landed die on dramatic rolls.
       if (drama && box.diceList[0]) {
+        haptic(
+          drama === "crit"
+            ? "fanfare"
+            : drama === "fumble"
+              ? "error"
+              : "success",
+        );
         const pt = projectToScreen(
           box.diceList[0].position.x,
           box.diceList[0].position.y,

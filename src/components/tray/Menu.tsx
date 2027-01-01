@@ -65,6 +65,8 @@ const ICONS = {
   undo: icon("M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"),
   soundOn: icon("M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a8.5 8.5 0 0 1 0 12.4"),
   soundOff: icon("M11 5L6 9H3v6h3l5 4V5zM16 9l5 6M21 9l-5 6"),
+  hapticsOn: icon("M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM2.5 8.5v7M21.5 8.5v7"),
+  hapticsOff: icon("M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"),
   gyro: icon("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 18h4"),
   theme: icon("M4 4h16v16H4zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"),
   guide: icon(
@@ -79,6 +81,8 @@ export default function CrawlMenu({
   exiting,
   muted = false,
   onToggleSound,
+  haptics = true,
+  onToggleHaptics,
   gyro = false,
   onToggleGyro,
   onClose,
@@ -96,6 +100,8 @@ export default function CrawlMenu({
   exiting: boolean;
   muted?: boolean;
   onToggleSound?: () => void;
+  haptics?: boolean;
+  onToggleHaptics?: () => void;
   gyro?: boolean;
   onToggleGyro?: () => void;
   onClose: () => void;
@@ -171,7 +177,7 @@ export default function CrawlMenu({
               type="button"
               className="tray-btn tray-btn-danger menu-end-yes"
               onClick={() => {
-                haptic();
+                haptic("heavy");
                 onEnd();
               }}
             >
@@ -180,7 +186,10 @@ export default function CrawlMenu({
             <button
               type="button"
               className="tray-btn tray-btn-quiet"
-              onClick={onBack}
+              onClick={() => {
+                haptic("tap");
+                onBack();
+              }}
             >
               Keep playing
             </button>
@@ -200,7 +209,10 @@ export default function CrawlMenu({
                 <Row
                   icon={ICONS.previous}
                   label="Previous card"
-                  onClick={onPrevious}
+                  onClick={() => {
+                    haptic("tap");
+                    onPrevious();
+                  }}
                 />
               )}
               {onUndo && (
@@ -208,6 +220,7 @@ export default function CrawlMenu({
                   icon={ICONS.undo}
                   label="Undo last move"
                   onClick={() => {
+                    haptic("select");
                     onUndo();
                     onClose();
                   }}
@@ -218,6 +231,13 @@ export default function CrawlMenu({
                   icon={muted ? ICONS.soundOff : ICONS.soundOn}
                   label={muted ? "Sound: Off" : "Sound: On"}
                   onClick={onToggleSound}
+                />
+              )}
+              {onToggleHaptics && (
+                <Row
+                  icon={haptics ? ICONS.hapticsOn : ICONS.hapticsOff}
+                  label={haptics ? "Haptics: On" : "Haptics: Off"}
+                  onClick={onToggleHaptics}
                 />
               )}
               {onToggleGyro && (
@@ -231,15 +251,28 @@ export default function CrawlMenu({
                 <Row
                   icon={ICONS.theme}
                   label={league ? "League theme" : "Quest theme"}
-                  onClick={onTheme}
+                  onClick={() => {
+                    haptic("tap");
+                    onTheme();
+                  }}
                 />
               )}
-              <Row icon={ICONS.guide} label="How to play" onClick={onGuide} />
+              <Row
+                icon={ICONS.guide}
+                label="How to play"
+                onClick={() => {
+                  haptic("tap");
+                  onGuide();
+                }}
+              />
               <Row
                 icon={ICONS.end}
                 label="End game"
                 danger
-                onClick={onAskEnd}
+                onClick={() => {
+                  haptic("warning");
+                  onAskEnd();
+                }}
               />
             </nav>
           </>
