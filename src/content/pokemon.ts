@@ -8,7 +8,7 @@ import {
   legendaries,
 } from "./pokemon-league";
 import { hideoutCards, hideouts } from "./league/hideouts";
-import { ids, TEAM_HP } from "./league/journey";
+import { EVOLUTION_ODDS, ids, TEAM_HP } from "./league/journey";
 import { rivals, routeCards, routes, victory } from "./league/routes";
 import { starters } from "./league/starters";
 import { applyTypes } from "./league/types";
@@ -921,6 +921,9 @@ const journey = routes.flatMap((route, k) => [
     pick: 4,
     cardIds: ids(route.cards),
     elite: ids(route.aces),
+    ...(route.evolutions.length
+      ? { rare: { odds: EVOLUTION_ODDS, cardIds: ids(route.evolutions) } }
+      : {}),
   },
   {
     label: `Gym ${k + 1}`,

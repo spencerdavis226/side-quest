@@ -576,6 +576,7 @@ export function Play({
     onSpend,
     onSend,
     quest: session.quest,
+    card,
     counter,
   });
   const layout = extrasLayout(extraList, !!verdict);

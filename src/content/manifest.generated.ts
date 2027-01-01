@@ -1639,7 +1639,6 @@ export const packs: PackDefinition[] = [
             "pokemon.route-picnicker",
             "pokemon.route-mt-moon-zubat",
             "pokemon.route-clefairy",
-            "pokemon.route-rare-candy-1",
             "pokemon.route-pewter-center",
             "pokemon.route-pewter-mart",
             "pokemon.route-mt-moon-fork",
@@ -1656,9 +1655,12 @@ export const packs: PackDefinition[] = [
             "pokemon.route-cave-echo",
             "pokemon.route-fossil-dig",
             "pokemon.route-berry-tree",
-            "pokemon.route-link-cable",
           ],
           elite: ["pokemon.route-ace-super-nerd", "pokemon.route-ace-twins"],
+          rare: {
+            odds: 0.1,
+            cardIds: ["pokemon.route-rare-candy-1", "pokemon.route-link-cable"],
+          },
         },
         {
           label: "Gym 2",
@@ -1692,7 +1694,6 @@ export const packs: PackDefinition[] = [
             "pokemon.route-juggler",
             "pokemon.route-team-rocket",
             "pokemon.route-abra",
-            "pokemon.route-evolving-1",
             "pokemon.route-cerulean-center",
             "pokemon.route-cerulean-mart",
             "pokemon.route-nugget-bridge",
@@ -1711,6 +1712,7 @@ export const packs: PackDefinition[] = [
             "pokemon.route-ace-rocket-recruiter",
             "pokemon.route-ace-cooltrainer",
           ],
+          rare: { odds: 0.1, cardIds: ["pokemon.route-evolving-1"] },
         },
         {
           label: "Gym 3",
@@ -1745,7 +1747,6 @@ export const packs: PackDefinition[] = [
             "pokemon.route-psychic",
             "pokemon.route-snorlax",
             "pokemon.route-lapras",
-            "pokemon.route-thunder-stone",
             "pokemon.route-celadon-center",
             "pokemon.route-celadon-dept",
             "pokemon.route-game-corner",
@@ -1758,9 +1759,12 @@ export const packs: PackDefinition[] = [
             "pokemon.route-poke-flute",
             "pokemon.route-lost-item",
             "pokemon.route-rival-rant",
-            "pokemon.route-sun-stone",
           ],
           elite: ["pokemon.route-ace-rocket-boss", "pokemon.route-ace-gambler"],
+          rare: {
+            odds: 0.1,
+            cardIds: ["pokemon.route-thunder-stone", "pokemon.route-sun-stone"],
+          },
         },
         {
           label: "Gym 4",
@@ -1966,12 +1970,12 @@ export const packs: PackDefinition[] = [
             "pokemon.route-fan-club",
             "pokemon.route-weather-report",
             "pokemon.route-gift-exchange",
-            "pokemon.route-day-care",
           ],
           elite: [
             "pokemon.route-ace-biker-boss",
             "pokemon.route-ace-dragon-tamer",
           ],
+          rare: { odds: 0.1, cardIds: ["pokemon.route-day-care"] },
         },
         {
           label: "Gym 5",
@@ -2005,7 +2009,6 @@ export const packs: PackDefinition[] = [
             "pokemon.route-fisherman",
             "pokemon.route-silph-maze",
             "pokemon.route-dratini",
-            "pokemon.route-rare-candy-2",
             "pokemon.route-saffron-center",
             "pokemon.route-saffron-mart",
             "pokemon.route-dojo",
@@ -2020,6 +2023,7 @@ export const packs: PackDefinition[] = [
             "pokemon.route-group-selfie",
           ],
           elite: ["pokemon.route-ace-karate-king", "pokemon.route-ace-veteran"],
+          rare: { odds: 0.1, cardIds: ["pokemon.route-rare-candy-2"] },
         },
         {
           label: "Gym 6",
@@ -2067,9 +2071,9 @@ export const packs: PackDefinition[] = [
             "pokemon.route-dream-team",
             "pokemon.route-center-choir",
             "pokemon.route-last-toast",
-            "pokemon.route-friendship-glow",
           ],
           elite: ["pokemon.route-ace-scientist", "pokemon.route-ace-burglar"],
+          rare: { odds: 0.1, cardIds: ["pokemon.route-friendship-glow"] },
         },
         {
           label: "Gym 7",
@@ -2094,7 +2098,6 @@ export const packs: PackDefinition[] = [
           cardIds: [
             "pokemon.route-whos-that-8",
             "pokemon.route-tough-contest",
-            "pokemon.route-evolving-2",
             "pokemon.route-tyranitar",
             "pokemon.route-metagross",
             "pokemon.route-volcarona",
@@ -2123,6 +2126,7 @@ export const packs: PackDefinition[] = [
             "pokemon.route-ace-champion-wannabe",
             "pokemon.route-ace-elite-reject",
           ],
+          rare: { odds: 0.1, cardIds: ["pokemon.route-evolving-2"] },
         },
         {
           label: "Gym 8",

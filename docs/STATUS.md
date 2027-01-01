@@ -2,6 +2,16 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: League harder, send-in strategy, rarer evolutions
+
+- **Why it felt easy:** the balance bot assumed 55% on Won/Lost challenges; real tables win ~75%+. `tests/league.balance.test.ts` now uses 0.75, and late bosses (Legendary/Elite 6, Champion 7) were easier than mid-game.
+- **Difficulty:** `shared.ts` `GYM_NEED=[5,6,7,8,9,9,10,10]`, `LEGENDARY_NEED=9`, `ELITE_NEED=9`, `CHAMPION_NEED=11`; `journey.ts` `WILD_NEED=[5,5,6,7,8,8,9,9,10]`, `WILD_HURT=[1,1,1,1,2,2,2,2,2]`, `HIDEOUT_BOSS_NEED=9`. Pewter Mart "Drink 3" is a Great Ball, Saffron Mart "Drink 4" an Ultra.
+- **Team switching:** `sendInEffect` (`game/crawl/team.ts`): a super-effective teammate may enter d6/2d6/3d6 fights (advantage) and on a d20 fight cancels the starter's type disadvantage as well as adding its bonus. No save field; an old `assist` on a d6 fight just reads as advantage.
+- **Evolutions:** `EVOLUTION_ODDS = 0.1` (`journey.ts`); each route's evolution cards moved from its main pool to a `rare` pool (all 9 kept).
+- **Measured (4,200 runs @75%):** win 25.6%, 67.5 draws, evolve>=1 50%, final form 25%, worst starter piplup 17%, Bidoof 6%.
+- **Verified:** typecheck, lint, `npm test` (904), balance test, build (200.3 KiB gzip initial, budgets pass).
+- **Risks:** calibration now assumes 75% verdict wins. Team test for the d20 weakness cancel uses a gym card placed off-slot, so it does not play the round.
+
 ## Done 2027-01-01: Batch 2 Painted Prop Light Anchors (All 9 Night & Seasonal Themes)
 
 - **Pixel-Measured Batch 2 Anchors (`src/presentation/lighting.ts`):**

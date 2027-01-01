@@ -355,7 +355,7 @@ const route2: CardDefinition[] = [
     "The Pewter Mart sells mostly rocks. The clerk is also mostly rock.",
     [
       { label: "Drink 2", loot: "draught" },
-      { label: "Drink 3", loot: "smoke" },
+      { label: "Drink 3", loot: "great" },
       { label: "Just looking" },
     ],
   ),
@@ -1138,7 +1138,7 @@ const route6: CardDefinition[] = [
     "A Mart in Silph's lobby, guarded by a Rocket who also works the register.",
     [
       { label: "Drink 5", loot: "die" },
-      { label: "Drink 6", loot: "draught" },
+      { label: "Drink 4", loot: "ultra" },
       { label: "Just looking" },
     ],
   ),
@@ -1747,61 +1747,78 @@ export const rivals: CardDefinition[] = [
   ),
 ];
 
-/** Each route: its cards, its Ace Trainers, and the banner when it opens. */
+const isEvolution = (c: CardDefinition) => !!c.offers?.some((o) => o.evolve);
+const routeOf = (
+  label: string,
+  intro: string,
+  pool: CardDefinition[],
+  aces: CardDefinition[],
+) => ({
+  label,
+  intro,
+  cards: pool.filter((c) => !isEvolution(c)),
+  evolutions: pool.filter(isEvolution),
+  aces,
+});
+
+/** Each route: its cards, its rare evolution cards, its Ace Trainers, and the
+ * banner when it opens. Evolution cards sit in the route's `rare` pool so all
+ * nine cards stay in the game while evolutions come less often. */
 export const routes: {
   label: string;
   intro: string;
   cards: CardDefinition[];
+  evolutions: CardDefinition[];
   aces: CardDefinition[];
 }[] = [
-  {
-    label: "Route 1",
-    intro: "Your journey begins",
-    cards: [...route1, ...moreWilds[0], ...moments[0]],
-    aces: route1Aces,
-  },
-  {
-    label: "Route 2",
-    intro: "Onward to the next town",
-    cards: [...route2, ...moreWilds[1], ...moments[1], moreEvolutions[1]!],
-    aces: route2Aces,
-  },
-  {
-    label: "Route 3",
-    intro: "The road gets longer",
-    cards: [...route3, ...moreWilds[2], ...moments[2]],
-    aces: route3Aces,
-  },
-  {
-    label: "Route 4",
-    intro: "Halfway to the League",
-    cards: [...route4, ...moreWilds[3], ...moments[3], moreEvolutions[3]!],
-    aces: route4Aces,
-  },
-  {
-    label: "Route 5",
-    intro: "The wild gets wilder",
-    cards: [...route5, ...moreWilds[4], ...moments[4], moreEvolutions[4]!],
-    aces: route5Aces,
-  },
-  {
-    label: "Route 6",
-    intro: "Deeper into the region",
-    cards: [...route6, ...moreWilds[5], ...moments[5]],
-    aces: route6Aces,
-  },
-  {
-    label: "Route 7",
-    intro: "The badges get heavier",
-    cards: [...route7, ...moreWilds[6], ...moments[6], moreEvolutions[6]!],
-    aces: route7Aces,
-  },
-  {
-    label: "Route 8",
-    intro: "One badge to go",
-    cards: [...route8, ...moreWilds[7], ...moments[7]],
-    aces: route8Aces,
-  },
+  routeOf(
+    "Route 1",
+    "Your journey begins",
+    [...route1, ...moreWilds[0], ...moments[0]],
+    route1Aces,
+  ),
+  routeOf(
+    "Route 2",
+    "Onward to the next town",
+    [...route2, ...moreWilds[1], ...moments[1], moreEvolutions[1]!],
+    route2Aces,
+  ),
+  routeOf(
+    "Route 3",
+    "The road gets longer",
+    [...route3, ...moreWilds[2], ...moments[2]],
+    route3Aces,
+  ),
+  routeOf(
+    "Route 4",
+    "Halfway to the League",
+    [...route4, ...moreWilds[3], ...moments[3], moreEvolutions[3]!],
+    route4Aces,
+  ),
+  routeOf(
+    "Route 5",
+    "The wild gets wilder",
+    [...route5, ...moreWilds[4], ...moments[4], moreEvolutions[4]!],
+    route5Aces,
+  ),
+  routeOf(
+    "Route 6",
+    "Deeper into the region",
+    [...route6, ...moreWilds[5], ...moments[5]],
+    route6Aces,
+  ),
+  routeOf(
+    "Route 7",
+    "The badges get heavier",
+    [...route7, ...moreWilds[6], ...moments[6], moreEvolutions[6]!],
+    route7Aces,
+  ),
+  routeOf(
+    "Route 8",
+    "One badge to go",
+    [...route8, ...moreWilds[7], ...moments[7]],
+    route8Aces,
+  ),
 ];
 export const victory = {
   label: "Victory Road",
@@ -1811,7 +1828,7 @@ export const victory = {
 };
 
 export const routeCards: CardDefinition[] = [
-  ...routes.flatMap((r) => [...r.cards, ...r.aces]),
+  ...routes.flatMap((r) => [...r.cards, ...r.evolutions, ...r.aces]),
   ...victoryRoad,
   ...victoryAces,
   ...rivals,

@@ -32,9 +32,9 @@ export const legName = (leg: Leg) =>
 /** The d20 a wild Pokémon or a trainer needs, leg by leg. */
 // Routes 5 to 8 eased by one on 2026-10-25, when each route grew three
 // more fights (`wilds.ts`); a d6 fight keeps its losing faces at these.
-export const WILD_NEED = [4, 5, 6, 7, 7, 7, 8, 8, 10] as const;
+export const WILD_NEED = [5, 5, 6, 7, 8, 8, 9, 9, 10] as const;
 /** Team HP a lost route fight costs. */
-export const WILD_HURT = [1, 1, 1, 1, 1, 1, 2, 2, 2] as const;
+export const WILD_HURT = [1, 1, 1, 1, 2, 2, 2, 2, 2] as const;
 /** The d20 a hazard's save needs; a hazard only ever costs one. */
 export const HAZARD_SAVE = [7, 8, 9, 10, 11, 12, 12, 13, 13] as const;
 /** An Ace Trainer (behind a crossroads' loud path): harder, dearer, and it
@@ -45,12 +45,16 @@ export const ACE_HURT = [2, 2, 2, 2, 3, 3, 3, 3, 3] as const;
 export const CENTER_HEAL = 2;
 /** A villain hideout's grunts and boss. */
 export const HIDEOUT_LEG: Leg = 4;
-export const HIDEOUT_BOSS_NEED = 8;
+export const HIDEOUT_BOSS_NEED = 9;
 export const HIDEOUT_BOSS_HURT = 2;
 export const HIDEOUT_BOSS_HITS = 2;
 /** The rival on Victory Road: beaten twice. */
 export const RIVAL_NEED = 9;
 export const RIVAL_HURT = 2;
+/** Chance per route (Routes 2–8) that a rare evolution card replaces a route
+ * encounter: keeps all nine evolution cards in the pool while making
+ * evolutions genuinely rarer (~50% evolve once, ~20–25% reach final form). */
+export const EVOLUTION_ODDS = 0.1;
 
 /** A d20 table: below `need` loses, `need` and up wins. A `crit` replaces
  * the win on a natural 20, a `fumble` the loss on a natural 1. */

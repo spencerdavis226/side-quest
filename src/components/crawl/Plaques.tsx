@@ -10,7 +10,6 @@ import type {
 import {
   PRESS_STEP,
   RIVAL_DRINKS,
-  assistBonus,
   awaitingInvoice,
   canHush,
   canPayInvoice,
@@ -21,6 +20,7 @@ import {
   offerHeal,
   payOffItem,
   replaces,
+  sendInEffect,
 } from "../../game/engine";
 import {
   crawlTheme,
@@ -269,15 +269,24 @@ function SendInPlaque({
   member,
   onSend,
   quest,
+  card,
 }: {
   member: CardDefinition;
   onSend: (id: string) => void;
   quest?: QuestState;
+  card?: CardDefinition;
 }) {
+  const fx = sendInEffect(quest, card, member);
+  const price =
+    fx.bonus !== null
+      ? fx.cancelsWeakness
+        ? `+${fx.bonus} · cancels weakness`
+        : `+${fx.bonus} to the roll`
+      : "Advantage · roll ×2";
   return (
     <button
       className="card-choice-option loot-plaque send-plaque"
-      aria-label={`Go, ${member.title}! ${sendInDoes(member, quest)}`}
+      aria-label={`Go, ${member.title}! ${sendInDoes(member, quest, card)}`}
       onClick={() => onSend(member.id)}
     >
       {member.type ? (
@@ -287,9 +296,7 @@ function SendInPlaque({
       ) : null}
       <span className="offer-label">
         <span className="offer-name">Go, {member.title}!</span>
-        <small className="offer-price">
-          +{assistBonus(member, quest)} to the roll
-        </small>
+        <small className="offer-price">{price}</small>
       </span>
     </button>
   );
@@ -442,12 +449,23 @@ export function RivalPlaques({
   );
 }
 
-/** What sending caught Pokémon `member` in does (2026-10-31): its bonus
- * joins the roll; it stays after a win and faints for good after a loss. */
-const sendInDoes = (member: CardDefinition, quest?: QuestState) =>
-  member.ally
-    ? `+${assistBonus(member, quest)} to this roll. Win and they stay; lose and they die.`
-    : `+${assistBonus(member, quest)} to this roll. Win and it stays; lose and it faints.`;
+/** What sending caught Pokémon `member` in does: its bonus (plus canceling
+ * weakness on d20) or type advantage on d6/2d6; it stays after a win and
+ * faints for good after a loss. */
+const sendInDoes = (
+  member: CardDefinition,
+  quest?: QuestState,
+  card?: CardDefinition,
+) => {
+  const fx = sendInEffect(quest, card, member);
+  if (member.ally)
+    return `+${fx.bonus} to this roll. Win and they stay; lose and they die.`;
+  if (fx.bonus !== null)
+    return fx.cancelsWeakness
+      ? `+${fx.bonus} to this roll and cancels weakness. Win and it stays; lose and it faints.`
+      : `+${fx.bonus} to this roll. Win and it stays; lose and it faints.`;
+  return "Type advantage (roll ×2, keep best). Win and it stays; lose and it faints.";
+};
 /** An ally's mark, in the Quest's own art (The Quest 2.0 Phase 4). */
 function AllyMark() {
   return <CrawlIcon name="ally" theme={crawlTheme("dungeon")} />;
@@ -474,11 +492,13 @@ export function buildExtras(
     onSpend,
     onSend,
     quest,
+    card,
     counter,
   }: {
     items: readonly Loot[];
     senders: readonly CardDefinition[];
     quest?: QuestState;
+    card?: CardDefinition;
     onSpend?: (item: Loot) => void;
     onSend?: (id: string) => void;
     /** Rivals Phase 2: a cut the table can call off on this card. */
@@ -506,7 +526,7 @@ export function buildExtras(
       key: `send-${member.id}`,
       long: true,
       name: `Go, ${member.title}!`,
-      does: sendInDoes(member, quest),
+      does: sendInDoes(member, quest, card),
       mark: member.type ? (
         <TypeMark type={member.type} />
       ) : member.ally ? (
@@ -518,6 +538,7 @@ export function buildExtras(
           key={`send-${member.id}`}
           member={member}
           quest={quest}
+          card={card}
           onSend={(id) => onSend?.(id)}
         />
       ),

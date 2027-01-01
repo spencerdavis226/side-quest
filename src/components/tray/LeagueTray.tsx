@@ -240,8 +240,9 @@ function TeamPage({
           })}
         </ul>
         <p className="tray-hint">
-          Send one into a d20 battle its type beats for its bonus. Win and it
-          stays; lose and it faints for good.
+          Send one into a dice battle its type beats: +N on d20 (and cancels
+          weakness), or advantage on d6/2d6. Win and it stays; lose and it
+          faints for good.
         </p>
       </Section>
     </div>

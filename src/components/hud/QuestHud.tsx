@@ -192,7 +192,7 @@ export function QuestHud({
             onOpen={() => onOpen("party")}
           >
             <CrawlIcon name="ally" theme={theme} />
-            <b>+{st.helper.bonus}</b>
+            <b>{st.helper.bonus !== null ? `+${st.helper.bonus}` : "×2"}</b>
           </StatusButton>
         )}
         {st.jinx && (
