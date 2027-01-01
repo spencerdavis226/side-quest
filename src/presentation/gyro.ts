@@ -34,8 +34,7 @@ let gyroZero: { roll: number; pitch: number } | null = null;
 let gyroLastTime = 0;
 let gyroBound = false;
 let gyroEventSeen = false;
-let iosRecoveryBound = false;
-let iosRecoveryTried = false;
+let iosPermissionGranted = false;
 let floatFrame = 0;
 
 function emit(nx: number, ny: number, source: TiltSource) {
@@ -88,14 +87,25 @@ function needsIOSPermission(): boolean {
   return typeof DOE.requestPermission === "function";
 }
 
-/** Request iOS Safari permission if needed (must be called inside a tap). */
+/** Whether gyroscope events are currently permitted for this page session
+ * (always true on non-iOS browsers; on iOS true once explicitly granted or
+ * once a sensor event arrives without prompting). */
+export function hasGyroPermission(): boolean {
+  if (!supportsGyro()) return false;
+  return !needsIOSPermission() || iosPermissionGranted || gyroEventSeen;
+}
+
+/** Request iOS Safari permission if needed (must be called ONLY inside an
+ * explicit tap on the Motion tilt toggle — never automatically on launch). */
 export async function requestGyroPermission(): Promise<boolean> {
   if (!supportsGyro()) return false;
   const DOE = window.DeviceOrientationEvent as IOSOrientationEvent;
   if (typeof DOE.requestPermission === "function") {
     try {
       const result = await DOE.requestPermission();
-      return result === "granted";
+      const granted = result === "granted";
+      if (granted) iosPermissionGranted = true;
+      return granted;
     } catch {
       return false;
     }
@@ -146,44 +156,6 @@ export function recenterGyro() {
   gyroLastTime = 0;
 }
 
-function detachIOSRecovery() {
-  if (!iosRecoveryBound || typeof window === "undefined") return;
-  iosRecoveryBound = false;
-  window.removeEventListener("click", onIOSRecoveryTap, true);
-}
-
-function onIOSRecoveryTap() {
-  detachIOSRecovery();
-  if (!gyroEnabled || gyroEventSeen || iosRecoveryTried) return;
-  iosRecoveryTried = true;
-  void requestGyroPermission().then((ok) => {
-    if (!ok || !gyroEnabled) return;
-    // Re-bind cleanly once iOS grants permission for this document session.
-    if (gyroBound) {
-      window.removeEventListener("deviceorientation", onOrientation);
-      gyroBound = false;
-    }
-    bindOrientationListener();
-  });
-}
-
-function bindIOSRecovery() {
-  if (
-    iosRecoveryBound ||
-    iosRecoveryTried ||
-    gyroEventSeen ||
-    !needsIOSPermission() ||
-    typeof window === "undefined"
-  ) {
-    return;
-  }
-  iosRecoveryBound = true;
-  window.addEventListener("click", onIOSRecoveryTap, {
-    capture: true,
-    passive: true,
-  });
-}
-
 function onOrientationChange() {
   recenterGyro();
 }
@@ -218,7 +190,6 @@ function onOrientation(event: DeviceOrientationEvent) {
   if (beta === null || gamma === null) return;
   if (!gyroEventSeen) {
     gyroEventSeen = true;
-    detachIOSRecovery();
   }
   const { roll, pitch } = mapOrientationAngles(beta, gamma, screenAngle());
   const now = performance.now();
@@ -254,20 +225,21 @@ function onOrientation(event: DeviceOrientationEvent) {
   if (!pointerTilt) emit(nx, ny, "gyro");
 }
 
-/** Enable or disable gyroscope tilt listener. */
+/** Enable or disable gyroscope tilt listener. Never triggers an unsolicited
+ * iOS permission dialog; on iOS, permission is requested solely via an
+ * explicit tap on the Motion tilt menu toggle. */
 export function setGyroEnabled(on: boolean) {
   gyroEnabled = on && supportsGyro();
   recenterGyro();
   if (!gyroEnabled) {
     gyroTilt = null;
-    detachIOSRecovery();
     unbindOrientationListener();
     if (!pointerTilt) emit(0, 0, "none");
     return;
   }
-  iosRecoveryTried = false;
+  // Re-bind cleanly so newly granted iOS sessions start receiving events right away.
+  if (gyroBound) unbindOrientationListener();
   bindOrientationListener();
-  bindIOSRecovery();
 }
 
 /** Start subtle Balatro-style organic idle float when no pointer/gyro is active.

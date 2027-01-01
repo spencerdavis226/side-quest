@@ -2,6 +2,13 @@
 
 Updated 2026-12-31. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2026-12-31: Stop Repeated iOS Motion & Orientation Permission Prompts
+
+- **No Unsolicited iOS Permission Popups (`src/presentation/gyro.ts`, `src/screens/GameDialogs.tsx`, `tests/card-physics.test.ts`):**
+  - Removed the global `window` capture click interceptor (`bindIOSRecovery` / `onIOSRecoveryTap`) that had been calling `DeviceOrientationEvent.requestPermission()` on the first tap of every launch/reload whenever `prefs.gyro` was saved (and could re-prompt immediately after granting before the first sensor event arrived).
+  - Added `hasGyroPermission()` tracking explicit session grants (`iosPermissionGranted`) or passive sensor events (`gyroEventSeen`), and wired `gyroOn = !!prefs.gyro && hasGyroPermission()` in `GameDialogs.tsx` so iOS **only** prompts when the user explicitly taps **Motion tilt** in the Pause menu.
+  - Added regression test in `tests/card-physics.test.ts` asserting zero `click` listeners and zero automatic `requestPermission()` calls when `setGyroEnabled(true)` runs on iOS.
+
 ## Done 2026-12-31: Prevalent, Premium Cross-Platform Haptics & Vibrations
 
 - **Dual-Engine Tactile Haptics (`src/app/haptics.ts`, `src/style.css`, `src/app/CLAUDE.md`):**

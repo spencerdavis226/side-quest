@@ -8,8 +8,10 @@ import {
 import {
   getTilt,
   getTiltSource,
+  hasGyroPermission,
   mapOrientationAngles,
   recenterGyro,
+  requestGyroPermission,
   setGyroEnabled,
   setPointerTilt,
   subscribeTilt,
@@ -148,6 +150,48 @@ describe("unified tilt bus", () => {
       });
       Object.defineProperty(globalThis, "document", {
         value: prevDoc,
+        configurable: true,
+      });
+    }
+  });
+
+  it("never binds click interceptors or auto-prompts DeviceOrientationEvent.requestPermission on iOS", async () => {
+    const handlers: Record<string, Set<(e: unknown) => void>> = {};
+    const prevWindow = globalThis.window;
+    let promptCalls = 0;
+    const MockDOE = Object.assign(function DeviceOrientationEvent() {}, {
+      requestPermission: async () => {
+        promptCalls++;
+        return "granted" as const;
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      value: {
+        DeviceOrientationEvent: MockDOE,
+        screen: { orientation: { angle: 0 } },
+        matchMedia: () => ({ matches: false }),
+        addEventListener: (type: string, fn: (e: unknown) => void) => {
+          (handlers[type] ??= new Set()).add(fn);
+        },
+        removeEventListener: (type: string, fn: (e: unknown) => void) => {
+          handlers[type]?.delete(fn);
+        },
+      },
+      configurable: true,
+    });
+    try {
+      setGyroEnabled(true);
+      // Must never register a window click interceptor or call requestPermission automatically.
+      expect(handlers["click"]?.size ?? 0).toBe(0);
+      expect(promptCalls).toBe(0);
+      // Explicit opt-in via requestGyroPermission prompts once and marks session permitted.
+      expect(await requestGyroPermission()).toBe(true);
+      expect(promptCalls).toBe(1);
+      expect(hasGyroPermission()).toBe(true);
+    } finally {
+      setGyroEnabled(false);
+      Object.defineProperty(globalThis, "window", {
+        value: prevWindow,
         configurable: true,
       });
     }

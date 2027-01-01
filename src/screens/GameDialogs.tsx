@@ -20,6 +20,7 @@ import { CardFrame } from "../components/Cards";
 import { theme } from "../presentation/theme";
 import { reducedMotion } from "../presentation/motion";
 import {
+  hasGyroPermission,
   requestGyroPermission,
   setGyroEnabled,
   supportsGyro,
@@ -158,10 +159,12 @@ export function GameDialogs({
     onChangePrefs(nextOff ? { ...rest, hapticsOff: true } : rest);
   };
   const canGyro = supportsGyro();
+  const gyroOn = !!prefs.gyro && hasGyroPermission();
   const toggleGyro = () => {
     haptic("select");
-    if (prefs.gyro) {
+    if (gyroOn) {
       const { gyro: _was, ...rest } = prefs;
+      setGyroEnabled(false);
       onChangePrefs(rest);
       return;
     }
@@ -185,7 +188,7 @@ export function GameDialogs({
           onToggleSound={toggleSound}
           haptics={!prefs.hapticsOff}
           onToggleHaptics={canHaptics ? toggleHaptics : undefined}
-          gyro={!!prefs.gyro}
+          gyro={gyroOn}
           onToggleGyro={canGyro ? toggleGyro : undefined}
           onClose={() => setModal(null)}
           onPrevious={
@@ -321,14 +324,14 @@ export function GameDialogs({
                 <Button
                   variant="menu-row"
                   className="plain-menu-row"
-                  aria-pressed={!!prefs.gyro}
+                  aria-pressed={gyroOn}
                   onClick={toggleGyro}
                 >
                   <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <rect x="6" y="3" width="12" height="18" rx="2.5" />
                     <path d="M10 18h4" />
                   </svg>
-                  <span>{prefs.gyro ? "Motion tilt: On" : "Motion tilt: Off"}</span>
+                  <span>{gyroOn ? "Motion tilt: On" : "Motion tilt: Off"}</span>
                   <span className="chev" aria-hidden="true">›</span>
                 </Button>
               )}
