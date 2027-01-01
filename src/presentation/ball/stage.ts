@@ -149,7 +149,7 @@ export function mountBallStage(
   container: HTMLElement,
   spec: BallThrowSpec,
   onLanded: () => void,
-): { dispose(): void } | null {
+): { dispose(): void; resolveNow(): void } | null {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -309,7 +309,7 @@ export function mountBallStage(
   let frame = 0;
   let resolved = false;
   let lastWobble = -1;
-  const started = performance.now();
+  let started = performance.now();
 
   const dispose = () => {
     if (disposed) return;
@@ -445,66 +445,7 @@ export function mountBallStage(
       }
       if (!resolved && elapsed >= totalMs) {
         resolved = true;
-        const rect = container.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        if (spec.caught) {
-          flashLight({
-            x: cx,
-            y: cy,
-            color: "#6cf0a0",
-            intensity: 1.1,
-            radius: 0.56,
-            duration: 580,
-          });
-          burst("shockwave", {
-            x: cx,
-            y: cy,
-            count: 2,
-            colors: ["#fff6d4", "#4ade80"],
-          });
-          burst("flare", {
-            x: cx,
-            y: cy,
-            colors: ["#fff8dc", "#f5c84c", "#4ade80"],
-          });
-          burst("sparks", {
-            x: cx,
-            y: cy,
-            count: 30,
-            colors: ["#fff6d4", "#f5c84c", "#4ade80"],
-            power: 0.48,
-          });
-        } else {
-          flashLight({
-            x: cx,
-            y: cy,
-            color: "#ff3830",
-            intensity: 1.05,
-            radius: 0.54,
-            duration: 520,
-          });
-          burst("shockwave", {
-            x: cx,
-            y: cy,
-            count: 1,
-            colors: ["#ff6a52", "#ff3030"],
-          });
-          burst("smoke", {
-            x: cx,
-            y: cy,
-            count: 10,
-            colors: ["#f0d8d4", "#c8a8a8"],
-            power: 0.35,
-          });
-          burst("shards", {
-            x: cx,
-            y: cy,
-            count: 24,
-            colors: ["#ff6a52", "#ff3030", "#fff0e8"],
-            power: 0.52,
-          });
-        }
+        burstResult();
         onLanded();
       }
     }
@@ -514,7 +455,102 @@ export function mountBallStage(
     }
   };
 
+  const burstResult = () => {
+    const rect = container.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    if (spec.caught) {
+      flashLight({
+        x: cx,
+        y: cy,
+        color: "#6cf0a0",
+        intensity: 1.1,
+        radius: 0.56,
+        duration: 580,
+      });
+      burst("shockwave", {
+        x: cx,
+        y: cy,
+        count: 2,
+        colors: ["#fff6d4", "#4ade80"],
+      });
+      burst("flare", {
+        x: cx,
+        y: cy,
+        colors: ["#fff8dc", "#f5c84c", "#4ade80"],
+      });
+      burst("sparks", {
+        x: cx,
+        y: cy,
+        count: 30,
+        colors: ["#fff6d4", "#f5c84c", "#4ade80"],
+        power: 0.48,
+      });
+    } else {
+      flashLight({
+        x: cx,
+        y: cy,
+        color: "#ff3830",
+        intensity: 1.05,
+        radius: 0.54,
+        duration: 520,
+      });
+      burst("shockwave", {
+        x: cx,
+        y: cy,
+        count: 1,
+        colors: ["#ff6a52", "#ff3030"],
+      });
+      burst("smoke", {
+        x: cx,
+        y: cy,
+        count: 10,
+        colors: ["#f0d8d4", "#c8a8a8"],
+        power: 0.35,
+      });
+      burst("shards", {
+        x: cx,
+        y: cy,
+        count: 24,
+        colors: ["#ff6a52", "#ff3030", "#fff0e8"],
+        power: 0.52,
+      });
+    }
+  };
+
+  const resolveNow = () => {
+    if (disposed || resolved) return;
+    resolved = true;
+    started = performance.now() - totalMs;
+    ball.scale.setScalar(1);
+    ball.position.set(0, 0, 0);
+    ball.rotation.set(0, 0, 0);
+    shadow.scale.setScalar(1);
+    shadow.position.x = 0;
+    shadowMat.opacity = 0.55;
+    ledPool.position.x = 0;
+    if (spec.caught) {
+      ledMat.emissive.setHex(0x4ade80);
+      ledMat.emissiveIntensity = 1.7;
+      ledLight.color.setHex(0x4ade80);
+      ledLight.intensity = 1.5;
+      ledPoolMat.color.setHex(0x4ade80);
+      ledPoolMat.opacity = 0.65;
+    } else {
+      topShell.position.y = 0.75;
+      topShell.rotation.z = 0.55;
+      ledMat.emissive.setHex(0xff3030);
+      ledMat.emissiveIntensity = 2.4;
+      ledLight.color.setHex(0xff3030);
+      ledLight.intensity = 2.0;
+      ledPoolMat.color.setHex(0xff3030);
+      ledPoolMat.opacity = 0.72;
+    }
+    burstResult();
+    renderer.render(scene, camera);
+  };
+
   renderer.render(scene, camera);
   frame = requestAnimationFrame(tick);
-  return { dispose };
+  return { dispose, resolveNow };
 }

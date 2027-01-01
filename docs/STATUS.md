@@ -2,6 +2,18 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: Longer League Type Clash & Two-Step Poké Ball Tap
+
+- **Longer League "Super effective!" / prompt screen (`src/components/moments/views.tsx`, `src/presentation/moments.css`):**
+  - Extended `LENGTH.clash` and `.moment-clash`'s `--hold` from `1600ms` to `2600ms`, and adjusted `@keyframes clash-hold` entry stops (`24%/29%/33%` → `15%/18%/21%`) so the shout and prompt line still snap in at ~0.39s and hold steady to 90% (~2.34s). `clash` stays ambient and in `CUT_ON_MOTION`, so rolling still dismisses it immediately.
+- **Two-step Poké Ball tap & click-through fix (`src/components/BallThrow.tsx`, `src/presentation/ball/stage.ts`):**
+  - Tapping while the Poké Ball is moving (`!landed`) now transitions to the throw result on the same view (`setLanded(true)`) instead of immediately unmounting, and `mountBallStage` exposes `resolveNow()` (with extracted `burstResult()`) to snap the 3D ball straight to its final caught/broke-free pose and burst (also handled if the 3D chunk finishes loading after an early tap).
+  - Tapping once the result is shown (`landed`) dismisses the overlay back to the original card view.
+  - Added `event.preventDefault()` and `swallowClick()` in `BallThrowStage`'s `onPointerDown` so the follow-up click never falls through to discard the card underneath.
+- **Verified:** `npm run typecheck`, `npm run lint`, `npm test` (**72/72 files, 905/905 tests**), `BASE_PATH=/side-quest/ npm run build` (**12,438 KiB runtime**, **200.7 KiB gzip initial**, **601.0 KiB gzip lazy**, largest chunk `library-DfePuprJ.js` **149.0 KiB**; all 2,562 cards validated; budgets passed).
+- **Risks:** None; display/interaction-only changes, no engine math, budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Push/PR/merge when requested, and continue the Tabletop Art batch queue on quota reset.
+
 ## Done 2027-01-01: Consistent Gross Roll Targets & Active Modifier Seal in Adventure Modes
 
 - **Why it was confusing:** in The Quest and Pokémon League, the bottom-right target gem (`.stake-target`) showed the *net* raw die face needed (`base - bonus`), while bonuses were announced as `+N` / `−N` (HUD send-in chip, perks, push-your-luck) and the results screen showed the math to the *gross* total (`face + bonus = total`) right above the *net* gem (so `8 + 2 = 10` next to `9+` could be a loss, or `12 − 2 = 10` next to `12+` could be a win).
