@@ -159,19 +159,19 @@ export function GameDialogs({
     onChangePrefs(nextOff ? { ...rest, hapticsOff: true } : rest);
   };
   const canGyro = supportsGyro();
-  const gyroOn = !!prefs.gyro && hasGyroPermission();
+  const gyroOn = !prefs.gyroOff && hasGyroPermission();
   const toggleGyro = () => {
     haptic("select");
     if (gyroOn) {
-      const { gyro: _was, ...rest } = prefs;
       setGyroEnabled(false);
-      onChangePrefs(rest);
+      onChangePrefs({ ...prefs, gyroOff: true });
       return;
     }
     void requestGyroPermission().then((ok) => {
       if (ok) {
+        const { gyroOff: _was, ...rest } = prefs;
         setGyroEnabled(true);
-        onChangePrefs({ ...prefs, gyro: true });
+        onChangePrefs(rest);
       }
     });
   };
