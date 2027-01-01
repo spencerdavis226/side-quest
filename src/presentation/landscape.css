@@ -78,8 +78,8 @@
       var(--edge-fade),
       radial-gradient(
           ellipse at 50% 45%,
-          var(--ui-table-vignette-a, #110c0760),
-          var(--ui-table-vignette-b, #100c0ac9)
+          var(--ui-table-vignette-a, #110c0726),
+          var(--ui-table-vignette-b, #100c0a6e)
         )
         0 0 / 100% var(--backdrop-height) no-repeat,
       var(--table-art) center
