@@ -124,6 +124,13 @@ describe("Phase 2 unified dynamic lighting bus", () => {
   });
 
   it("defines valid painted prop anchors, bounded flicker, packed prop lights, and unit lamp direction", () => {
+    for (const id of NIGHT_THEME_IDS) {
+      expect(PROP_LIGHT_ANCHORS[id], `${id} anchors`).toBeDefined();
+      expect(PROP_LIGHT_ANCHORS[id].portrait, `${id}:portrait`).toHaveLength(2);
+      expect(PROP_LIGHT_ANCHORS[id].landscape, `${id}:landscape`).toHaveLength(
+        2,
+      );
+    }
     for (const [id, entry] of Object.entries(PROP_LIGHT_ANCHORS)) {
       for (const orient of ["portrait", "landscape"] as const) {
         expect(entry[orient].length, `${id}:${orient}`).toBeGreaterThan(0);
@@ -139,7 +146,10 @@ describe("Phase 2 unified dynamic lighting bus", () => {
     expect(propLightsFor("tavern", "tavern", false)).toEqual(
       PROP_LIGHT_ANCHORS.tavern.portrait,
     );
-    const fallback = propLightsFor("winter", "winter", true);
+    expect(propLightsFor("winter", "winter", true)).toEqual(
+      PROP_LIGHT_ANCHORS.winter.landscape,
+    );
+    const fallback = propLightsFor("unmapped-theme", "unmapped-theme", true);
     expect(fallback).toHaveLength(1);
     expect(fallback[0].emitter).toBe("none");
 
@@ -158,6 +168,10 @@ describe("Phase 2 unified dynamic lighting bus", () => {
     expect(packPropLights("cabin", "cabin", 1.2, 390, 844, false, pPos, pCol)).toBe(
       2,
     );
+    expect(pPos[3]).toBeGreaterThan(0);
+    expect(
+      packPropLights("autumn", "autumn", 1.2, 844, 390, true, pPos, pCol),
+    ).toBe(2);
     expect(pPos[3]).toBeGreaterThan(0);
 
     const dir = resolveLampRestDirection("tavern", "tavern", 390, 844, false);
