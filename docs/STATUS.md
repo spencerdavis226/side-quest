@@ -1,6 +1,18 @@
 # Current state and implementation plan
 
-Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+Updated 2027-01-02. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
+
+## Done 2027-01-02: All 48/48 Play Tabletops Complete + Custom Home Screens Batch 5 (56 of 78)
+
+- **Batch 5 Assets Shipped (10 new → 56 / 78 ready, `3,846 KiB` total across upgraded assets; all at `q=82`):**
+  - **Play tabletops completed (48/48 — 100%):** `league-champion:p` (`69.2 KiB`), `league-champion:l` (`75.2 KiB`). Every primary theme (15/15) and crawl biome (9/9) now ships card-aware portrait (`720×1280`) and landscape (`1280×720`) tabletops.
+  - **Custom card-free Home Screen backgrounds started (8/30):** `home-tavern:p` (`65.7 KiB`), `home-tavern:l` (`80.9 KiB`), `home-speakeasy:p` (`48.0 KiB`), `home-speakeasy:l` (`66.0 KiB`), `home-vip:p` (`63.5 KiB`), `home-vip:l` (`68.6 KiB`), `home-cabin:p` (`81.0 KiB`), `home-summer:p` (`65.0 KiB`) — zero central card-well boxes, open calm centers behind Title Crest / Setup controls, matched to shipped card backs.
+- **Cycle-Free Home Screen CSS Wiring (`src/style.css`, `src/presentation/theme-palettes.css`, `src/presentation/landscape.css`):**
+  - Routed `body:before`, `html.standalone body:before`, and `html.standalone .status-edge` through `var(--active-table-art, var(--table-art))` with `html:has(.setup) { --active-table-art: var(--home-art, var(--table-art)); }` (avoiding any `--table-art` cycle).
+  - Scoped Tavern's `--home-art` strictly to `html:not([data-table]), html[data-table="tavern"]` (never bare `:root`) so un-generated themes fall back seamlessly to their own `--table-art`, and set `--home-art: initial;` in `landscape.css` for portrait-only Home themes (`cabin`, `summer`).
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**73/73 files, 917/917 tests**), and `BASE_PATH=/side-quest/ npm run build` (**13,860 KiB runtime**, **201.1 KiB gzip initial**, **602.6 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings). Projected 78/78 runtime is ~15.3 MiB (safely under 18 MiB).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana weekly quota reset (`2027-01-08T03:16:00Z` / **Jan 7, 2027 at 7:16 PM PT**) for the remaining **22 / 78** custom Home Screen backgrounds (`cabin:l`, `summer:l`, `observatory`, `spring`, `autumn`, `winter`, `quest`, `arcane-sanctum`, `gilded-crusade`, `league`, `championship-gold`, `shadow-syndicate`).
 
 ## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 4 (46 of 78; All 7 Quest Biomes + League Route Complete)
 
