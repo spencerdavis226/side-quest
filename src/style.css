@@ -116,7 +116,7 @@ html.standalone .status-edge {
       var(--ui-table-vignette-b, #100c0a6e)
     )
       0 0 / 100% var(--backdrop-height) no-repeat,
-    var(--table-art)
+    var(--active-table-art, var(--table-art))
       var(
         --table-bg-pos,
         center
@@ -169,8 +169,8 @@ body:before {
       var(--ui-table-vignette-a, #110c0726),
       var(--ui-table-vignette-b, #100c0a6e)
     ),
-    var(--table-art) var(--table-bg-pos, center) / var(--table-bg-size, cover)
-      no-repeat;
+    var(--active-table-art, var(--table-art))
+      var(--table-bg-pos, center) / var(--table-bg-size, cover) no-repeat;
   background-color: var(--chrome, #271c11);
   pointer-events: none;
 }
@@ -195,9 +195,14 @@ html.standalone body:before {
       var(--ui-table-vignette-a, #110c0726),
       var(--ui-table-vignette-b, #100c0a6e)
     ),
-    var(--table-art) var(--table-bg-pos, center) / var(--table-bg-size, cover)
-      no-repeat;
+    var(--active-table-art, var(--table-art))
+      var(--table-bg-pos, center) / var(--table-bg-size, cover) no-repeat;
   background-color: var(--chrome, #271c11);
+}
+/* Custom card-free Home Screen backdrops (Setup screen only; themes
+   without --home-art fall back seamlessly to --table-art). */
+html:has(.setup) {
+  --active-table-art: var(--home-art, var(--table-art));
 }
 button,
 input {

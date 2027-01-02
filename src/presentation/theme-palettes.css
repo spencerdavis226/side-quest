@@ -129,8 +129,14 @@
    Standard / Infinite Night Themes
    ========================================================================== */
 
+html:not([data-table]),
+html[data-table="tavern"] {
+  --home-art: url("/art/home.webp");
+}
+
 html[data-table="speakeasy"] {
   --table-art: url("/art/table-speakeasy.webp");
+  --home-art: url("/art/home-speakeasy.webp");
   --card-back-art: url("/art/card-back-speakeasy.webp");
 
   --chrome: #220b0f;
@@ -199,6 +205,7 @@ html[data-table="speakeasy"] {
 
 html[data-table="vip"] {
   --table-art: url("/art/table-vip.webp");
+  --home-art: url("/art/home-vip.webp");
   --card-back-art: url("/art/card-back-vip.webp");
 
   --chrome: #1c0c24;
@@ -267,6 +274,7 @@ html[data-table="vip"] {
 
 html[data-table="cabin"] {
   --table-art: url("/art/table-cabin.webp");
+  --home-art: url("/art/home-cabin.webp");
   --card-back-art: url("/art/card-back-cabin.webp");
 
   --chrome: #18130e;
@@ -475,6 +483,7 @@ html[data-table="spring"] {
 
 html[data-table="summer"] {
   --table-art: url("/art/table-summer.webp");
+  --home-art: url("/art/home-summer.webp");
   --card-back-art: url("/art/card-back-summer.webp");
 
   --chrome: #0d2630;

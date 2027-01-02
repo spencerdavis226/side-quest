@@ -38,16 +38,23 @@
     --table-art: url("/art/landscape/table-shadow-syndicate.webp");
     --card-back-art: url("/art/landscape/card-back-shadow-syndicate.webp");
   }
+  html:not([data-table]),
+  html[data-table="tavern"] {
+    --home-art: url("/art/landscape/home.webp");
+  }
   html[data-table="speakeasy"] {
     --table-art: url("/art/landscape/table-speakeasy.webp");
+    --home-art: url("/art/landscape/home-speakeasy.webp");
     --card-back-art: url("/art/landscape/card-back-speakeasy.webp");
   }
   html[data-table="vip"] {
     --table-art: url("/art/landscape/table-vip.webp");
+    --home-art: url("/art/landscape/home-vip.webp");
     --card-back-art: url("/art/landscape/card-back-vip.webp");
   }
   html[data-table="cabin"] {
     --table-art: url("/art/landscape/table-cabin.webp");
+    --home-art: initial;
     --card-back-art: url("/art/landscape/card-back-cabin.webp");
   }
   html[data-table="observatory"] {
@@ -60,6 +67,7 @@
   }
   html[data-table="summer"] {
     --table-art: url("/art/landscape/table-summer.webp");
+    --home-art: initial;
     --card-back-art: url("/art/landscape/card-back-summer.webp");
   }
   html[data-table="autumn"] {
@@ -82,7 +90,7 @@
           var(--ui-table-vignette-b, #100c0a6e)
         )
         0 0 / 100% var(--backdrop-height) no-repeat,
-      var(--table-art)
+      var(--active-table-art, var(--table-art))
         var(
           --table-bg-pos,
           center
