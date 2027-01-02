@@ -123,6 +123,7 @@ export function QuestHud({
           type="button"
           className="menu-button qh-menu"
           aria-label="Open game menu"
+          data-haptic-skip=""
           onClick={onMenu}
         >
           <span aria-hidden="true">
