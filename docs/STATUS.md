@@ -2,6 +2,16 @@
 
 Updated 2027-01-01. **Single authoritative handoff.** Read `AGENTS.md` first. Older handoffs are in `docs/STATUS_ARCHIVE.md` (reference only). Direct user instructions win.
 
+## Done 2027-01-01: Card-Aware Nano Banana Tabletops — Batch 4 (46 of 78; All 7 Quest Biomes + League Route Complete)
+
+- **Batch 4 Tabletops Shipped (14 new → 46 / 78 ready, `3,163 KiB` total across upgraded assets; all at `q=82`):**
+  - **Quest crawl biomes completed (7/7, both orientations):** `biome-forest:l` (`71.3 KiB`), `biome-mines:l` (`70.5 KiB`), `biome-crypt:p` (`58.8 KiB`), `biome-crypt:l` (`57.5 KiB`), `biome-tower:p` (`55.2 KiB`), `biome-tower:l` (`54.1 KiB`), `biome-frost:p` (`86.0 KiB`), `biome-frost:l` (`85.5 KiB`), `biome-fire:p` (`55.6 KiB`), `biome-fire:l` (`54.2 KiB`), `biome-coast:p` (`84.2 KiB`), `biome-coast:l` (`88.0 KiB`).
+  - **Pokémon League biomes (1/2 complete):** `league-route:p` (`71.7 KiB`), `league-route:l` (`76.3 KiB`).
+  - All 14 images preserve clean flat empty card wells, zero corner cutout rings, zero text/cards inside wells, and 1:1 portrait/landscape twin material unity. No Home Screen WebPs exist yet, so `--home-art` CSS stays untouched until Batch 5 begins.
+- **Verified:** `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm test` (**73/73 files, 917/917 tests**), and `BASE_PATH=/side-quest/ npm run build` (**13,214 KiB runtime**, **201.1 KiB gzip initial**, **602.6 KiB gzip lazy**; all 2,562 cards validated; all budgets passed; 0 warnings). Projected 78/78 runtime stays safely under 18 MiB (~15.5 MiB).
+- **Risks:** None; no budget limits, balance bands, existing save fixtures, or `reference/` files touched.
+- **Next task:** Automatic recursive continuation at Nano Banana quota reset (`2027-01-02T06:19:00Z` / `10:19 PM PT`) for the remaining **32 / 78** backgrounds (`league-champion:p/l` finishing all 48/48 Play tabletops, then the 30 custom card-free Home Screen backgrounds).
+
 ## Done 2027-01-01: Binary Solo Won/Lost Challenges & Built-in Battle Countdown Clock
 
 - **Why:** group-judged prompts (votes, heckles, laughs, subjective praise/acting) and teammate 1v1 duels (arm-wrestle, thumb war, RPS, staring contest) could be cheesed or thrown to protect shared party HP.
