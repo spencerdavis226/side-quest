@@ -119,6 +119,7 @@ export function LeagueHud({
           type="button"
           className="menu-button lh-menu"
           aria-label="Open game menu"
+          data-haptic-skip=""
           onClick={onMenu}
         >
           <span aria-hidden="true">

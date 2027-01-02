@@ -230,6 +230,7 @@
 
 /* The menu: three dots on glass. */
 .lh-menu {
+  position: relative;
   display: grid;
   place-items: center;
   width: 46px;
@@ -239,6 +240,12 @@
   border-radius: 50%;
   background: var(--lh-glass);
   cursor: pointer;
+}
+/* Forgiving hit area around the top-right menu button. */
+.lh-menu::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 .lh-menu span {
   display: flex;

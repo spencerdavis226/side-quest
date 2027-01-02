@@ -72,15 +72,24 @@ export default function Ending({
   const skip = (event: React.PointerEvent) => {
     event.stopPropagation();
     event.preventDefault();
+    const source = event.nativeEvent;
+    let timer = 0;
+    const stop = () => {
+      clearTimeout(timer);
+      window.removeEventListener("click", swallow, { capture: true });
+      window.removeEventListener("pointerdown", onNextDown, { capture: true });
+    };
     const swallow = (e: Event) => {
       e.stopPropagation();
       e.preventDefault();
+      stop();
+    };
+    const onNextDown = (e: Event) => {
+      if (e !== source) stop();
     };
     window.addEventListener("click", swallow, { capture: true, once: true });
-    setTimeout(
-      () => window.removeEventListener("click", swallow, { capture: true }),
-      700,
-    );
+    window.addEventListener("pointerdown", onNextDown, { capture: true });
+    timer = window.setTimeout(stop, 700);
     clearParticles();
     done.current();
   };

@@ -99,6 +99,7 @@ export function TopBar({
       <IconButton
         className="menu-button"
         label="Open game menu"
+        data-haptic-skip=""
         onClick={onOpenMenu}
       >
         <span className="menu-icon" aria-hidden="true">
